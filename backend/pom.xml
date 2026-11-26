@@ -18,7 +18,7 @@
         <caffeine.version>3.3.1</caffeine.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-ip-math.version>1.32</commons-ip-math.version>
-        <commons-lang3.version>3.20.0</commons-lang3.version>
+        <commons-lang3.version>3.21.0</commons-lang3.version>
         <dnsjava.version>3.6.2</dnsjava.version>
         <freemarker.version>2.3.35</freemarker.version>
         <google-guava.version>33.7.2-jre</google-guava.version>
@@ -41,8 +41,8 @@
         <sonar.tests>src/test</sonar.tests>
         <snakeyaml.version>2.4</snakeyaml.version>
         <!-- keep spring-boot.version in sync with parent pom -->
-        <spring-boot.version>4.1.2</spring-boot.version>
-        <whois.version>c0d14894</whois.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
+        <whois.version>1c96e867</whois.version>
     </properties>
 
     <dependencyManagement>
