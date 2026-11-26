@@ -23,7 +23,7 @@ public class WhoisProxyUrl implements ExchangeErrorHandler, WhoisServiceBase {
                         final String pathToReplace,
                         final String apiUrl) {
         try {
-            UriComponentsBuilder uriComponentsBuilder = UriComponentsBuilder.fromHttpUrl(apiUrl)
+            UriComponentsBuilder uriComponentsBuilder = UriComponentsBuilder.fromUriString(apiUrl)
                 .path(replacePathAndNormalise(requestURI, pathToReplace))
                 .replaceQuery(requestQueryString);
 

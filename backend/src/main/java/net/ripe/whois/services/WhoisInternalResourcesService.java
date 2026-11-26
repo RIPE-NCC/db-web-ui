@@ -59,7 +59,7 @@ public class WhoisInternalResourcesService implements ExchangeErrorHandler {
     }
 
     private HttpEntity<?> withEntity(final HttpHeaders headers, final String body) {
-        if (!headers.containsKey(HttpHeaders.ACCEPT)) {
+        if (!headers.containsHeader(HttpHeaders.ACCEPT)) {
             headers.set(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON);
         }
         headers.set("ncc-internal-api-key", apiKey);

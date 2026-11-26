@@ -206,7 +206,7 @@ public class WhoisInternalService implements ExchangeErrorHandler, WhoisServiceB
     }
 
     private URI buildUrl(final String path, final HashMap<String, Object> params) {
-        final UriComponentsBuilder builder =  UriComponentsBuilder.fromHttpUrl(apiUrl)
+        final UriComponentsBuilder builder =  UriComponentsBuilder.fromUriString(apiUrl)
             .path(path);
 
         params.forEach( (k, v) -> builder.queryParam(k, v));

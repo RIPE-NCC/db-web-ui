@@ -1,6 +1,7 @@
 package net.ripe.whois.oidc;
 
 import com.hazelcast.core.HazelcastInstance;
+import com.hazelcast.spring.session.BackingMapSession;
 import net.ripe.whois.AbstractIntegrationTest;
 import net.ripe.whois.config.OidcUtils;
 import net.ripe.whois.config.hazelcast.HazelcastOidcSessionRegistry;
@@ -13,10 +14,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.session.MapSession;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
@@ -84,11 +83,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
 
-        final ResponseEntity<String> authStart = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak",
-                HttpMethod.GET,
-                anonymousRequest,
-                String.class);
+        final ResponseEntity<String> authStart = get(
+                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak", String.class, anonymousRequest);
 
         assertThat(authStart.getStatusCode().value(), is(302));
         final String authorizeUrl = authStart.getHeaders().getLocation().toString();
@@ -106,11 +102,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         final HttpEntity<Void> callbackRequest = new HttpEntity<>(null, callbackHeaders);
 
         // 4. Simulate Keycloak's callback with our fake auth code
-        final ResponseEntity<String> callback = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak?code=test-code&state=" + state,
-                HttpMethod.GET,
-                callbackRequest,
-                String.class);
+        final ResponseEntity<String> callback = get(
+                getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak?code=test-code&state=" + state, String.class, callbackRequest);
 
         assertThat(callback.getStatusCode().value(), is(302));
 
@@ -145,8 +138,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         // 2. Logout: the HTTP session is gone, the authorized client stays (shared per user)
         final HttpHeaders logoutHeaders = new HttpHeaders();
         logoutHeaders.add(HttpHeaders.COOKIE, sessionCookie1);
-        final ResponseEntity<String> logout = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/logout", HttpMethod.GET, new HttpEntity<>(null, logoutHeaders), String.class);
+        final ResponseEntity<String> logout = get(
+                getServerUrl() + "/db-web-ui/logout", String.class, new HttpEntity<>(null, logoutHeaders));
         assertThat(logout.getStatusCode().value(), is(302));
 
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
@@ -175,14 +168,14 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
         final String nextUrl = getServerUrl() + "/db-web-ui/syncupdates";
 
-        final String silentLoginUrl = UriComponentsBuilder.fromHttpUrl(getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak")
+        final String silentLoginUrl = UriComponentsBuilder.fromUriString(getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak")
                 .queryParam("silent", "true")
                 .queryParam("next", nextUrl) // raw, undecoded value — builder encodes it exactly once
                 .build()
                 .toUriString();
 
-        final ResponseEntity<String> authStart = restTemplate.exchange(
-                silentLoginUrl, HttpMethod.GET, anonymousRequest, String.class);
+        final ResponseEntity<String> authStart = get(
+                silentLoginUrl, String.class, anonymousRequest);
 
         final String authorizeUrl = authStart.getHeaders().getLocation().toString();
         assertThat(authorizeUrl, containsString("prompt=none"));
@@ -193,13 +186,13 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         final HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.COOKIE, sessionCookie);
 
-        final String callbackUrl = UriComponentsBuilder.fromHttpUrl(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
+        final String callbackUrl = UriComponentsBuilder.fromUriString(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
                 .queryParam("error", "login_required")
                 .queryParam("state", state)
                 .toUriString();
 
-        final ResponseEntity<String> callback = restTemplate.exchange(
-                callbackUrl, HttpMethod.GET, new HttpEntity<>(null, headers), String.class);
+        final ResponseEntity<String> callback = get(
+                callbackUrl, String.class, new HttpEntity<>(null, headers));
 
         final String finalRedirect = callback.getHeaders().getLocation().toString();
 
@@ -325,11 +318,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         final HttpEntity<String> entity = new HttpEntity<>(rawBody, headers);
 
-        final ResponseEntity<String> logoutResponse = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/logout/connect/back-channel/keycloak",
-                HttpMethod.POST,
-                entity,
-                String.class);
+        final ResponseEntity<String> logoutResponse = post(
+                getServerUrl() + "/db-web-ui/logout/connect/back-channel/keycloak", String.class, entity);
 
         assertThat(logoutResponse.getStatusCode().value(), is(200));
 
@@ -347,9 +337,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     void wrong_registry_call_should_400() {
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
 
-        final ResponseEntity<String> response = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/oauth2/authorization/wrongRegistry",
-                HttpMethod.GET, anonymousRequest, String.class);
+        final ResponseEntity<String> response = get(
+                getServerUrl() + "/db-web-ui/oauth2/authorization/wrongRegistry", String.class, anonymousRequest);
 
         assertThat(response.getStatusCode().value(), is(400));
         assertThat(response.getBody(), containsString("/db-web-ui/oauth2/authorization/wrongRegistry"));
@@ -361,9 +350,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         keycloakIdPDummyService.registerTimeout("timeout-code");
 
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
-        final ResponseEntity<String> authStart = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak",
-                HttpMethod.GET, anonymousRequest, String.class);
+        final ResponseEntity<String> authStart = get(
+                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak", String.class, anonymousRequest);
 
         final String authorizeUrl = authStart.getHeaders().getLocation().toString();
         final String state = extractQueryParam(authorizeUrl, "state");
@@ -372,14 +360,14 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         final HttpHeaders callbackHeaders = new HttpHeaders();
         callbackHeaders.add(HttpHeaders.COOKIE, sessionCookie);
 
-        final URI callbackUri = UriComponentsBuilder.fromHttpUrl(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
+        final URI callbackUri = UriComponentsBuilder.fromUriString(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
                 .queryParam("code", "timeout-code")
                 .queryParam("state", state)
                 .build()
                 .toUri();
 
-        final ResponseEntity<String> callback = restTemplate.exchange(
-                callbackUri, HttpMethod.GET, new HttpEntity<>(null, callbackHeaders), String.class);
+        final ResponseEntity<String> callback = get(
+                callbackUri, String.class, new HttpEntity<>(null, callbackHeaders));
 
         // An IdP outage during token exchange should NOT dead-end on /login?error —
         // it should route the user back to the app (next, or /query) unauthenticated,
@@ -409,9 +397,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         final HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.COOKIE, sessionCookie);
 
-        final ResponseEntity<String> response = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20",
-                HttpMethod.GET, new HttpEntity<>(null, headers), String.class);
+        final ResponseEntity<String> response = get(
+                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20", String.class, new HttpEntity<>(null, headers));
 
         assertThat(response.getStatusCode().value(), is(401));
     }
@@ -432,16 +419,14 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         // First: IdP is down, request should fail.
         authorizeShouldFail.set(true);
-        final ResponseEntity<String> failedResponse = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20",
-                HttpMethod.GET, authenticatedRequest, String.class);
+        final ResponseEntity<String> failedResponse = get(
+                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20", String.class, authenticatedRequest);
         assertThat(failedResponse.getStatusCode().value(), is(401));
 
         // IdP recovers — the same session should now work again without re-login.
         authorizeShouldFail.set(false);
-        final ResponseEntity<String> recoveredResponse = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20",
-                HttpMethod.GET, authenticatedRequest, String.class);
+        final ResponseEntity<String> recoveredResponse = get(
+                getServerUrl() + "/db-web-ui/api/ba-apps/resources/ORG-TST3-RIPE/192.0.0.0/20", String.class, authenticatedRequest);
         assertThat(recoveredResponse.getStatusCode().value(), is(200));
     }
 
@@ -455,8 +440,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         final Object rawValue = hazelcastInstance.getMap(OidcUtils.HTTP_SESSION_CACHE).get(sessionId);
 
-        assertThat(rawValue, instanceOf(MapSession.class));
-        final MapSession session = (MapSession) rawValue;
+        assertThat(rawValue, instanceOf(BackingMapSession.class));
+        final BackingMapSession session = (BackingMapSession) rawValue;
 
         assertThat(session.getMaxInactiveInterval().getSeconds(), is(EXPECTED_TTL_MS));
     }
@@ -465,9 +450,8 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     void authentication_failure_redirects_to_error_page_with_idp_error(){
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
 
-        final ResponseEntity<String> authStart = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak",
-                HttpMethod.GET, anonymousRequest, String.class);
+        final ResponseEntity<String> authStart = get(
+                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak", String.class, anonymousRequest);
 
         final String authorizeUrl = authStart.getHeaders().getLocation().toString();
         final String state = extractQueryParam(authorizeUrl, "state");
@@ -478,14 +462,14 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         // "unregistered-code" was never registered with keycloakIdPDummyService,
         // so the token exchange will throw — a genuine, unclassified failure.
-        final URI callbackUri = UriComponentsBuilder.fromHttpUrl(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
+        final URI callbackUri = UriComponentsBuilder.fromUriString(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
                 .queryParam("code", "unregistered-code")
                 .queryParam("state", state)
                 .build()
                 .toUri();
 
-        final ResponseEntity<String> callback = restTemplate.exchange(
-                callbackUri, HttpMethod.GET, new HttpEntity<>(null, callbackHeaders), String.class);
+        final ResponseEntity<String> callback = get(
+                callbackUri, String.class, new HttpEntity<>(null, callbackHeaders));
 
         assertThat(callback.getStatusCode().value(), is(302));
 

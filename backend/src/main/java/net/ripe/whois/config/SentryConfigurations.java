@@ -4,7 +4,6 @@ import io.sentry.Sentry;
 import jakarta.annotation.PostConstruct;
 import jakarta.ws.rs.ClientErrorException;
 import org.apache.commons.lang3.StringUtils;
-import org.eclipse.jetty.http.BadMessageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +48,6 @@ public class SentryConfigurations {
             options.addIgnoredExceptionForType(ClientErrorException.class);
             options.addIgnoredExceptionForType(RequestRejectedException.class);
             options.addIgnoredExceptionForType(IllegalArgumentException.class);
-            options.addIgnoredExceptionForType(BadMessageException.class);
         });
     }
 }

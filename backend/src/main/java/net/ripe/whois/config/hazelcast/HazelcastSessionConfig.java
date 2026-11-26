@@ -13,6 +13,9 @@ import com.hazelcast.map.listener.EntryEvictedListener;
 import com.hazelcast.map.listener.EntryExpiredListener;
 import com.hazelcast.map.listener.EntryRemovedListener;
 import com.hazelcast.map.listener.EntryUpdatedListener;
+import com.hazelcast.spring.session.BackingMapSession;
+import com.hazelcast.spring.session.HazelcastSessionConfiguration;
+import com.hazelcast.spring.session.config.annotation.web.http.EnableHazelcastHttpSession;
 import net.ripe.whois.config.OidcUtils;
 import net.ripe.whois.services.SessionCacheService;
 import org.slf4j.Logger;
@@ -24,7 +27,6 @@ import org.springframework.security.oauth2.client.oidc.session.OidcSessionInform
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.session.MapSession;
 import org.springframework.session.SaveMode;
-import org.springframework.session.hazelcast.config.annotation.web.http.EnableHazelcastHttpSession;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -85,6 +87,8 @@ public class HazelcastSessionConfig {
 
 
         config.addMapConfig(oidcSessionsMapConfig);
+
+        HazelcastSessionConfiguration.applySerializationConfig(config);
 
         final HazelcastInstance instance = Hazelcast.newHazelcastInstance(config);
         addListeners(instance, sessionCacheService);
@@ -210,7 +214,7 @@ public class HazelcastSessionConfig {
 
         instance.getMap(OidcUtils.HTTP_SESSION_CACHE).addEntryListener(
                 (EntryAddedListener<Object, Object>) event -> {
-                    if (event.getValue() instanceof MapSession session) {
+                    if (event.getValue() instanceof BackingMapSession session) {
                         final Instant expiresAt = session.getLastAccessedTime().plus(session.getMaxInactiveInterval());
                         LOGGER.debug("Session ADDED key={} member={} maxInactiveInterval={} seconds, Last accessed={}, Calculated session expiration={}",
                                 event.getKey(),

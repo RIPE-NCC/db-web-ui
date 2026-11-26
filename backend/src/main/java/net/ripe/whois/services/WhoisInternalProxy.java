@@ -36,7 +36,7 @@ public class WhoisInternalProxy implements ExchangeErrorHandler, WhoisServiceBas
                         final String apiUrl,
                         final Boolean encoded) {
         try {
-            return UriComponentsBuilder.fromHttpUrl(apiUrl)
+            return UriComponentsBuilder.fromUriString(apiUrl)
                 .path(replacePathAndNormalise(requestURI, pathToReplace))
                 .replaceQuery(requestQueryString)
                 .build(encoded).toUri();

@@ -1,17 +1,14 @@
 package net.ripe.whois;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.servlet.Filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.Banner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.AbstractEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.Environment;
@@ -36,14 +33,10 @@ public class Application implements AsyncConfigurer {
     private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
 
     private final Environment environment;
-    private final CustomCacheFilter cacheFilter;
-    private final RemoteAddressFilter remoteAddressFilter;
 
     @Autowired
-    public Application(final Environment environment, final CustomCacheFilter cacheFilter, RemoteAddressFilter remoteAddressFilter) {
+    public Application(final Environment environment) {
         this.environment = environment;
-        this.cacheFilter = cacheFilter;
-        this.remoteAddressFilter = remoteAddressFilter;
     }
 
     /**
@@ -92,22 +85,6 @@ public class Application implements AsyncConfigurer {
         LOGGER.info("\n\nRunning with Spring profile : {}\n\n", environment.getActiveProfiles()[0]);
 
         logProperties();
-    }
-
-    @Bean
-    public FilterRegistrationBean cacheFilter() {
-        return getFilterRegistrationBeanFor(cacheFilter);
-    }
-
-    @Bean
-    public FilterRegistrationBean remoteIpFilter() {
-        return getFilterRegistrationBeanFor(remoteAddressFilter);
-    }
-
-    private FilterRegistrationBean getFilterRegistrationBeanFor(final Filter filter) {
-        final FilterRegistrationBean filterRegistrationBean = new FilterRegistrationBean(filter);
-        filterRegistrationBean.addUrlPatterns("/*");
-        return filterRegistrationBean;
     }
 
     @Override

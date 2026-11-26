@@ -132,7 +132,7 @@ public class WhoisService implements ExchangeErrorHandler, WhoisServiceBase {
     }
 
     private URI lessSpecificUrl(final String objectType, final String objectName) throws URISyntaxException {
-        return UriComponentsBuilder.fromHttpUrl(apiUrl)
+        return UriComponentsBuilder.fromUriString(apiUrl)
             .path("/search.xml")
             .queryParam("query-string", objectName)
             .queryParam("type-filter", objectType)

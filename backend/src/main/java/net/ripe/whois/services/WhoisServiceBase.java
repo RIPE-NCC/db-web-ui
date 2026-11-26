@@ -6,7 +6,6 @@ import net.ripe.db.whois.common.rpsl.AttributeType;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.util.MultiValueMap;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -44,7 +43,7 @@ public interface WhoisServiceBase {
 
     @Nonnull
     default HttpEntity<String> getRequestEntity(final Optional<String> apiKey) {
-        final MultiValueMap<String, String> headers = new HttpHeaders();
+        final HttpHeaders headers = new HttpHeaders();
         headers.set("Accept", MediaType.APPLICATION_XML_VALUE);
         apiKey.ifPresent(key -> headers.set(API_KEY_HEADER, key));
         return new HttpEntity<>(headers);

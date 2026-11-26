@@ -1,30 +1,33 @@
 package net.ripe.whois;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
 import com.google.common.util.concurrent.Uninterruptibles;
 import net.ripe.whois.config.OidcUtils;
 import net.ripe.whois.oidc.TestJwksDummyService;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -32,7 +35,6 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -53,22 +55,13 @@ import java.util.concurrent.TimeUnit;
 @DirtiesContext
 public abstract class AbstractIntegrationTest {
 
-    protected static final OAuth2AccessToken ACCESS_TOKEN = new OAuth2AccessToken(
-            OAuth2AccessToken.TokenType.BEARER,
-            "mock-access-token",
-            Instant.now(),
-            Instant.now().plusSeconds(3600)
-    );
-
-
     @Autowired
     protected Environment environment;
 
     @Autowired
     protected ApplicationContext applicationContext;
 
-    @Autowired
-    protected TestRestTemplate restTemplate;
+    protected RestTestClient restTestClient;
 
     @Value("${local.server.port}")
     private int localServerPort;
@@ -149,7 +142,21 @@ public abstract class AbstractIntegrationTest {
         httpServerMock.stop();
     }
 
+    @BeforeEach
+    public void setupRestTestClient() {
+        final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory(
+            HttpClients.custom()
+                .disableRedirectHandling()
+                .disableCookieManagement()
+                .build());
 
+        final DefaultUriBuilderFactory uriBuilderFactory = new DefaultUriBuilderFactory(getServerUrl());
+        uriBuilderFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
+
+        this.restTestClient = RestTestClient.bindToServer(requestFactory)
+            .uriBuilderFactory(uriBuilderFactory)
+            .build();
+    }
 
     protected int getLocalServerPort() {
         return this.localServerPort;
@@ -219,11 +226,7 @@ public abstract class AbstractIntegrationTest {
     }
 
     public static <T> T getResource(final String resourceName, final Class<T> className) {
-        try {
-            return new ObjectMapper().readValue(getResource(resourceName), className);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        return JsonMapper.builder().build().readValue(getResource(resourceName), className);
     }
 
     // HTTP requests
@@ -232,16 +235,20 @@ public abstract class AbstractIntegrationTest {
         return get(path, type, validOAuth2Client());
     }
 
-    public <T> ResponseEntity<T> get(final String path, final Class<T> type, final HttpEntity httpEntity) {
-        return restTemplate.exchange("http://localhost:" + getLocalServerPort() + path, HttpMethod.GET, httpEntity, type);
+    public <T> ResponseEntity<T> get(final String path, final Class<T> type, final HttpEntity<?> httpEntity) {
+        return exchange(restTestClient.method(HttpMethod.GET).uri(path), type, httpEntity);
     }
 
-    public <T> ResponseEntity<T> post(final String path, final Class<T> type, final HttpEntity httpEntity) {
-        return restTemplate.exchange("http://localhost:" + getLocalServerPort() + path, HttpMethod.POST, httpEntity, type);
+    public <T> ResponseEntity<T> get(final URI uri, final Class<T> type, final HttpEntity<?> httpEntity) {
+        return exchange(restTestClient.method(HttpMethod.GET).uri(uri), type, httpEntity);
     }
 
-    public <T> ResponseEntity<T> delete(final String path, final Class<T> type, final HttpEntity httpEntity) {
-        return restTemplate.exchange("http://localhost:" + getLocalServerPort() + path, HttpMethod.DELETE, httpEntity, type);
+    public <T> ResponseEntity<T> post(final String path, final Class<T> type, final HttpEntity<?> httpEntity) {
+        return exchange(restTestClient.method(HttpMethod.POST).uri(path), type, httpEntity);
+    }
+
+    public <T> ResponseEntity<T> delete(final String path, final Class<T> type, final HttpEntity<?> httpEntity) {
+        return exchange(restTestClient.method(HttpMethod.DELETE).uri(path), type, httpEntity);
     }
 
     public HttpEntity<Void> validOAuth2Client() {
@@ -281,9 +288,8 @@ public abstract class AbstractIntegrationTest {
     protected String performFullLoginAndGetSessionCookie(final String authorizationCode) {
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
 
-        final ResponseEntity<String> authStart = restTemplate.exchange(
-                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak",
-                HttpMethod.GET, anonymousRequest, String.class);
+        final ResponseEntity<String> authStart = get(
+                getServerUrl() + "/db-web-ui/oauth2/authorization/keycloak", String.class, anonymousRequest);
 
         final String authorizeUrl = authStart.getHeaders().getLocation().toString();
         final String state = extractQueryParam(authorizeUrl, "state");
@@ -292,14 +298,14 @@ public abstract class AbstractIntegrationTest {
         final HttpHeaders callbackHeaders = new HttpHeaders();
         callbackHeaders.add(HttpHeaders.COOKIE, sessionCookie);
 
-        final URI callbackUri = UriComponentsBuilder.fromHttpUrl(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
+        final URI callbackUri = UriComponentsBuilder.fromUriString(getServerUrl() + "/db-web-ui/login/oauth2/code/keycloak")
                 .queryParam("code", authorizationCode)
                 .queryParam("state", state)
                 .build()
                 .toUri();
 
-        final ResponseEntity<String> callback = restTemplate.exchange(
-                callbackUri, HttpMethod.GET, new HttpEntity<>(null, callbackHeaders), String.class);
+        final ResponseEntity<String> callback = get(
+                callbackUri, String.class, new HttpEntity<>(null, callbackHeaders));
 
         final List<String> callbackSetCookie = callback.getHeaders().get(HttpHeaders.SET_COOKIE);
         return callbackSetCookie.stream()
@@ -335,5 +341,17 @@ public abstract class AbstractIntegrationTest {
                 .map(header -> header.split(";", 2)[0])
                 .orElseThrow(() -> new IllegalStateException(
                         "No session cookie found in Set-Cookie headers: " + setCookieHeaders));
+    }
+
+    private <T> ResponseEntity<T> exchange(final RestTestClient.RequestBodySpec request, final Class<T> type, final HttpEntity<?> httpEntity) {
+        if (httpEntity != null) {
+            request.headers(headers -> headers.addAll(httpEntity.getHeaders()));
+            if (httpEntity.getBody() != null) {
+                request.body(httpEntity.getBody());
+            }
+        }
+
+        final EntityExchangeResult<T> result = request.exchange().returnResult(type);
+        return new ResponseEntity<>(result.getResponseBody(), result.getResponseHeaders(), result.getStatus());
     }
 }

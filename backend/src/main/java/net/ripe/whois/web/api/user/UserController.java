@@ -11,7 +11,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -47,7 +46,7 @@ public class UserController {
                 .getMaintainers(userInfoResponse.user.uuid, request.getRemoteAddr());
 
             // Make sure essentials content-type is set
-            final MultiValueMap<String, String> headers = new HttpHeaders();
+            final HttpHeaders headers = new HttpHeaders();
             headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
 
             return new ResponseEntity<>(response, headers, HttpStatus.OK);

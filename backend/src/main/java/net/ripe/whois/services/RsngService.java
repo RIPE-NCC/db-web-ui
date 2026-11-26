@@ -13,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -64,8 +63,8 @@ public class RsngService implements ExchangeErrorHandler {
         }
     }
 
-    private MultiValueMap<String, String> withHeaders() {
-        final MultiValueMap<String, String> headers = new HttpHeaders();
+    private HttpHeaders withHeaders() {
+        final HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
         headers.set("ncc-internal-api-key", apiKey);
         return headers;

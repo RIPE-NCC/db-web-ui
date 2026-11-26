@@ -1,9 +1,6 @@
 package net.ripe.whois.config;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationModule;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationModule;
 import com.google.common.net.HttpHeaders;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -22,7 +19,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
@@ -50,22 +50,17 @@ public class RestTemplateConfiguration {
         final RestTemplate restTemplate = new RestTemplate(httpRequestFactory());
         restTemplate.getMessageConverters().removeIf(httpMessageConverter -> httpMessageConverter instanceof StringHttpMessageConverter);
         restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
-        restTemplate.getMessageConverters().removeIf(httpMessageConverter -> httpMessageConverter instanceof MappingJackson2HttpMessageConverter);
-        restTemplate.getMessageConverters().add(1, mappingJackson2HttpMessageConverter());
+        restTemplate.getMessageConverters().removeIf(c -> c instanceof JacksonJsonHttpMessageConverter);
+        restTemplate.getMessageConverters().add(1, new JacksonJsonHttpMessageConverter(jsonMapper()));
         return restTemplate;
     }
 
-    private MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter() {
-        MappingJackson2HttpMessageConverter converter = new MappingJackson2HttpMessageConverter();
-        converter.setObjectMapper(objectMapper());
-        return converter;
-    }
-
-    private ObjectMapper objectMapper() {
-        return new ObjectMapper()
-            .configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true)
-            .configure(DeserializationFeature.UNWRAP_ROOT_VALUE, false)
-            .registerModule(new JakartaXmlBindAnnotationModule());
+    private JsonMapper jsonMapper() {
+        return JsonMapper.builder()
+            .enable(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES)
+            .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+            .addModule(new JakartaXmlBindAnnotationModule())
+            .build();
     }
 
     @Bean
@@ -84,7 +79,6 @@ public class RestTemplateConfiguration {
         connectionManager.setMaxTotal(HTTPCLIENT_TOTAL_MAX_CONNECTIONS);
         final RequestConfig requestConfig = RequestConfig.custom()
                                                 .setConnectionRequestTimeout(HTTPCLIENT_CONNECT_TIMEOUT, TimeUnit.MILLISECONDS)
-                                                .setConnectTimeout(HTTPCLIENT_CONNECT_TIMEOUT, TimeUnit.MILLISECONDS)
                                                 .setResponseTimeout(HTTPCLIENT_READ_TIMEOUT, TimeUnit.MILLISECONDS)
                                                 .build();
         return HttpClients.custom()
