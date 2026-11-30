@@ -92,8 +92,8 @@ describe('TextCreateComponent', () => {
     });
 
     const createParams = (source: string, objectType: string, noRedirect: boolean) => {
-        const params = { source, objectType };
-        const queryParamsHas = { noRedirect };
+        const params: Record<string, string> = { source, objectType };
+        const queryParamsHas: Record<string, boolean> = { noRedirect };
         vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name]);
         vi.spyOn(queryParamMock, 'has').mockImplementation((name: string) => queryParamsHas[name]);
     };

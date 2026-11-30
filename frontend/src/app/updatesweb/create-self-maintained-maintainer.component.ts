@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgLabelTemplateDirective, NgOptionTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
-import { Subject, concat, of } from 'rxjs';
+import { Observable, Subject, concat, of } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { AlertsService } from '../shared/alert/alerts.service';
 import { DescriptionSyntaxComponent } from '../shared/descriptionsyntax/description-syntax.component';
@@ -18,6 +18,16 @@ import { ErrorReporterService } from './error-reporter.service';
 import { LinkService } from './link.service';
 import { MessageStoreService } from './message-store.service';
 import { RestService } from './rest.service';
+
+interface IAdminCItem {
+    type: string;
+    key: string | null;
+}
+
+interface IAdminC {
+    object: IAdminCItem[];
+    alternatives$: Observable<IAttributeModel[]> | undefined;
+}
 
 @Component({
     selector: 'create-self-maintained-maintainer',
@@ -49,7 +59,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
     router = inject(Router);
 
     public submitInProgress = false;
-    public adminC = {
+    public adminC: IAdminC = {
         object: [],
         alternatives$: undefined,
     };
@@ -58,7 +68,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
     public alternativesInput$ = new Subject<string>();
     public loading = false;
     public isAdminCHelpShown: boolean;
-    public showAttrsHelp: [];
+    public showAttrsHelp: Record<string, boolean> = {};
     private readonly MNT_TYPE: string = 'mntner';
 
     ngOnInit() {
@@ -74,7 +84,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         this.source = paramMap.get('source');
         this.maintainerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'source', this.source);
 
-        this.showAttrsHelp = this.maintainerAttributes.map((attr: IAttributeModel) => ({ [attr.name]: true }));
+        this.showAttrsHelp = Object.fromEntries(this.maintainerAttributes.map((attr: IAttributeModel) => [attr.name, false]));
 
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
         if (queryParamMap.has('admin')) {
@@ -175,7 +185,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         }
     }
 
-    public setVisibilityAttrsHelp(attributeName: string) {
+    setVisibilityAttrsHelp(attributeName: string): void {
         this.showAttrsHelp[attributeName] = !this.showAttrsHelp[attributeName];
     }
 
@@ -191,7 +201,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
 
                 const primaryKey = this.whoisResourcesService.getPrimaryKey(resp);
                 this.messageStoreService.add(primaryKey, resp);
-                this.router.navigateByUrl(`webupdates/display/${this.source}/${this.MNT_TYPE}/${primaryKey}?method=Create`);
+                void this.router.navigateByUrl(`webupdates/display/${this.source}/${this.MNT_TYPE}/${primaryKey}?method=Create`);
             },
             error: (error: any) => {
                 this.submitInProgress = false;

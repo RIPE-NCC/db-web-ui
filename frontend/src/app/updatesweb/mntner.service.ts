@@ -129,13 +129,6 @@ export class MntnerService {
         });
     }
 
-    public isNew(mntner: any): boolean {
-        if (mntner.isNew === undefined) {
-            return false;
-        }
-        return mntner.isNew;
-    }
-
     public enrichWithSsoStatus(ssoMntners: IMntByModel[], mntners: IMntByModel[]): IMntByModel[] {
         return mntners.map((mntner: IMntByModel) => {
             mntner.mine = this.isMntnerOnlist(ssoMntners, mntner);
@@ -220,7 +213,7 @@ export class MntnerService {
         }, []);
     }
 
-    public removeDuplicateMntsFromAttribute(attributes): IAttributeModel[] {
+    public removeDuplicateMntsFromAttribute(attributes: IAttributeModel[]): IAttributeModel[] {
         const acc = new Set<string>();
         return attributes.filter((attr) => {
             if (attr.name === 'mnt-by') {

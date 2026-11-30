@@ -1,4 +1,4 @@
-export const Labels = {
+export const Labels: Record<string, string> = {
     'flag.noContract.text': 'No contract',
     'flag.noContract.title': 'This resource is not covered by an agreement with the RIPE NCC.',
     'flag.otherSponsor.text': 'Other sponsor',

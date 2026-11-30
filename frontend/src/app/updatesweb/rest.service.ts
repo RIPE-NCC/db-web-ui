@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { forkJoin, Observable, of, shareReplay, throwError } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { WhoisResourcesService } from '../shared/whois-resources.service';
-import { IMntByModel, IWhoisResponseModel } from '../shared/whois-response-type.model';
+import { IDeleteObjectResponse, IMntByModel, IWhoisResponseModel } from '../shared/whois-response-type.model';
 
 export type ReferenceItem = {
     primaryKey: string;
@@ -45,10 +45,10 @@ export class RestService {
         const params = new HttpParams().set('limit', limit);
         return this.http.get(`api/references/${source.toUpperCase()}/${objectType}/${encodeURIComponent(name)}`, { params }).pipe(
             tap({
-                next: (result: any) => {
+                next: (result: References) => {
                     console.debug('getReferences success:' + JSON.stringify(result));
                 },
-                error: (error: any) => {
+                error: (error: References) => {
                     console.debug('getReferences error:' + JSON.stringify(error));
                 },
             }),
@@ -236,16 +236,23 @@ export class RestService {
         );
     }
 
-    public deleteObject(source: string, objectType: string, name: string, reason: string, withReferences: any, dryRun: boolean = false) {
+    public deleteObject(
+        source: string,
+        objectType: string,
+        name: string,
+        reason: string,
+        withReferences: boolean,
+        dryRun = false,
+    ): Observable<IDeleteObjectResponse> {
         const service = withReferences ? 'references' : 'whois';
-        const params = new HttpParams({ encoder: new CustomHttpParamEncoder() }).set('dry-run', String(!!dryRun)).set('reason', reason);
-        return this.http.delete(`api/${service}/${source.toUpperCase()}/${objectType}/${encodeURIComponent(name)}`, { params }).pipe(
-            map((result: any) => {
-                console.debug('deleteObject success:' + JSON.stringify(result));
+        const params = new HttpParams({ encoder: new CustomHttpParamEncoder() }).set('dry-run', String(dryRun)).set('reason', reason);
+        return this.http.delete<IDeleteObjectResponse>(`api/${service}/${source.toUpperCase()}/${objectType}/${encodeURIComponent(name)}`, { params }).pipe(
+            map((result) => {
+                console.debug('deleteObject success:', result);
                 return this.whoisResourcesService.wrapSuccess(result);
             }),
-            catchError((error: any) => {
-                console.error('deleteObject error:' + JSON.stringify(error));
+            catchError((error) => {
+                console.error('deleteObject error:', error);
                 return throwError(() => this.whoisResourcesService.wrapError(error));
             }),
         );

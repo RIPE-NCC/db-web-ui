@@ -122,7 +122,7 @@ export class ModalDeleteObjectComponent implements OnInit, OnDestroy {
         return objectDeletable;
     }
 
-    public hasNonSelfIncomingRefs(objectType: string, objectName: string, incomingRefs: any) {
+    public hasNonSelfIncomingRefs(objectType: string, objectName: string, incomingRefs: ReferenceItem[]) {
         return (incomingRefs ?? []).some((ref) => !this.isEqualTo(objectType, objectName, ref));
     }
 

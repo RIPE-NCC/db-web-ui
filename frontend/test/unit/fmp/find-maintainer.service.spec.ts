@@ -7,16 +7,18 @@ import { PropertiesService } from 'src/app/properties.service';
 import { AlertsService } from 'src/app/shared/alert/alerts.service';
 import { WhoisMetaService } from 'src/app/shared/whois-meta.service';
 import { WhoisResourcesService } from 'src/app/shared/whois-resources.service';
+import type { MockedObject } from 'vitest';
 
 describe('FindMaintainerService', () => {
     let findMaintainerService: FindMaintainerService;
     let httpMock: HttpTestingController;
-    let fmpErrorServiceSpy;
+    let fmpErrorServiceSpy: MockedObject<FmpErrorService>;
 
     beforeEach(() => {
         fmpErrorServiceSpy = {
             isYourAccountBlockedError: vi.fn().mockName('FmpErrorService.isYourAccountBlockedError'),
-        };
+        } as MockedObject<FmpErrorService>;
+
         fmpErrorServiceSpy.isYourAccountBlockedError.mockReturnValue(false);
         TestBed.configureTestingModule({
             imports: [],

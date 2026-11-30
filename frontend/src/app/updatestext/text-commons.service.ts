@@ -31,7 +31,7 @@ export class TextCommonsService {
         this.enableNonAuthUpdates = properties.isEnableNonAuthUpdates();
     }
 
-    public enrichWithDefaults(objectSource: string, objectType: string, attributes: IAttributeModel[]) {
+    public enrichWithDefaults(objectSource: string, attributes: IAttributeModel[]) {
         // This does only add value if attribute exist
         this.whoisResourcesService.setSingleAttributeOnName(attributes, 'source', objectSource);
         this.whoisResourcesService.setSingleAttributeOnName(attributes, 'nic-hdl', 'AUTO-1');

@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { IVersion } from '../shared/whois-response-type.model';
-import { ILstObj, IResultSummary, ISearchResponseModel } from './types.model';
+import { ILstObj, IParsedSearchResult, IResultSummary, ISearchResponseModel, IStrNvPair, TAttributeMap, THighlightMap } from './types.model';
 
 @Injectable({ providedIn: 'root' })
 export class FullTextResponseService {
     public parseResponse(data: ISearchResponseModel) {
-        const results = [];
-        const hlMap = {};
-        if (data.result.numFound == 0) {
+        const results: IParsedSearchResult[] = [];
+        const hlMap: THighlightMap = {};
+
+        if (data.result.numFound === 0) {
             return { details: [], summary: [] };
         }
 
@@ -21,9 +22,10 @@ export class FullTextResponseService {
                 if (doc.lst.arrs !== undefined) {
                     hlMap[doc.lst.name] = doc.lst.arrs
                         .filter((arr) => arr.name !== 'object-type')
-                        .map((arr) => {
-                            return { name: arr.arr.name, value: arr.arr.str.value };
-                        });
+                        .map((arr) => ({
+                            name: arr.arr.name,
+                            value: arr.arr.str.value,
+                        }));
                 }
             }
         }
@@ -54,7 +56,10 @@ export class FullTextResponseService {
         ) {
             const aggResultData = data.lsts[2].lst.lsts[0].lst.lsts[0].lst.ints;
             for (const doc of aggResultData) {
-                resultSummaries.push({ name: doc.int.name, value: parseInt(doc.int.value, 10) } as IResultSummary);
+                resultSummaries.push({
+                    name: doc.int.name,
+                    value: Number.parseInt(doc.int.value, 10),
+                });
             }
         }
         return { details: results, summary: resultSummaries };
@@ -85,8 +90,9 @@ export class FullTextResponseService {
         return pkAttr[0].str.value;
     }
 
-    private strsToAttributeMap(strs: any[]) {
-        const attrMap = {};
+    private strsToAttributeMap(strs: IStrNvPair[]): TAttributeMap {
+        const attrMap: TAttributeMap = {};
+
         for (const str of strs) {
             attrMap[str.str.name] = str.str.value;
         }

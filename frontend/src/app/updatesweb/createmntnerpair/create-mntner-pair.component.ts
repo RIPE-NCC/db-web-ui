@@ -40,18 +40,18 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
     activatedRoute = inject(ActivatedRoute);
     router = inject(Router);
 
-    public submitInProgress: boolean;
-    public source: string;
-    public objectTypeAttributes: any;
-    public mntnerAttributes: any;
-    public objectType: string;
-    public personRe: RegExp = new RegExp(/^[A-Z][A-Z0-9\\.`'_-]{0,63}(?: [A-Z0-9\\.`'_-]{1,64}){0,9}$/i);
-    public showMntAttrsHelp: [];
-    public showAttrsHelp: [];
-    public linkToRoleOrPerson: string = 'person';
+    submitInProgress: boolean;
+    source: string;
+    objectTypeAttributes: IAttributeModel[];
+    mntnerAttributes: IAttributeModel[];
+    objectType: string;
+    personRe: RegExp = new RegExp(/^[A-Z][A-Z0-9\\.`'_-]{0,63}(?: [A-Z0-9\\.`'_-]{1,64}){0,9}$/i);
+    showMntAttrsHelp: Record<string, boolean> = {};
+    showAttrsHelp: Record<string, boolean> = {};
+    linkToRoleOrPerson: string = 'person';
     private subscription: any;
 
-    public ngOnInit() {
+    ngOnInit() {
         this.subscription = this.activatedRoute.params.subscribe(() => {
             this.init();
         });
@@ -70,7 +70,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         );
         this.objectTypeAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.objectTypeAttributes, 'nic-hdl', 'AUTO-1');
         this.objectTypeAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.objectTypeAttributes, 'source', this.source);
-        this.showAttrsHelp = this.objectTypeAttributes.map((attr: IAttributeModel) => ({ [attr.name]: true }));
+        this.showAttrsHelp = Object.fromEntries(this.objectTypeAttributes.map((attr: IAttributeModel) => [attr.name, false]));
 
         this.mntnerAttributes = this.whoisResourcesService.wrapAndEnrichAttributes(
             'mntner',
@@ -78,7 +78,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         );
         this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'admin-c', 'AUTO-1');
         this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'source', this.source);
-        this.showMntAttrsHelp = this.mntnerAttributes.map((attr: IAttributeModel) => ({ [attr.name]: true }));
+        this.showMntAttrsHelp = Object.fromEntries(this.mntnerAttributes.map((attr: IAttributeModel) => [attr.name, false]));
 
         const user = this.userInfoService.user();
         if (this.userInfoService.isLoggedIn()) {
@@ -89,7 +89,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         }
     }
 
-    public submit() {
+    submit() {
         console.log('ERROR', this.objectTypeAttributes);
 
         this.populateMissingAttributes();
@@ -179,13 +179,13 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
             });
     }
 
-    public cancel() {
+    cancel() {
         if (window.confirm('You still have unsaved changes.\n\nPress OK to continue, or Cancel to stay on the current page.')) {
             void this.router.navigate(['webupdates/select']);
         }
     }
 
-    public fieldVisited(attr: IAttributeModel) {
+    fieldVisited(attr: IAttributeModel) {
         attr.$$error = ScreenLogicInterceptorService.setErrorForNonLatin1SupportedAttributes(attr);
         if (attr.name === 'person') {
             attr.$$error = !attr.value || this.personRe.exec(attr.value) ? undefined : 'Input contains unsupported characters.';
@@ -205,11 +205,11 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         }
     }
 
-    public setVisibilityMntAttrsHelp(attributeName: string) {
+    setVisibilityMntAttrsHelp(attributeName: string) {
         this.showMntAttrsHelp[attributeName] = !this.showMntAttrsHelp[attributeName];
     }
 
-    public setVisibilityAttrsHelp(attributeName: string) {
+    setVisibilityAttrsHelp(attributeName: string): void {
         this.showAttrsHelp[attributeName] = !this.showAttrsHelp[attributeName];
     }
 
@@ -219,14 +219,14 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         return roleValid && mntnerValid;
     }
 
-    public isFormValid() {
+    isFormValid() {
         this.populateMissingAttributes();
         const roleValid = this.whoisResourcesService.validateWithoutSettingErrors(this.objectTypeAttributes);
         const mntnerValid = this.whoisResourcesService.validateWithoutSettingErrors(this.mntnerAttributes);
         return roleValid && mntnerValid;
     }
 
-    public ngOnDestroy() {
+    ngOnDestroy() {
         if (this.subscription) {
             this.subscription.unsubscribe();
         }

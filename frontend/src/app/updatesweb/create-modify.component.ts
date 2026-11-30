@@ -111,7 +111,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     public nrAttributesToRender: number = 50; // initial
     public attributesAllRendered: boolean = false;
     public inetnumParentAuthError: boolean = false;
-    public attributes: any;
+    public attributes: IAttributeModel[];
     public roleForAbuseC: any;
     public personRe: RegExp = new RegExp(/^[A-Z][A-Z0-9\\.`'_-]{0,63}(?: [A-Z0-9\\.`'_-]{1,64}){0,9}$/i);
 
@@ -119,7 +119,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     public MODIFY_OPERATION = 'Modify';
     public PENDING_OPERATION = 'Pending';
 
-    public showAttrsHelp: [];
+    public showAttrsHelp: Record<string, boolean> = {};
 
     @ViewChild(MaintainersEditorComponent) maintainersEditorComponent!: MaintainersEditorComponent;
 
@@ -357,7 +357,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
         }
     }
 
-    private fetchParentResourceCaseCreate(attribute) {
+    private fetchParentResourceCaseCreate(attribute: IAttributeModel) {
         if (this.operation === this.CREATE_OPERATION && attribute.value) {
             if (
                 (this.objectType === ObjectTypesEnum.AUT_NUM && attribute.name === ObjectTypesEnum.AUT_NUM) ||
@@ -427,7 +427,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     }
 
     public displayAddAttributeDialog(attr: any) {
-        const originalAddableAttributes = this.whoisResourcesService.getAddableAttributes(this.attributes, this.objectType, this.attributes);
+        const originalAddableAttributes = this.whoisResourcesService.getAddableAttributes(this.objectType, this.attributes);
 
         const addableAttributes = this.screenLogicInterceptorService
             .beforeAddAttribute(this.operation, this.source, this.objectType, this.attributes, originalAddableAttributes)
@@ -648,7 +648,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
                 this.alertsService.addGlobalError('Error fetching maintainers associated with this SSO account');
             },
         });
-        this.showAttrsHelp = this.attributes.map((attr: IAttributeModel) => ({ [attr.name]: true }));
+        this.showAttrsHelp = Object.fromEntries(this.attributes.map((attr: IAttributeModel) => [attr.name, false]));
     }
 
     private loadAlerts(errorMessages: string[], warningMessages: string[], infoMessages: string[]) {
@@ -737,7 +737,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
                 this.calculateStatusForDisplay();
 
                 // show description under fields
-                this.showAttrsHelp = this.attributes.map((attr: IAttributeModel) => ({ [attr.name]: true }));
+                this.showAttrsHelp = Object.fromEntries(this.attributes.map((attr: IAttributeModel) => [attr.name, false]));
 
                 // Create empty attribute with warning for each missing mandatory attribute
                 this.insertMissingMandatoryAttributes();

@@ -11,6 +11,10 @@ describe('DomainObjectWizardComponent', () => {
     let fixture: ComponentFixture<DomainObjectWizardComponent>;
 
     beforeEach(() => {
+        const paramMap: Record<string, string> = {
+            objectType: 'domain',
+        };
+        const queryParamMap: Record<string, boolean> = {};
         TestBed.configureTestingModule({
             imports: [HttpClientTestingModule],
             providers: [
@@ -20,10 +24,10 @@ describe('DomainObjectWizardComponent', () => {
                     provide: ActivatedRoute,
                     useValue: {
                         snapshot: {
-                            paramMap: { objectType: 'domain', get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param] },
+                            paramMap: { ...paramMap, get: (param: string) => paramMap[param] },
                             queryParamMap: {
-                                objectType: 'domain',
-                                get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
+                                ...queryParamMap,
+                                get: (param: string) => queryParamMap[param],
                             },
                         },
                     },

@@ -11,7 +11,6 @@ import { OrgDropDownSharedService } from '../dropdown/org-drop-down-shared.servi
 import { PropertiesService } from '../properties.service';
 import { AlertsService } from '../shared/alert/alerts.service';
 import { DescriptionSyntaxComponent } from '../shared/descriptionsyntax/description-syntax.component';
-import { findLastIndex } from '../shared/utils';
 import { IAttributeModel, IMntByModel, IWhoisObjectModel } from '../shared/whois-response-type.model';
 import { IMaintainers } from '../updatesweb/create-modify.component';
 import { MntnerService } from '../updatesweb/mntner.service';
@@ -299,11 +298,9 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
             throw new TypeError('attrs must be an array in mergeMaintainers');
         }
         let i;
-        // TODO REPLACE AFTER UPGRADING "target": "ES2023" and removing lodash
-        let lastIdxOfType = findLastIndex(attrs, 'mnt-by');
-        // let lastIdxOfType = (attrs ?? []).findLastIndex(item => {
-        //     return item.name === 'mnt-by';
-        // });
+        let lastIdxOfType = (attrs ?? []).findLastIndex((item) => {
+            return item.name === 'mnt-by';
+        });
 
         if (lastIdxOfType < 0) {
             lastIdxOfType = attrs.length;

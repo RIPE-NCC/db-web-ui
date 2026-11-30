@@ -18,7 +18,7 @@
     }
 
     <!-- This is for not enums -->
-    @if (!isStaticList && isDinamicList) {
+    @if (!isStaticList && isDynamicList) {
     <input
         type="text"
         [attr.name]="attribute.name + '$' + idx"
@@ -33,7 +33,7 @@
         [resultFormatter]="autocompleteAttributeRFormatter"
         [inputFormatter]="autocompleteAttributeIFormatter"
     />
-    } @if (!isStaticList && !isDinamicList) {
+    } @if (!isStaticList && !isDynamicList) {
     <input
         type="text"
         [attr.name]="attribute.name + '$' + idx"

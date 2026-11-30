@@ -188,7 +188,7 @@ export class TextCreateComponent implements OnInit {
     }
 
     private enrichAttributes(attributes: any) {
-        this.textCommonsService.enrichWithDefaults(this.object.source, this.object.type, attributes);
+        this.textCommonsService.enrichWithDefaults(this.object.source, attributes);
         this.enrichAttributesWithSsoMntners(attributes).subscribe((attrs: any) => {
             this.textCommonsService.capitaliseMandatory(attrs);
             const obj: IRpslObject = {

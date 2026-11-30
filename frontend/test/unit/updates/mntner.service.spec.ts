@@ -228,7 +228,7 @@ describe('MntnerService', () => {
                 $$hidden: false,
                 $$id: 'attr-2',
                 $$invalid: false,
-                comment: undefined,
+                comment: undefined as string,
                 link: { type: 'locator', href: 'https://rest-prepdev.db.ripe.net/ripe/mntner/TST04-MNT' },
                 name: 'mnt-by',
                 value: 'TST04-MNT',

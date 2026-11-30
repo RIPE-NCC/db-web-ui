@@ -72,7 +72,7 @@ describe('ScreenLogicInterceptorService InetNum', () => {
         let inetNumSubject = _wrap('inetnum', inetNumAttributes);
         whoisResourcesService.setSingleAttributeOnName(inetNumSubject, 'status', 'LEGACY');
 
-        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes(inetNumSubject, 'inetnum', inetNumSubject));
+        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes('inetnum', inetNumSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'inetnum', inetNumSubject, addableAttributes);
 
@@ -84,7 +84,7 @@ describe('ScreenLogicInterceptorService InetNum', () => {
         let inetNumSubject = _wrap('inetnum', inetNumAttributes);
         whoisResourcesService.setSingleAttributeOnName(inetNumSubject, 'status', 'ASSIGNED PI');
 
-        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes(inetNumSubject, 'inetnum', inetNumSubject));
+        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes('inetnum', inetNumSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'inetnum', inetNumSubject, addableAttributes);
 
@@ -96,7 +96,7 @@ describe('ScreenLogicInterceptorService InetNum', () => {
         let inetNumSubject = _wrap('inetnum', inetNumAttributes);
         whoisResourcesService.setSingleAttributeOnName(inetNumSubject, 'status', 'ASSIGNED ANYCAST');
 
-        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes(inetNumSubject, 'inetnum', inetNumSubject));
+        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes('inetnum', inetNumSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'inetnum', inetNumSubject, addableAttributes);
 
@@ -108,7 +108,7 @@ describe('ScreenLogicInterceptorService InetNum', () => {
         let inetNumSubject = _wrap('inetnum', inetNumAttributes);
         whoisResourcesService.setSingleAttributeOnName(inetNumSubject, 'status', 'ASSIGNED');
 
-        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes(inetNumSubject, 'inetnum', inetNumSubject));
+        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes('inetnum', inetNumSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'inetnum', inetNumSubject, addableAttributes);
 
@@ -120,7 +120,7 @@ describe('ScreenLogicInterceptorService InetNum', () => {
         let inetNumSubject = _wrap('inetnum', inetNumAttributes);
         whoisResourcesService.setSingleAttributeOnName(inetNumSubject, 'status', '');
 
-        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes(inetNumSubject, 'inetnum', inetNumSubject));
+        const addableAttributes = _wrap('inetnum', whoisResourcesService.getAddableAttributes('inetnum', inetNumSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'inetnum', inetNumSubject, addableAttributes);
 

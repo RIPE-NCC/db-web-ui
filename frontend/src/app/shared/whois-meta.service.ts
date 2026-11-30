@@ -1,11 +1,42 @@
 import { Injectable } from '@angular/core';
 import { IAttributeModel, IWhoisLinkModel } from './whois-response-type.model';
 
+export interface ICardinality {
+    maxOccurs?: number;
+    minOccurs?: number;
+}
+
+export interface IObjectTypeAttribute extends ICardinality {
+    name: string;
+    mandatory: boolean;
+    multiple: boolean;
+    primaryKey?: boolean;
+    refs: string[];
+    searchable?: boolean;
+    isEnum?: boolean;
+    staticList?: boolean;
+}
+
+export interface IObjectType {
+    name: string;
+    attributes: IObjectTypeAttribute[];
+}
+
+export type TObjectTypesMap = Record<string, IObjectType>;
+
+export interface IAttributeDocumentation {
+    description: string;
+    short?: string;
+    syntax: string;
+}
+
+export type TAttributeDocumentationMap = Record<string, IAttributeDocumentation>;
+
 @Injectable({ providedIn: 'root' })
 export class WhoisMetaService {
     public refs: string[] = [];
 
-    public objectTypesMap = {
+    public objectTypesMap: TObjectTypesMap = {
         'as-block': {
             attributes: [
                 { name: 'as-block', mandatory: true, multiple: false, primaryKey: true, refs: this.refs },
@@ -474,19 +505,16 @@ export class WhoisMetaService {
     };
 
     getAttributeShortDescription(objectType: string, attrName: string) {
-        let short = this._getDocumentationForAttribute(objectType, attrName, 'short');
-        if (short === undefined) {
-            short = this._getDocumentationForAttribute(objectType, attrName, 'description');
-        }
-        return short;
+        const doc = this._getDocumentationForAttribute(objectType, attrName, 'short');
+        return doc?.short ?? doc?.description;
     }
 
     getAttributeDescription(objectType: string, attrName: string) {
-        return this._getDocumentationForAttribute(objectType, attrName, 'description');
+        return this._getDocumentationForAttribute(objectType, attrName, 'description')['description'];
     }
 
     getAttributeSyntax(objectType: string, attrName: string) {
-        return this._getDocumentationForAttribute(objectType, attrName, 'syntax');
+        return this._getDocumentationForAttribute(objectType, attrName, 'syntax')['syntax'];
     }
 
     getMetaAttributesOnObjectType(objectTypeName: string, mandatoryOnly: boolean) {
@@ -589,8 +617,8 @@ export class WhoisMetaService {
         });
     }
 
-    private _getDocumentationForAttribute(objectType: string, attrName: string, docKind: string) {
-        let doc;
+    private _getDocumentationForAttribute(objectType: string, attrName: string, docKind: string): IAttributeDocumentation {
+        let doc: IAttributeDocumentation;
         if (attrName === 'mp-peer') {
             doc = this._mpPeerDoc[objectType];
         } else if (attrName === 'mnt-routes') {
@@ -609,15 +637,24 @@ export class WhoisMetaService {
         } else {
             console.warn('No documentation for objectType:', objectType, 'attrName:', attrName);
         }
-        return doc;
+        return (
+            doc ?? {
+                description: '',
+                short: '',
+                syntax: '',
+            }
+        );
     }
 
-    private lookupDefaultText(doc: any, objectType: string, attrName: string, docKind: string) {
+    private lookupDefaultText(doc: IAttributeDocumentation, objectType: string, attrName: string, docKind: string): IAttributeDocumentation {
         // only for organisation on abuse-c field is shown bell icon
         if (attrName === 'abuse-c' && objectType === 'organisation' && docKind === 'short') {
-            return doc[docKind].substring(0, doc[docKind].length - 1) + ` or click the "bell" icon to create one.`;
+            return {
+                ...doc,
+                [docKind]: doc[docKind].substring(0, doc[docKind].length - 1) + ' or click the "bell" icon to create one.',
+            };
         }
-        return doc[docKind];
+        return doc;
     }
 
     private wrapMetaInAttribute(
@@ -737,7 +774,7 @@ export class WhoisMetaService {
         },
     };
 
-    private _attrDocumentation = {
+    private _attrDocumentation: TAttributeDocumentationMap = {
         'abuse-mailbox': {
             description: `Specifies the e-mail address to which abuse complaints should be sent. This attribute should only be used in the <strong>role</strong> object. It will be deprecated from any other object. Adding this attribute to a <strong>role</strong> object, then referencing it in an \"abuse-c:\" attribute of an <strong>organisation</strong> object, will remove any query limits for the <strong>role</strong> object. These <strong>role</strong> objects are considered to include only commercial data.`,
             short: 'Specifies the e-mail address for abuse complaints.',
@@ -1426,7 +1463,7 @@ export class WhoisMetaService {
         },
     };
 
-    private _statusDoc = {
+    private _statusDoc: TAttributeDocumentationMap = {
         'aut-num': {
             description: 'Specifies the status of the resource.',
             short: 'Value will be generated by the server',
@@ -1466,7 +1503,7 @@ export class WhoisMetaService {
         },
     };
 
-    private _mntRoutesDoc = {
+    private _mntRoutesDoc: TAttributeDocumentationMap = {
         domain: {
             description: '',
             short: '',
@@ -1505,7 +1542,7 @@ export class WhoisMetaService {
         },
     };
 
-    private _mpPeerDoc = {
+    private _mpPeerDoc: TAttributeDocumentationMap = {
         'inet-rtr': {
             description: 'Details of any (interior or exterior) multiprotocol router peerings.',
             syntax: this._shared.inet.syntax,

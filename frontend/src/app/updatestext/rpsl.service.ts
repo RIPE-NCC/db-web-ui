@@ -125,7 +125,7 @@ export class RpslService {
         return attrs;
     }
 
-    private parseSingleAttribute(rawAttribute: any) {
+    private parseSingleAttribute(rawAttribute: string) {
         let attr: IAttributeModel;
 
         // extract the key

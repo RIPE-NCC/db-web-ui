@@ -2,9 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { ResourceStatusService } from '../myresources/resource-status.service';
 import { PropertiesService } from '../properties.service';
 import { ObjectUtilService } from '../updatesweb/object-util.service';
-import { findLastIndex } from './utils';
 import { WhoisMetaService } from './whois-meta.service';
-import { IAttributeModel, IMntByModel, IObjectMessageModel, IWhoisObjectModel, IWhoisResponseModel } from './whois-response-type.model';
+import { IAttributeMeta, IAttributeModel, IMntByModel, IObjectMessageModel, IWhoisObjectModel, IWhoisResponseModel } from './whois-response-type.model';
 
 @Injectable({ providedIn: 'root' })
 export class WhoisResourcesService {
@@ -13,27 +12,23 @@ export class WhoisResourcesService {
 
     private readonly allowedEmptyAttrs = ['remarks', 'descr', 'certif', 'address'];
 
-    public addAttributeAfter(attributes: IAttributeModel[], attr: IAttributeModel, after: any) {
-        const metaClone = {};
-        let hasMeta = false;
-        if (attr.$$meta && typeof attr.$$meta === 'object') {
-            Object.keys(attr.$$meta).forEach((itemKey) => {
-                metaClone[itemKey] = attr.$$meta[itemKey];
-                hasMeta = true;
-            });
-        }
+    public addAttributeAfter(attributes: IAttributeModel[], attr: IAttributeModel, after: IAttributeModel): IAttributeModel[] {
+        const metaClone: IAttributeMeta = { ...attr.$$meta };
+        const hasMeta = Object.keys(metaClone).length > 0;
+
         const foundAt = (attributes ?? []).findIndex(
             (item) => item.name === after.name && item.value === after.value && (!after.$$hashKey || item.$$hashKey === after.$$hashKey),
         );
-
-        const attrCopy: IAttributeModel = { name: attr.name, value: attr.value };
+        const attrCopy: IAttributeModel = {
+            name: attr.name,
+            value: attr.value,
+        };
         if (hasMeta) {
             attrCopy.$$meta = metaClone;
         }
         attributes.splice(foundAt + 1, 0, attrCopy);
         return attributes;
     }
-
     public addAttributeAfterType(attributes: IAttributeModel[], attr: IAttributeModel, after: any) {
         const result: IAttributeModel[] = [];
         let found = false;
@@ -50,11 +45,9 @@ export class WhoisResourcesService {
     }
 
     public addAttrsSorted(attributes: IAttributeModel[], attrTypeName: string, attrs: IAttributeModel[]) {
-        // TODO REPLACE AFTER UPGRADING "target": "ES2023" and removing lodash
-        const lastIdxOfType = findLastIndex(attributes, attrTypeName);
-        // const lastIdxOfType = (attributes ?? []).findLastIndex(item => {
-        //     return item.name === attrTypeName;
-        // });
+        const lastIdxOfType = (attributes ?? []).findLastIndex((item) => {
+            return item.name === attrTypeName;
+        });
         if (lastIdxOfType > -1) {
             const lastItemDetail = attributes[lastIdxOfType];
             const result: IAttributeModel[] = [];
@@ -118,7 +111,7 @@ export class WhoisResourcesService {
         return status;
     }
 
-    public getFilterableAttrsForObjectTypes(targetObjectTypes: any) {
+    public getFilterableAttrsForObjectTypes(targetObjectTypes: string[]) {
         const attrsToFilterOn: string[] = [];
         (targetObjectTypes ?? []).forEach((objectType) => {
             (this.whoisMetaService.getMetaAttributesOnObjectType(objectType.toLowerCase(), false) ?? []).forEach((metaAttr) => {
@@ -130,7 +123,7 @@ export class WhoisResourcesService {
         return attrsToFilterOn;
     }
 
-    public getViewableAttrsForObjectTypes(targetObjectTypes: any) {
+    public getViewableAttrsForObjectTypes(targetObjectTypes: string[]) {
         return this.getFilterableAttrsForObjectTypes(targetObjectTypes);
     }
 
@@ -142,9 +135,9 @@ export class WhoisResourcesService {
         };
     }
 
-    public turnAttrsIntoWhoisObjects(attrsList: any) {
+    public turnAttrsIntoWhoisObjects(attrsList: IAttributeModel[][]) {
         // list of attribute-arrays ia passed along
-        const wrapped = attrsList.map((attrs) => {
+        const wrapped = attrsList.map((attrs: IAttributeModel[]) => {
             let packed;
             const first = attrs[0];
             if (first !== undefined) {
@@ -176,7 +169,7 @@ export class WhoisResourcesService {
         return whoisObject.objectmessages?.objectmessage?.map((message: IObjectMessageModel) => this.readableError(message)) ?? [];
     }
 
-    public getGlobalErrors(whoisResponse: any) {
+    public getGlobalErrors(whoisResponse: IWhoisResponseModel) {
         if (!whoisResponse.errormessages) {
             return [];
         }
@@ -333,11 +326,6 @@ export class WhoisResourcesService {
         return objectType;
     }
 
-    public isFiltered(whoisResponse: IWhoisResponseModel) {
-        const sourceAttribute = this.getSingleAttributeOnName(this.getAttributes(whoisResponse), 'source');
-        return sourceAttribute && sourceAttribute.comment === 'Filtered';
-    }
-
     public getAttributes(whoisResponse: IWhoisResponseModel) {
         if (!whoisResponse.objects) {
             return [];
@@ -435,13 +423,12 @@ export class WhoisResourcesService {
         });
     }
 
-    public duplicateAttribute(attributes: IAttributeModel[], attr: IAttributeModel) {
-        const metaClone = {};
-        Object.keys(attr.$$meta).forEach((itemKey) => {
-            metaClone[itemKey] = attr.$$meta[itemKey];
-        });
+    public duplicateAttribute(attributes: IAttributeModel[], attr: IAttributeModel): IAttributeModel[] {
+        const metaClone: IAttributeMeta = { ...attr.$$meta };
+
         const foundAt = (attributes ?? []).findIndex((item) => item.name === attr.name && item.value === attr.value);
-        const attrCopy = { name: attr.name, value: '', $$meta: metaClone };
+
+        const attrCopy: IAttributeModel = { name: attr.name, value: '', $$meta: metaClone };
         attributes.splice(foundAt + 1, 0, attrCopy);
         return attributes;
     }
@@ -479,7 +466,7 @@ export class WhoisResourcesService {
         return this.isValidWhoisResources(whoisResources) ? whoisResources : undefined;
     }
 
-    public validateAttributes(attrs: any) {
+    public validateAttributes(attrs: IAttributeModel[]): IAttributeModel[] {
         return attrs ? attrs : [];
     }
 
@@ -504,7 +491,7 @@ export class WhoisResourcesService {
         });
     }
 
-    public getAddableAttributes(attributes: IAttributeModel[], objectType: string, attrs: IAttributeModel[]) {
+    public getAddableAttributes(objectType: string, attrs: IAttributeModel[]) {
         return this.whoisMetaService.getAllAttributesOnObjectType(objectType).filter((attr: IAttributeModel) => {
             if (attr.name === 'created') {
                 return false;

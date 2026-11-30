@@ -161,6 +161,7 @@ describe('CreateModifyComponent with modifying test cases', () => {
             navigateByUrl: vi.fn().mockName('Router.navigateByUrl'),
         };
         paramMapMock = convertToParamMap({});
+        const queryParamMap: Record<string, boolean> = {};
         TestBed.configureTestingModule({
             imports: [NgSelectModule, CreateModifyComponent],
             providers: [
@@ -190,7 +191,10 @@ describe('CreateModifyComponent with modifying test cases', () => {
                     useValue: {
                         snapshot: {
                             paramMap: paramMapMock,
-                            queryParamMap: { has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param] },
+                            queryParamMap: {
+                                ...queryParamMap,
+                                has: (param: string) => !!queryParamMap[param],
+                            },
                         },
                     },
                 },
@@ -213,14 +217,18 @@ describe('CreateModifyComponent with modifying test cases', () => {
         const NAME = 'MY-AS-BLOCK';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
-            paramMapMock.objectName = NAME;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+                objectName: NAME,
+            };
+
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
+
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -410,14 +418,16 @@ describe('CreateModifyComponent with modifying test cases', () => {
         const NAME = 'MY-AS-BLOCK';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
-            paramMapMock.objectName = NAME;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+                objectName: NAME,
+            };
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -453,14 +463,16 @@ describe('CreateModifyComponent with modifying test cases', () => {
         const NAME = '12.235.32.0%2f19AS1680';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
-            paramMapMock.objectName = NAME;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+                objectName: NAME,
+            };
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -492,14 +504,16 @@ describe('CreateModifyComponent with modifying test cases', () => {
         const NAME = 'ORG-TEST70-RIPE';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
-            paramMapMock.objectName = NAME;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+                objectName: NAME,
+            };
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -544,14 +558,16 @@ describe('CreateModifyComponent with modifying test cases', () => {
         const NAME = 'ORG-TEST70-RIPE';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
-            paramMapMock.objectName = NAME;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+                objectName: NAME,
+            };
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();

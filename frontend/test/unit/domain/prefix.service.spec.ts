@@ -27,8 +27,8 @@ describe('PrefixService', () => {
     describe('findExistingDomainsForPrefix', () => {
         it('should zip ', async () => {
             prefixService.findExistingDomainsForPrefix('prefix').subscribe({
-                next: (response: unknown) => {
-                    expect(response[0].body).toBe('drx');
+                next: (response) => {
+                    expect(response[0]?.body).toBe('drx');
                     expect(response[1].body).toBe('drM');
                 },
             });

@@ -14,10 +14,10 @@
         },
         "importHelpers": true,
         "target": "ES2022",
+        "lib": ["ES2023", "DOM"],
         "typeRoots": ["node_modules/@types"],
         // TODO remove this ASAP, from here to bottom of compilerOptions
-        "strict": false,
-        "noImplicitAny": false
+        "strict": false
     },
     "angularCompilerOptions": {
         "fullTemplateTypeCheck": true,

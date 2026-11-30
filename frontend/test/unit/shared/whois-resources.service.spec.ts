@@ -660,7 +660,7 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'g', $$meta: { $$mandatory: true, $$multiple: false } },
         ]);
 
-        const addableAttrs = whoisResourcesService.getAddableAttributes(attrs, 'person', attrs);
+        const addableAttrs = whoisResourcesService.getAddableAttributes('person', attrs);
         expect(addableAttrs[0].name).toBe('address');
         expect(addableAttrs[1].name).toBe('phone');
         expect(addableAttrs[2].name).toBe('fax-no');

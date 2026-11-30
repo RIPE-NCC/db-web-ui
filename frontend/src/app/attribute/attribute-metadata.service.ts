@@ -4,11 +4,34 @@ import { JsUtilService } from '../core/js-utils.service';
 import { PrefixService } from '../domainobject/prefix.service';
 import { PrefixServiceUtils } from '../domainobject/prefix.service.utils';
 import { IpAddressService } from '../myresources/ip-address.service';
-import { WhoisMetaService } from '../shared/whois-meta.service';
+import { ICardinality, IObjectTypeAttribute, TObjectTypesMap, WhoisMetaService } from '../shared/whois-meta.service';
 import { WhoisResourcesService } from '../shared/whois-resources.service';
 import { IAttributeModel } from '../shared/whois-response-type.model';
 import { ScreenLogicInterceptorService } from '../updatesweb/screen-logic-interceptor.service';
 import { AttributeSharedService } from './attribute-shared.service';
+
+export interface IExistingDomain {
+    domainsInTheWay: number;
+    hierarchyFlag?: 'exact' | 'all-more';
+}
+
+export interface IAttributeMetadata extends Partial<IObjectTypeAttribute> {
+    invalid?: TMetadataValue;
+    hidden?: TMetadataValue;
+    readOnly?: boolean | TMetadataCallback;
+}
+
+export type TObjectMetadata = Record<string, Record<string, IAttributeMetadata>>;
+
+export type TMetadataCallback = (objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) => boolean;
+
+export interface IMetadataConditions {
+    invalid?: TMetadataValue;
+    hidden?: TMetadataValue;
+    readOnly?: TMetadataValue;
+}
+
+export type TMetadataValue = boolean | string | RegExp | TMetadataCallback | TMetadataValue[] | IMetadataConditions;
 
 @Injectable({ providedIn: 'root' })
 export class AttributeMetadataService {
@@ -45,7 +68,7 @@ export class AttributeMetadataService {
     //
     //     result = testFunction(objectType, attributes, attribute);
     //
-    public objectMetadata: any;
+    public objectMetadata: TObjectMetadata;
 
     /*
      * Metadata evaluation functions
@@ -59,7 +82,7 @@ export class AttributeMetadataService {
      *
      * If any domain objects are returned from either query, then display an error.
      */
-    public existingDomains = {};
+    public existingDomains: Record<string, IExistingDomain> = {};
     public existingDomainTo: any;
     private lastPrefix: any;
 
@@ -76,18 +99,16 @@ export class AttributeMetadataService {
     // The flags used in the metadata contradict the defaults, e.g. you have to set an
     // attribute to "hidden" if you don't want to show it. This means the metadata only
     // has to provide overrides and can therefore be pretty small
-
     public determineAttributesForNewObject(objectType: string): IAttributeModel[] {
         const attributes: IAttributeModel[] = [];
-        for (const [key, val] of Object.entries(this.getAllMetadata(objectType))) {
-            // @ts-ignore
-            if (val.minOccurs) {
-                // @ts-ignore
-                for (let i = 0; i < val.minOccurs; i++) {
-                    attributes.push({ name: key, value: '' });
-                }
+        const metadata = this.getAllMetadata(objectType);
+
+        for (const [name, { minOccurs = 0 }] of Object.entries(metadata)) {
+            for (let i = 0; i < minOccurs; i++) {
+                attributes.push({ name, value: '' });
             }
         }
+
         return attributes;
     }
 
@@ -129,7 +150,7 @@ export class AttributeMetadataService {
         return false;
     };
 
-    public getAllMetadata(objectType: string) {
+    public getAllMetadata(objectType: string): Record<string, IAttributeMetadata> {
         const objectTypeLowerCase = objectType.toLowerCase();
         this.jsUtils.checkTypes([objectTypeLowerCase], ['string']);
         if (!this.objectMetadata[objectTypeLowerCase.toLowerCase()]) {
@@ -138,7 +159,7 @@ export class AttributeMetadataService {
         return this.objectMetadata[objectTypeLowerCase.toLowerCase()];
     }
 
-    public getMetadata(objectType: string, attributeName: string) {
+    public getMetadata(objectType: string, attributeName: string): IAttributeMetadata | undefined {
         const objectTypeLowerCase = objectType.toLowerCase();
         const arg: any[] = [objectTypeLowerCase, attributeName];
         this.jsUtils.checkTypes(arg, ['string', 'string']);
@@ -148,7 +169,7 @@ export class AttributeMetadataService {
         return this.objectMetadata[objectTypeLowerCase][attributeName];
     }
 
-    public getCardinality(objectType: string, attributeName: string) {
+    public getCardinality(objectType: string, attributeName: string): ICardinality {
         const arg: any[] = [objectType, attributeName];
         this.jsUtils.checkTypes(arg, ['string', 'string']);
         const result = {
@@ -165,24 +186,10 @@ export class AttributeMetadataService {
         return result;
     }
 
-    public resetDomainLookups(prefix: any) {
-        if (this.jsUtils.typeOf(prefix) === 'string') {
+    public resetDomainLookups(prefix: unknown): void {
+        if (typeof prefix === 'string') {
             delete this.existingDomains[prefix];
         }
-    }
-
-    public clearLastPrefix() {
-        this.lastPrefix = '';
-    }
-
-    public isList(objectType: string, attribute: IAttributeModel): boolean {
-        const md = this.getMetadata(objectType, attribute.name);
-        if (md) {
-            if (md.staticList || md.refs) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public setLinkToQueryPage(flag: string, prefix: string): string {
@@ -233,27 +240,27 @@ export class AttributeMetadataService {
         const doCall = () => {
             // otherwise, find the domains and put them in the cache
             this.prefixService.findExistingDomainsForPrefix(attribute.value).subscribe({
-                next: (results: any) => {
+                next: (results: any[]) => {
                     let domainsInTheWay = 0;
-                    let hierarchyFlag: string;
+                    let hierarchyFlag: IExistingDomain['hierarchyFlag'];
+
                     (results ?? []).forEach((result: any) => {
-                        if (result && result.body && result.body.objects) {
+                        if (result?.body?.objects) {
                             domainsInTheWay += result.body.objects.object.length;
-                            hierarchyFlag = result.url.indexOf('flags=drx') > -1 ? 'exact' : 'all-more';
+                            hierarchyFlag = result.url.includes('flags=drx') ? 'exact' : 'all-more';
                         }
                     });
+
                     this.existingDomains[attribute.value] = {
                         domainsInTheWay,
                         hierarchyFlag,
                     };
-                    // let the evaluation engine know that we've got a new value
+                    // Let the evaluation engine know that we've got a new value
                     this.attributeSharedService.stateChanged(attribute);
                 },
                 error: () => {
-                    const domainsInTheWay = 0;
                     this.existingDomains[attribute.value] = {
-                        domainsInTheWay,
-                        undefined,
+                        domainsInTheWay: 0,
                     };
                 },
             });
@@ -297,7 +304,7 @@ export class AttributeMetadataService {
         return true;
     };
 
-    private isReadOnly = (objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel): boolean => {
+    isReadOnly = (objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel): boolean => {
         const arg: any[] = [objectType, attributes, attribute];
         this.jsUtils.checkTypes(arg, ['string', 'array', 'object']);
         const md = this.getMetadata(objectType, attribute.name);
@@ -307,81 +314,70 @@ export class AttributeMetadataService {
         return this.evaluateMetadata(objectType, attributes, attribute, md.readOnly);
     };
 
-    private evaluateMetadata = (objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel, attrMetadata: any): boolean => {
-        const arg: any[] = [objectType, attributes, attribute];
-        this.jsUtils.checkTypes(arg, ['string', 'array', 'object']);
-        if (this.jsUtils.typeOf(attrMetadata) === 'boolean') {
+    private evaluateMetadata = (objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel, attrMetadata: TMetadataValue): boolean => {
+        this.jsUtils.checkTypes([objectType, attributes, attribute], ['string', 'array', 'object']);
+        if (typeof attrMetadata === 'boolean') {
             return attrMetadata;
         }
-        if (this.jsUtils.typeOf(attrMetadata) === 'function') {
+        if (typeof attrMetadata === 'function') {
             try {
                 attribute.$$error = '';
                 return attrMetadata(objectType, attributes, attribute);
             } catch (e) {
-                attribute.$$error = e;
+                attribute.$$error = e instanceof Error ? e.message : String(e);
                 return true;
             }
         }
-        if (this.jsUtils.typeOf(attrMetadata) === 'regexp') {
-            if (this.jsUtils.typeOf(attribute.value) !== 'string') {
+        if (attrMetadata instanceof RegExp) {
+            if (typeof attribute.value !== 'string') {
                 return true;
             }
-            // negate cz test is for IN-valid or UN-hidden (i.e. "visible") & regex is for a +ve match
+            // Negate because the regex matches a valid value.
             return !attrMetadata.test(attribute.value);
         }
-        if (this.jsUtils.typeOf(attrMetadata) === 'array') {
-            // handles { ..., invalid: [RegExp, invalid: ["attr1", "attr2"], Function]}
-            return (
-                -1 !==
-                (attrMetadata ?? []).findIndex((item: any) => {
-                    if (this.jsUtils.typeOf(item) === 'string') {
-                        // must be "invalid" or "hidden" or "readOnly"
-                        if (attrMetadata[item]) {
-                            return this.evaluateMetadata(objectType, attributes, attribute, attrMetadata[item]);
-                        } else {
-                            // not handled
-                            return false;
-                        }
-                    } else {
-                        return this.evaluateMetadata(objectType, attributes, attribute, item);
-                    }
-                })
-            );
+        if (Array.isArray(attrMetadata)) {
+            // Evaluate all metadata conditions; any true result means invalid.
+            return attrMetadata.some((item) => {
+                if (typeof item === 'string') {
+                    // TODO: clarify how string entries are resolved.
+                    return false;
+                }
+
+                return this.evaluateMetadata(objectType, attributes, attribute, item);
+            });
         }
-        // Otherwise, go through the "invalid" and "hidden" properties and return the first true result
-        // First, check it's valid metadata
-        if (this.jsUtils.typeOf(attrMetadata) !== 'object' || !(attrMetadata.invalid || attrMetadata.hidden || attrMetadata.readOnly)) {
+        if (typeof attrMetadata !== 'object' || attrMetadata === null || !(attrMetadata.invalid || attrMetadata.hidden || attrMetadata.readOnly)) {
             return false;
         }
+        // Evaluate the invalid condition.
+        if (typeof attrMetadata.invalid === 'string') {
+            const targets = attributes.filter((item) => item.name === attrMetadata.invalid);
 
-        let target;
-        // Evaluate the invalid's and return the first true result
-        if (this.jsUtils.typeOf(attrMetadata.invalid) === 'string') {
-            target = (attributes ?? []).filter((o) => {
-                return o.name === attrMetadata.invalid;
-            });
-            for (const i in target) {
-                target[i].$$invalid = this.isInvalid(objectType, attributes, target[i]);
-                if (target[i].$$invalid) {
+            for (const target of targets) {
+                target.$$invalid = this.isInvalid(objectType, attributes, target);
+
+                if (target.$$invalid) {
                     return true;
                 }
             }
-        } else if (this.jsUtils.typeOf(attrMetadata.invalid) === 'array') {
-            return (
-                -1 !==
-                (attrMetadata.invalid ?? []).findIndex((attrName) => {
-                    // filter takes care of multiple attributes with the same name
-                    target = (attributes ?? []).filter((o) => {
-                        return o.name === attrName;
-                    });
-                    for (const i in target) {
-                        target[i].$$invalid = this.isInvalid(objectType, attributes, target[i]);
-                        if (target[i].$$invalid) {
-                            return true;
-                        }
+        } else if (Array.isArray(attrMetadata.invalid)) {
+            return attrMetadata.invalid.some((attrName) => {
+                if (typeof attrName !== 'string') {
+                    return false;
+                }
+
+                const targets = attributes.filter((item) => item.name === attrName);
+
+                for (const target of targets) {
+                    target.$$invalid = this.isInvalid(objectType, attributes, target);
+
+                    if (target.$$invalid) {
+                        return true;
                     }
-                })
-            );
+                }
+
+                return false;
+            });
         }
         // TODO: "hidden" and "readOnly" - string and array
         return false;
@@ -426,7 +422,7 @@ export class AttributeMetadataService {
         return false;
     };
 
-    private isModifyMode(objectType: string, attributes: IAttributeModel[]): boolean {
+    private isModifyMode(_objectType: string, attributes: IAttributeModel[]): boolean {
         // If "created" is filled, we're modifying
         const created = (attributes ?? []).find((item: IAttributeModel) => {
             return item.name.toUpperCase() === 'CREATED';
@@ -469,48 +465,42 @@ export class AttributeMetadataService {
     //     result = testFunction(objectType, attributes, attribute);
     //
 
-    private convertMeta(obj: any) {
-        const newObj = {};
+    private convertMeta(obj: TObjectTypesMap): TObjectMetadata {
+        const newObj: TObjectMetadata = {};
 
-        for (const key in obj) {
-            if (!obj.hasOwnProperty(key)) {
-                continue;
+        for (const [key, objectType] of Object.entries(obj)) {
+            const attributes: Record<string, Partial<IObjectTypeAttribute>> = {};
+            for (const attribute of objectType.attributes) {
+                const metadata: Partial<IObjectTypeAttribute> = {};
+                if (attribute.primaryKey) {
+                    metadata.primaryKey = true;
+                    metadata.maxOccurs = 1;
+                    metadata.minOccurs = 1;
+                }
+                if (attribute.mandatory) {
+                    metadata.minOccurs = 1;
+                }
+                if (!attribute.multiple) {
+                    metadata.maxOccurs = 1;
+                }
+                if (attribute.refs?.length) {
+                    metadata.refs = attribute.refs;
+                }
+                if (attribute.searchable) {
+                    metadata.searchable = true;
+                }
+                if (attribute.isEnum) {
+                    metadata.staticList = true;
+                }
+                attributes[attribute.name] = metadata;
             }
-            const o = obj[key];
-            const n = {};
-
-            for (const i of Object.keys(o.attributes)) {
-                const a = o.attributes[i];
-                const p: any = {};
-                if (a.primaryKey) {
-                    p.primaryKey = a.primaryKey;
-                    p.maxOccurs = 1;
-                    p.minOccurs = 1;
-                }
-                if (a.mandatory) {
-                    p.minOccurs = 1;
-                }
-                if (!a.multiple) {
-                    p.maxOccurs = 1;
-                }
-                if (a.refs && a.refs.length > 0) {
-                    p.refs = a.refs;
-                }
-                if (a.searchable) {
-                    p.searchable = a.searchable;
-                }
-                if (a.isEnum) {
-                    p.staticList = true;
-                }
-                n[a.name] = p;
-            }
-            newObj[key] = n;
+            newObj[key] = attributes;
         }
         return newObj;
     }
 
-    private makeObjectMetadata() {
-        const metadata: any = this.convertMeta(this.whoisMetaService.objectTypesMap);
+    private makeObjectMetadata(): TObjectMetadata {
+        const metadata: TObjectMetadata = this.convertMeta(this.whoisMetaService.objectTypesMap);
 
         // add some custom wizard-related attributes hostname
         metadata.domain.nserver = { minOccurs: 2 };
@@ -541,15 +531,14 @@ export class AttributeMetadataService {
 
         // Here we assume that the basic rules are the same for these attributes
         const attrs = ['aut-num', 'inetnum', 'inet6num'];
-        for (const a of Object.keys(attrs)) {
-            const aName = attrs[a];
-            metadata[aName][aName].invalid = [];
-            metadata[aName][aName].hidden = { invalid: ['mnt-by'] };
-            metadata[aName][aName].readOnly = this.isModifyMode;
-            metadata[aName].org.readOnly = this.isComaintained;
-            metadata[aName]['sponsoring-org'].readOnly = true;
-            metadata[aName].status.readOnly = this.isModifyMode;
-            metadata[aName].source.readOnly = this.isModifyMode;
+        for (const attrName of attrs) {
+            metadata[attrName][attrName].invalid = [];
+            metadata[attrName][attrName].hidden = { invalid: ['mnt-by'] };
+            metadata[attrName][attrName].readOnly = this.isModifyMode;
+            metadata[attrName].org.readOnly = this.isComaintained;
+            metadata[attrName]['sponsoring-org'].readOnly = true;
+            metadata[attrName].status.readOnly = this.isModifyMode;
+            metadata[attrName].source.readOnly = this.isModifyMode;
         }
         metadata.inetnum.netname.readOnly = this.isNetnameDisabled;
         metadata.inet6num.netname.readOnly = this.isNetnameDisabled;

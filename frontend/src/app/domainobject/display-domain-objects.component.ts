@@ -7,6 +7,11 @@ import { WhoisResourcesService } from '../shared/whois-resources.service';
 import { IWhoisObjectModel } from '../shared/whois-response-type.model';
 import { MessageStoreService } from '../updatesweb/message-store.service';
 
+export interface IDisplayDomainObjectsResult {
+    prefix: string;
+    whoisResources: IWhoisObjectModel;
+}
+
 @Component({
     selector: 'display-domain-objects',
     templateUrl: './display-domain-objects.component.html',
@@ -28,12 +33,14 @@ export class DisplayDomainObjectsComponent implements OnInit {
     public ngOnInit() {
         this.source = this.activatedRoute.snapshot.queryParamMap.get('source');
 
-        const result = this.messageStoreService.get('result');
+        const result = this.messageStoreService.get<IDisplayDomainObjectsResult>('result');
+        if (!result) {
+            return;
+        }
         this.prefix = result.prefix;
 
         const whoisResources = this.whoisResourcesService.validateWhoisResources(result.whoisResources);
         this.objects = whoisResources.objects.object;
-
         this.alertsService.clearAlertMessages();
         this.alertsService.addGlobalSuccesses(`${this.objects.length} object(s) have been successfully created`);
         this.alertsService.addAlertMsgs(whoisResources);

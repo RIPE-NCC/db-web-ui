@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError, mergeMap, reduce } from 'rxjs/operators';
 import { IpAddressService } from '../myresources/ip-address.service';
 import { PropertiesService } from '../properties.service';
-import { IWhoisResponseModel } from '../shared/whois-response-type.model';
+import { IObjectMessageModel, IWhoisResponseModel } from '../shared/whois-response-type.model';
 import { HierarchyFlagsService } from './hierarchy-flags.service';
 import { ObjectTypesEnum } from './object-types.enum';
 import { IQueryParameters } from './query-parameters.service';
@@ -118,7 +118,7 @@ export class QueryService {
                         const VERSION_FLAGS = ['list-versions', 'show-version', 'diff-versions'];
                         const error = err.error;
 
-                        error?.errormessages?.errormessage?.forEach((message) => {
+                        error?.errormessages?.errormessage?.forEach((message: IObjectMessageModel) => {
                             if (message.text?.includes('Disallowed search flag') && VERSION_FLAGS.includes(message.args?.[0]?.value ?? '')) {
                                 message.text += '. Please use the Versions button in the query response.';
                             }

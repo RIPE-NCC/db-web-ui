@@ -408,7 +408,7 @@ export class ScreenLogicInterceptorService {
         return attributes;
     }
 
-    private _checkLirAttributes(method: string, attributes: any) {
+    private _checkLirAttributes(method: string, attributes: IAttributeModel[]) {
         const orgType = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type');
 
         if (method === 'Modify' && orgType.value === 'LIR') {

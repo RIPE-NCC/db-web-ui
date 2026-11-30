@@ -2,7 +2,7 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "target": "ES2022",
-        "lib": ["ES2022", "dom"],
+        "lib": ["ES2023", "dom"],
         "types": ["cypress", "./support"],
         "rootDir": "."
     },

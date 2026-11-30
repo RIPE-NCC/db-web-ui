@@ -45,23 +45,23 @@ export class AttributeRendererComponent implements OnInit {
     private whoisResourcesService = inject(WhoisResourcesService);
 
     @Input()
-    public attribute: IAttributeModel;
+    attribute: IAttributeModel;
     @Input()
-    public attributes: IAttributeModel[];
+    attributes: IAttributeModel[];
     @Input()
-    private source: string;
+    source: string;
     @Input()
-    public objectType: string;
+    objectType: string;
     @Input()
-    public idx: string;
+    idx: string;
 
-    public isStaticList: boolean;
-    public isDinamicList: boolean;
-    public staticList: any;
+    isStaticList: boolean;
+    isDynamicList: boolean;
+    staticList: any;
 
-    public isHelpShown: boolean = false;
+    isHelpShown: boolean = false;
     private roleForAbuseC: any;
-    public widgetReverseZone: boolean;
+    widgetReverseZone: boolean;
 
     /*
      * this variables we can see because they're bound by our directive: attributeRenderer
@@ -71,7 +71,7 @@ export class AttributeRendererComponent implements OnInit {
      * attribute  : object   -- The attribute which this controller is responsible for.
      */
 
-    public ngOnInit() {
+    ngOnInit() {
         this.isHelpShown = false;
         if (!this.attribute.$$meta) {
             this.attribute.$$meta = {};
@@ -85,20 +85,20 @@ export class AttributeRendererComponent implements OnInit {
         this.checkIsList();
     }
 
-    public checkIsList() {
+    checkIsList() {
         const metadata = this.attributeMetadataService.getMetadata(this.objectType, this.attribute.name);
         this.isStaticList = metadata.staticList;
-        this.isDinamicList = metadata.refs;
+        this.isDynamicList = metadata.refs?.length > 0;
         if (this.isStaticList) {
             this.staticList = this.getStaticList();
         }
     }
 
-    public duplicateAttribute(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
+    duplicateAttribute(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
         this.addAttr(attributes, attribute, attribute.name);
     }
 
-    public displayAddAttributeDialog(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
+    displayAddAttributeDialog(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
         const addableAttributes = [];
         const md = this.attributeMetadataService.getAllMetadata(objectType);
         for (const attributeName in md) {
@@ -127,12 +127,12 @@ export class AttributeRendererComponent implements OnInit {
     }
 
     // Should show bell icon for abuse-c in case value is not specified and objectType is organisation
-    public shouldShowBellIcon(attribute: IAttributeModel) {
+    shouldShowBellIcon(attribute: IAttributeModel) {
         return attribute.name === 'abuse-c' && !attribute.value;
     }
 
     // Same like in createModify
-    public createRoleForAbuseCAttribute() {
+    createRoleForAbuseCAttribute() {
         const maintainers = this.attributes.filter((attr: any) => {
             if (attr.name === 'mnt-by') {
                 return { name: 'mnt-by', value: attr.key };
@@ -158,7 +158,7 @@ export class AttributeRendererComponent implements OnInit {
         });
     }
 
-    public removeAttribute(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
+    removeAttribute(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
         if (this.canBeRemoved(objectType, attributes, attribute)) {
             const foundIdx = (attributes ?? []).findIndex((attr: IAttributeModel) => {
                 return attr.name === attribute.name && attr.value === attribute.value;
@@ -170,19 +170,19 @@ export class AttributeRendererComponent implements OnInit {
         }
     }
 
-    public toggleHelp() {
+    toggleHelp() {
         this.isHelpShown = !this.isHelpShown;
     }
 
-    public getAttributeShortDescription(name: string) {
+    getAttributeShortDescription(name: string) {
         return this.whoisMetaService.getAttributeShortDescription(this.objectType, name);
     }
 
-    public canAddExtraAttributes(objectType: string) {
+    canAddExtraAttributes(objectType: string) {
         return objectType.toUpperCase() !== 'PREFIX';
     }
 
-    public canBeAdded(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
+    canBeAdded(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
         if (attribute.name === 'reverse-zone') {
             return false;
         }
@@ -200,7 +200,7 @@ export class AttributeRendererComponent implements OnInit {
         return matches.length < cardinality.maxOccurs;
     }
 
-    public canBeRemoved(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
+    canBeRemoved(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
         const metadata = this.attributeMetadataService.getMetadata(objectType, attribute.name);
 
         if (this.isReadOnly(metadata, objectType, attributes)) {
@@ -238,12 +238,12 @@ export class AttributeRendererComponent implements OnInit {
         }
     }
 
-    public valueTypeAheadChanged(objectType: string, attribute: IAttributeModel) {
+    valueTypeAheadChanged(objectType: string, attribute: IAttributeModel) {
         attribute.value = attribute.value.key ? attribute.value.key : attribute.value;
         this.attributeMetadataService.enrich(objectType, this.attributes);
     }
 
-    public valueChanged(objectType: string, attributes: IAttributeModel[]) {
+    valueChanged(objectType: string, attributes: IAttributeModel[]) {
         this.attributeMetadataService.enrich(objectType, attributes);
     }
 
@@ -261,10 +261,10 @@ export class AttributeRendererComponent implements OnInit {
     };
 
     // for chosen item from list put key, otherwise is value
-    public autocompleteAttributeIFormatter = (result: any) => (result.key ? result.key : result);
-    public autocompleteAttributeRFormatter = (result: any) => result.readableName;
+    autocompleteAttributeIFormatter = (result: any) => (result.key ? result.key : result);
+    autocompleteAttributeRFormatter = (result: any) => result.readableName;
 
-    public displayEnumValue(item: any) {
+    displayEnumValue(item: any) {
         if (item.key === item.value) {
             return item.key;
         }

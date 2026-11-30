@@ -1,24 +1,24 @@
-interface INvPair {
+export interface INvPair {
     name: string;
     value: string;
 }
 
-interface IStrNvPair {
+export interface IStrNvPair {
     str: INvPair;
 }
 
-interface IIntNvPair {
+export interface IIntNvPair {
     int: INvPair;
 }
 
-interface IArrNvPair {
+export interface IArrNvPair {
     name: string;
     arr: {
         name: string;
         str: INvPair;
     };
 }
-interface IDocNvPair {
+export interface IDocNvPair {
     doc: {
         strs: IStrNvPair[];
     };
@@ -46,4 +46,19 @@ export interface ISearchResponseModel {
 export interface IResultSummary {
     name: string;
     value: number;
+}
+
+export interface IHighlight {
+    name: string;
+    value: string;
+}
+
+export type THighlightMap = Record<string, IHighlight[]>;
+export type TAttributeMap = Record<string, string>;
+
+export interface IParsedSearchResult {
+    hls: IHighlight[];
+    lookupKey: string;
+    name: string;
+    value: string;
 }

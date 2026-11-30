@@ -326,7 +326,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
     it('should remove abuse-mailbox from organisation addable attributes when it is an LIR on Modify', () => {
         const organisationSubject = _wrap('organisation', organisationAttributes);
         whoisResourcesService.setSingleAttributeOnName(organisationSubject, 'org-type', 'LIR');
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
@@ -337,7 +337,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
     it('should remove org from organisation addable attributes when it is an LIR on Modify', () => {
         const organisationSubject = _wrap('organisation', organisationAttributes);
         whoisResourcesService.setSingleAttributeOnName(organisationSubject, 'org-type', 'LIR');
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
@@ -348,7 +348,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
     it('should NOT remove org from organisation addable attributes when it is an NON-LIR on Modify', () => {
         const organisationSubject = _wrap('organisation', organisationAttributes);
         whoisResourcesService.setSingleAttributeOnName(organisationSubject, 'org-type', 'OTHER');
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
@@ -359,7 +359,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
     it('should NOT remove org from organisation addable attributes when it action is not Modify', () => {
         const organisationSubject = whoisResourcesService.validateAttributes(whoisMetaService.getMandatoryAttributesOnObjectType('organisation'));
         whoisResourcesService.setSingleAttributeOnName(organisationSubject, 'org-type', 'LIR');
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
 
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Create', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
@@ -405,7 +405,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
     it('should allow adding country attribute - create', () => {
         const organisationSubject = whoisResourcesService.validateAttributes(whoisMetaService.getMandatoryAttributesOnObjectType('organisation'));
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Create', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
         const orgAttr = whoisResourcesService.getSingleAttributeOnName(filteredAddableAttributes, 'country');
@@ -414,7 +414,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
     it('should allow adding country attribute - modify', () => {
         const organisationSubject = whoisResourcesService.validateAttributes(whoisMetaService.getMandatoryAttributesOnObjectType('organisation'));
-        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes(organisationSubject, 'organisation', organisationSubject));
+        const addableAttributes = _wrap('organisation', whoisResourcesService.getAddableAttributes('organisation', organisationSubject));
         const filteredAddableAttributes = interceptor.beforeAddAttribute('Modify', 'RIPE', 'organisation', organisationSubject, addableAttributes);
 
         const orgAttr = whoisResourcesService.getSingleAttributeOnName(filteredAddableAttributes, 'country');

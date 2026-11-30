@@ -13,12 +13,12 @@ import { LabelPipe } from '../shared/label.pipe';
 import { PaginationComponent } from '../shared/paginator/pagination.component';
 import { SearchFieldComponent } from '../shared/sreachfield/search-field.component';
 import { SubmittingAgreementComponent } from '../shared/submitting-agreement.component';
-import { WhoisMetaService } from '../shared/whois-meta.service';
+import { TObjectTypesMap, WhoisMetaService } from '../shared/whois-meta.service';
 import { IAttributeModel, IVersion } from '../shared/whois-response-type.model';
 import { FullTextResponseService } from './full-text-response.service';
 import { FullTextResultSummaryComponent } from './full-text-result-summary.component';
 import { FullTextSearchService } from './full-text-search.service';
-import { IResultSummary, ISearchResponseModel } from './types.model';
+import { IParsedSearchResult, IResultSummary, ISearchResponseModel } from './types.model';
 
 @Component({
     selector: 'full-text-search',
@@ -64,7 +64,7 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
     public objectTypes: string[];
     public objectMetadata: any;
     public selectableAttributes: string[] = [];
-    public results: any;
+    public results: IParsedSearchResult[];
     public activePage = 1;
     public numResultsPerPage: number;
 
@@ -155,7 +155,7 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
         this.performSearch(0);
     }
 
-    public getResultText(result: any): string {
+    public getResultText(result: IParsedSearchResult): string {
         let text = '';
         result.hls.forEach((hls, index) => {
             if (index > 0) text += ', ';
@@ -214,8 +214,8 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
         }
     }
 
-    private static parseMetadataToLists(metadata: any): { [key: string]: string } {
-        const result = {};
+    private static parseMetadataToLists(metadata: TObjectTypesMap): Record<string, string[]> {
+        const result: Record<string, string[]> = {};
         for (const o of Object.keys(metadata)) {
             const md = metadata[o];
             result[o] = md.attributes.map((attr: IAttributeModel) => attr.name);

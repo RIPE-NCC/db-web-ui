@@ -78,41 +78,42 @@ describe('AttributeMetadataService', () => {
         expect(attributeMetadataService).toBeTruthy();
     });
 
-    it('should not crash', () => {
+    it('should create all mandatory attributes for a new prefix object', () => {
         const attributes = attributeMetadataService.determineAttributesForNewObject(objectType);
-        expect(!!attributes).toBeTruthy();
-        expect(attributes.length).toBe(9);
+
+        expect(attributes).toHaveLength(9);
+        expect(attributes.map(({ name }) => name)).toEqual(['prefix', 'nserver', 'nserver', 'reverse-zone', 'admin-c', 'tech-c', 'zone-c', 'mnt-by', 'source']);
     });
 
     it('should create metadata for NOT co-maintained inetnum object with netname NOT read only', () => {
         const attributes = [{ name: 'mnt-by', value: 'SOME-MNT' }];
+        const netname = { name: 'netname', value: 'TEST-NET' };
         const type = 'inetnum';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.netname.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, netname);
         expect(isReadOnly).toBe(false);
     });
 
     it('should create metadata for co-maintained inetnum object with netname read only', () => {
         const attributes = [{ name: 'mnt-by', value: 'RIPE-NCC-HM-MNT' }];
+        const netname = { name: 'netname', value: 'TEST-NET' };
         const type = 'inetnum';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.netname.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, netname);
         expect(isReadOnly).toBeTruthy();
     });
 
     it('should create metadata for NOT co-maintained inet6num object with netname NOT read only', () => {
         const attributes = [{ name: 'mnt-by', value: 'SOME-MNT' }];
+        const netname = { name: 'netname', value: 'TEST-NET' };
         const type = 'inet6num';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.netname.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, netname);
         expect(isReadOnly).toBe(false);
     });
 
     it('should create metadata for co-maintained inet6num object with netname read only', () => {
         const attributes = [{ name: 'mnt-by', value: 'RIPE-NCC-HM-MNT' }];
+        const netname = { name: 'netname', value: 'TEST-NET' };
         const type = 'inet6num';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.netname.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, netname);
         expect(isReadOnly).toBeTruthy();
     });
 
@@ -121,17 +122,17 @@ describe('AttributeMetadataService', () => {
             { name: 'mnt-by', value: 'RIPE-NCC-HM-MNT' },
             { name: 'org', value: 'ORG-TEST19-RIPE' },
         ];
+        const org = { name: 'org', value: 'TEST-ORG' };
         const type = 'inetnum';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.org.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, org);
         expect(isReadOnly).toBeTruthy();
     });
 
     it('should create metadata for NOT co-maintained inetnum object with org NOT read only', () => {
         const attributes = [{ name: 'org', value: 'ORG-TEST19-RIPE' }];
+        const org = { name: 'org', value: 'TEST-ORG' };
         const type = 'inetnum';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.org.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, org);
         expect(isReadOnly).toBe(false);
     });
 
@@ -140,17 +141,17 @@ describe('AttributeMetadataService', () => {
             { name: 'mnt-by', value: 'RIPE-NCC-HM-MNT' },
             { name: 'org', value: 'ORG-TEST19-RIPE' },
         ];
+        const org = { name: 'org', value: 'TEST-ORG' };
         const type = 'inet6num';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.org.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, org);
         expect(isReadOnly).toBeTruthy();
     });
 
     it('should create metadata for NOT co-maintained inet6num object with org NOT read only', () => {
         const attributes = [{ name: 'org', value: 'ORG-TEST19-RIPE' }];
+        const org = { name: 'org', value: 'TEST-ORG' };
         const type = 'inet6num';
-        const metaData = attributeMetadataService.getAllMetadata(type);
-        const isReadOnly = metaData.org.readOnly(type, attributes);
+        const isReadOnly = attributeMetadataService.isReadOnly(type, attributes, org);
         expect(isReadOnly).toBe(false);
     });
 
@@ -166,14 +167,6 @@ describe('AttributeMetadataService', () => {
         attributePk.value = '';
         isInvalid = attributeMetadataService.isInvalid(objectType, attributes, attributePk);
         expect(isInvalid).toBeTruthy();
-
-        // attributePk.value = VALID_PREFIX;
-        // isInvalid = attributeMetadataService.isInvalid(objectType, attributes, attributePk);
-        // expect(isInvalid).toBeFalse();
-
-        // attribute.value = "";
-        // isInvalid = attributeMetadataService.isInvalid(objectType, attributes, attribute);
-        // expect(isInvalid).toBeFalse();
 
         attribute.value = 'could be anything';
         isInvalid = attributeMetadataService.isInvalid(objectType, attributes, attribute);

@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, of, throwError } from 'rxjs';
-import { catchError, mergeMap } from 'rxjs/operators';
+import { forkJoin, map, Observable, of, throwError } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
 import { AlertsService } from '../../shared/alert/alerts.service';
 import { WhoisResourcesService } from '../../shared/whois-resources.service';
 import { IMntByModel } from '../../shared/whois-response-type.model';
@@ -121,7 +121,7 @@ export class ForceDeleteComponent implements OnInit {
 
                 this.useDryRunDeleteToDetectAuthCandidates().subscribe({
                     next: (authCandidates: any) => {
-                        const objectMntners = authCandidates.map((item) => {
+                        const objectMntners = authCandidates.map((item: string[]) => {
                             return {
                                 key: item,
                                 type: 'mntner',
@@ -163,25 +163,30 @@ export class ForceDeleteComponent implements OnInit {
         });
     }
 
-    private useDryRunDeleteToDetectAuthCandidates() {
+    private useDryRunDeleteToDetectAuthCandidates(): Observable<string[]> {
         this.restCallInProgress = true;
+
         return this.restService.deleteObject(this.object.source, this.object.type, this.object.name, 'dry-run', false, true).pipe(
-            mergeMap(() => {
-                this.restCallInProgress = false;
+            map(() => {
                 console.debug('auth can be performed without interactive popup');
-                return [];
+                return [] as string[];
             }),
             catchError((error: any) => {
-                this.restCallInProgress = false;
-                // we expect an error: from the error we except auth candidates
-                if (this.whoisResourcesService.getRequiresAdminRightFromError(error.data)) {
+                const whoisResponse = error.data;
+
+                if (this.whoisResourcesService.getRequiresAdminRightFromError(whoisResponse)) {
                     return throwError(() => 'Deleting this object requires administrative authorisation');
-                } else {
-                    // strip RIPE-NCC- mntners
-                    let authCandidates = this.whoisResourcesService.getAuthenticationCandidatesFromError(error.data);
-                    authCandidates = authCandidates.filter((mntner: string) => !mntner.startsWith('RIPE-NCC-'));
-                    return of(authCandidates.map((item: string) => item?.trim()));
                 }
+
+                const authCandidates = this.whoisResourcesService
+                    .getAuthenticationCandidatesFromError(whoisResponse)
+                    .filter((mntner: string) => !mntner.startsWith('RIPE-NCC-'))
+                    .map((mntner: string) => mntner.trim());
+
+                return of(authCandidates);
+            }),
+            finalize(() => {
+                this.restCallInProgress = false;
             }),
         );
     }

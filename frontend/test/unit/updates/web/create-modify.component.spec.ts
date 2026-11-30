@@ -44,6 +44,7 @@ describe('CreateModifyComponent', () => {
             navigateByUrl: vi.fn().mockName('Router.navigateByUrl'),
         };
         paramMapMock = convertToParamMap({});
+        const queryParamMap: Record<string, boolean> = {};
         TestBed.configureTestingModule({
             imports: [NgSelectModule, CreateModifyComponent],
             providers: [
@@ -75,7 +76,8 @@ describe('CreateModifyComponent', () => {
                         snapshot: {
                             paramMap: paramMapMock,
                             queryParamMap: {
-                                has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                                ...queryParamMap,
+                                has: (param: string) => !!queryParamMap[param],
                             },
                         },
                     },
@@ -98,13 +100,17 @@ describe('CreateModifyComponent', () => {
         const OBJECT_TYPE = 'as-block';
 
         beforeEach(async () => {
-            paramMapMock.source = SOURCE;
-            paramMapMock.objectType = OBJECT_TYPE;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+            };
+
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
+
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             vi.spyOn(component.restService, 'fetchMntnersForSSOAccount').mockReturnValue(of(USER_MAINTAINERS_MOCK));
@@ -378,11 +384,17 @@ describe('CreateModifyComponent', () => {
         beforeEach(async () => {
             paramMapMock.source = SOURCE;
             paramMapMock.objectType = OBJECT_TYPE;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+            };
+
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
+
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -449,7 +461,7 @@ describe('CreateModifyComponent', () => {
             httpMock.expectOne({ method: 'POST', url: 'api/whois/RIPE/route' }).flush(DUMMY_RESPONSE, { status: 400, statusText: 'error' });
             await fixture.whenStable();
 
-            const resp = component.messageStoreService.get('193.0.7.231/32AS1299');
+            const resp = component.messageStoreService.get<any>('193.0.7.231/32AS1299');
 
             expect(component.whoisResourcesService.getPrimaryKey(resp)).toEqual('193.0.7.231/32AS1299');
             let attrs = component.whoisResourcesService.getAttributes(resp);
@@ -479,11 +491,17 @@ describe('CreateModifyComponent', () => {
         beforeEach(async () => {
             paramMapMock.source = SOURCE;
             paramMapMock.objectType = OBJECT_TYPE;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+            };
+
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
+
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -502,11 +520,17 @@ describe('CreateModifyComponent', () => {
         beforeEach(async () => {
             paramMapMock.source = SOURCE;
             paramMapMock.objectType = OBJECT_TYPE;
+            const params: Record<string, string> = {
+                source: SOURCE,
+                objectType: OBJECT_TYPE,
+            };
+
             vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
-                return component.activatedRoute.snapshot.paramMap[param];
+                return params[param] ?? null;
             });
+
             vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
-                return !!component.activatedRoute.snapshot.paramMap[param];
+                return param in params;
             });
             component = fixture.componentInstance;
             fixture.detectChanges();

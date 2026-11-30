@@ -38,6 +38,10 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
         restServiceMock = {
             createObject: vi.fn().mockName('RestService.createObject'),
         };
+        const paramMap: Record<string, string> = {
+            source: SOURCE,
+        };
+        const queryParamMap: Record<string, boolean> = {};
         TestBed.configureTestingModule({
             imports: [NgSelectModule, CreateSelfMaintainedMaintainerComponent],
             providers: [
@@ -54,12 +58,13 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
                     useValue: {
                         snapshot: {
                             paramMap: {
-                                source: SOURCE,
-                                get: (param: string) => component.activatedRoute.snapshot.paramMap[param],
-                                has: (param: string) => !!component.activatedRoute.snapshot.paramMap[param],
+                                ...paramMap,
+                                get: (param: string) => paramMap[param],
+                                has: (param: string) => !!paramMap[param],
                             },
                             queryParamMap: {
-                                has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                                ...queryParamMap,
+                                has: (param: string) => !!queryParamMap[param],
                             },
                         },
                     },

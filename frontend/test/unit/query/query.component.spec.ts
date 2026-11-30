@@ -370,8 +370,8 @@ describe('QueryComponent', () => {
                     dflag: 'true',
                     bflag: '',
                     source: 'TEST',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
 
@@ -400,8 +400,8 @@ describe('QueryComponent', () => {
                     dflag: '',
                     bflag: '',
                     source: 'TEST',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -432,8 +432,8 @@ describe('QueryComponent', () => {
                     rflag: 'true',
                     dflag: 'false',
                     source: 'GRS',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -461,8 +461,8 @@ describe('QueryComponent', () => {
                     rflag: '',
                     dflag: '',
                     source: 'GRS',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -525,8 +525,8 @@ describe('QueryComponent', () => {
                     rflag: 'false',
                     dflag: 'true',
                     source: 'TEST',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -652,8 +652,8 @@ describe('QueryComponent', () => {
                     dflag: 'true',
                     bflag: '',
                     source: 'TEST',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -688,8 +688,8 @@ describe('QueryComponent', () => {
                     dflag: 'true',
                     bflag: '',
                     source: 'TEST',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -706,8 +706,8 @@ describe('QueryComponent', () => {
             component.activatedRoute.snapshot = {
                 queryParamMap: convertToParamMap({
                     searchtext: ' 193.0.0.0 -t aut-num',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();
@@ -728,8 +728,8 @@ describe('QueryComponent', () => {
             component.activatedRoute.snapshot = {
                 queryParamMap: convertToParamMap({
                     searchtext: 'blah blah --template zzz inetnum',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
-                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
+                    has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap.has(param),
                 }),
             };
             component.init();

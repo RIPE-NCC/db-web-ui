@@ -19,12 +19,12 @@ let paramMapMock: ParamMap;
 let queryParamMock: ParamMap;
 
 const createParams = (source: string, objectType: string, objectName: string) => {
-    const params = { source, objectType, objectName };
+    const params: Record<string, string> = { source, objectType, objectName };
     vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name] || undefined);
     vi.spyOn(paramMapMock, 'has').mockImplementation((name: string) => !!params[name]);
 };
 
-describe('ForceDeleteController', () => {
+describe('ForceDeleteComponent', () => {
     const INETNUM = '111 - 255';
     const SOURCE = 'RIPE';
 

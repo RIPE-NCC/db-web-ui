@@ -60,13 +60,11 @@ export class ModalAuthenticationSSOPrefilledComponent implements OnInit {
             next: (whoisResources: IWhoisResponseModel) => {
                 this.setSSOAccount(whoisResources);
             },
-            error: (error: any) => {
+            error: (error: IWhoisResponseModel) => {
                 console.info('Authentication error:' + error);
 
-                if (error.data !== undefined) {
-                    this.selected.message = this.whoisResourcesService.getGlobalErrors(error.data).reduce((total, msg) => {
-                        return total + '\n' + msg;
-                    });
+                if (error !== undefined) {
+                    this.selected.message = this.whoisResourcesService.getGlobalErrors(error).join('\n');
                 } else {
                     this.selected.message = "Error performing validation for mntner: '" + this.selected.item.key + "'";
                 }

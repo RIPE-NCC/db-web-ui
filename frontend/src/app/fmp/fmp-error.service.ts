@@ -6,7 +6,7 @@ import { AlertsService } from '../shared/alert/alerts.service';
 export class FmpErrorService {
     private alertsService = inject(AlertsService);
 
-    public isYourAccountBlockedError(error: HttpErrorResponse) {
+    public isYourAccountBlockedError(error: HttpErrorResponse): boolean {
         return (
             error.status === 403 &&
             !!error.error &&

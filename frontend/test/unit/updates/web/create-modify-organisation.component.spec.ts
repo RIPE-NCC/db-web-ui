@@ -45,6 +45,12 @@ describe('CreateModifyComponent for organisation', () => {
             navigate: vi.fn().mockName('Router.navigate'),
             navigateByUrl: vi.fn().mockName('Router.navigateByUrl'),
         };
+        const paramMap: Record<string, string> = {
+            source: SOURCE,
+            objectType: OBJECT_TYPE,
+            objectName: NAME,
+        };
+        const queryParamMap: Record<string, boolean> = {};
         TestBed.configureTestingModule({
             imports: [NgSelectModule, CreateModifyComponent],
             providers: [
@@ -74,13 +80,14 @@ describe('CreateModifyComponent for organisation', () => {
                     useValue: {
                         snapshot: {
                             paramMap: {
-                                source: SOURCE,
-                                objectType: OBJECT_TYPE,
-                                objectName: NAME,
-                                get: (param: string) => component.activatedRoute.snapshot.paramMap[param],
-                                has: (param: string) => !!component.activatedRoute.snapshot.paramMap[param],
+                                ...paramMap,
+                                get: (param: string) => paramMap[param] ?? null,
+                                has: (param: string) => !!paramMap[param],
                             },
-                            queryParamMap: { has: (param: string) => !!component.activatedRoute.snapshot.queryParamMap[param] },
+                            queryParamMap: {
+                                ...queryParamMap,
+                                has: (param: string) => !!queryParamMap[param],
+                            },
                         },
                     },
                 },

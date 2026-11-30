@@ -134,8 +134,12 @@ describe('TextModifyComponent', () => {
     });
 
     const createParams = (objectType?: string, objectName?: string, noRedirect?: boolean) => {
-        const params = { source: SOURCE, objectType: objectType ? objectType : OBJECT_TYPE, objectName: objectName ? objectName : OBJECT_NAME };
-        const queryParamsHas = { noRedirect };
+        const params: Record<string, string> = {
+            source: SOURCE,
+            objectType: objectType ? objectType : OBJECT_TYPE,
+            objectName: objectName ? objectName : OBJECT_NAME,
+        };
+        const queryParamsHas: Record<string, boolean> = { noRedirect };
 
         vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name]);
         vi.spyOn(queryParamMock, 'has').mockImplementation((name: string) => queryParamsHas[name]);

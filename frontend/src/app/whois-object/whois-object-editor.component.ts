@@ -141,22 +141,22 @@ export class WhoisObjectEditorComponent implements OnInit {
         });
     }
 
-    /**
-     * TODO: port  this to MetadataService
-     * @returns {[string,string,string,string,string]}
-     */
     private getMissingMandatoryAttributes(): string[] {
-        const attrCopy = structuredClone(this.attributes);
-        const shouldHave: IAttributeModel[] = this.attributeMetadataService.determineAttributesForNewObject(this.objectType);
-        const missing: any[] = [];
-        Object.keys(shouldHave).forEach((k: string) => {
-            const found = (attrCopy ?? []).findIndex((item) => item.name === shouldHave[k].name);
-            if (found > -1) {
-                attrCopy.splice(found, 1);
+        const existingCounts = new Map<string, number>();
+        for (const attr of this.attributes ?? []) {
+            existingCounts.set(attr.name, (existingCounts.get(attr.name) ?? 0) + 1);
+        }
+        const requiredAttributes = this.attributeMetadataService.determineAttributesForNewObject(this.objectType);
+        const missing: string[] = [];
+
+        for (const { name } of requiredAttributes) {
+            const count = existingCounts.get(name) ?? 0;
+            if (count > 0) {
+                existingCounts.set(name, count - 1);
             } else {
-                missing.push(shouldHave[k].name);
+                missing.push(name);
             }
-        });
+        }
         return missing;
     }
 

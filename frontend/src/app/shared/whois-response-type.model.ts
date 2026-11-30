@@ -43,6 +43,19 @@ export interface IObjectVersionResponse {
     version: IVersion;
 }
 
+export interface IAttributeMeta {
+    $$idx?: number;
+    $$mandatory?: boolean;
+    $$multiple?: boolean;
+    $$primaryKey?: boolean;
+    $$refs?: string[];
+    $$searchable?: boolean;
+    $$isEnum?: boolean;
+    $$isLir?: boolean;
+    $$disable?: boolean;
+    $$short?: string;
+}
+
 export interface IAttributeModel {
     name: string;
     value?: string | any;
@@ -59,18 +72,7 @@ export interface IAttributeModel {
     $$hidden?: boolean;
     $$disable?: boolean;
     $$hashKey?: string;
-    $$meta?: {
-        $$idx?: number;
-        $$mandatory?: boolean;
-        $$multiple?: boolean;
-        $$primaryKey?: boolean;
-        $$refs?: string[];
-        $$searchable?: boolean;
-        $$isEnum?: boolean;
-        $$isLir?: boolean;
-        $$disable?: boolean;
-        $$short?: string;
-    };
+    $$meta?: IAttributeMeta;
 }
 
 export interface IStatusOption {
@@ -149,4 +151,24 @@ export interface IMntByModel {
     mine?: boolean;
     type: string;
     isNew?: boolean;
+}
+
+export interface IDeleteObjectResponse {
+    link: IWhoisLinkModel;
+    objects: {
+        object: {
+            type: string;
+            link: IWhoisLinkModel;
+            source: {
+                id: string;
+            };
+            'primary-key': {
+                attribute: IAttributeModel[];
+            };
+            attributes: {
+                attribute: IAttributeModel[];
+            };
+        }[];
+    };
+    'terms-and-conditions': IWhoisLinkModel;
 }

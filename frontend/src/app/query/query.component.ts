@@ -388,12 +388,10 @@ export class QueryComponent implements OnDestroy {
         this.offset = 0;
     }
 
-    private convertListToMapOfBools(list: string[]) {
-        const map = {};
-        if (Array.isArray(list)) {
-            for (const l of list) {
-                map[l.replace(/-/g, '_').toLocaleUpperCase()] = true;
-            }
+    private convertListToMapOfBools(list: string[]): Record<string, boolean> {
+        const map: Record<string, boolean> = {};
+        for (const item of list) {
+            map[item.replace(/-/g, '_').toLocaleUpperCase()] = true;
         }
         return map;
     }

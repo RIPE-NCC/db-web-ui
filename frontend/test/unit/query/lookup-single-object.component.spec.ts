@@ -49,7 +49,7 @@ describe('LookupSingleObjectComponent', () => {
         it('but not when the params are empty', async () => {
             lookupServiceSpy.lookupWhoisObject.mockReturnValue(throwError(() => "That just won't do."));
             component.activatedRoute.queryParams = of({
-                get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
+                get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
                 has: (_hash: string) => true,
             });
             fixture.detectChanges();
@@ -63,7 +63,7 @@ describe('LookupSingleObjectComponent', () => {
                 source: 'useTheSource',
                 type: 'thetype',
                 key: 'thekey',
-                get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
+                get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
                 has: (_hash: string) => true,
             });
             fixture.detectChanges();
@@ -80,7 +80,7 @@ describe('LookupSingleObjectComponent', () => {
                     source: 'useTheSource',
                     type: 'thetype',
                     key: 'thekey',
-                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
+                    get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
                     has: (_hash: string) => true,
                 }),
             };
@@ -92,7 +92,7 @@ describe('LookupSingleObjectComponent', () => {
         it('with RIPE source even if specifed is NONAUTH, because object actualy exist in RIPE source', async () => {
             lookupServiceSpy.lookupWhoisObject.mockReturnValue(throwError(() => mockErrorNonauth));
             component.activatedRoute.queryParams = of({
-                get: (param: string) => component.activatedRoute.snapshot.queryParamMap[param],
+                get: (param: string) => component.activatedRoute.snapshot.queryParamMap.get(param),
                 has: (_hash: string) => true,
             });
             fixture.detectChanges();
