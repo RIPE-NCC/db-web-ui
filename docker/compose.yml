@@ -25,3 +25,11 @@ services:
             - "1082:1082" # http
             - "8443:8443" # https
             - "9090:9090" # Victoria Metrics
+        networks:
+            - default
+            - shared
+
+networks:
+    # Shared with other local stacks; created by whichever starts first
+    shared:
+        name: ${DB_SHARED_NETWORK:-db-shared}

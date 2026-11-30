@@ -1,0 +1,13 @@
+# Use with compose.yml to run against the local whois stack (whois/docker/local).
+# Needs no application-local.properties.
+services:
+    db-web-ui:
+        environment:
+            - PROFILE=dummy
+            - REST_API_RIPEURL=http://whois:1080/whois
+            - REST_API_RIPESOURCE=TEST
+            - SYNCUPDATES_API_URL=http://whois:1080/whois/syncupdates/test
+            # Links opened in the browser
+            - REST_SEARCH_URL=http://localhost:1080/whois/
+        volumes: !override
+            - $PWD/backend/src/main/resources/menu.properties:/app/resources/menu.properties:ro

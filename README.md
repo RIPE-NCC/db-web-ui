@@ -54,6 +54,14 @@ Or to rebuild and start in one command:
 
 * Access the app at: http://localhost:1082 or https://localhost.ripe.net:8443 (recommended to avoid logging-in issues)
 
+### Run against local whois
+
+Start whois from the whois repository (`docker/local`), then:
+
+    docker compose -f ./docker/compose.yml -f ./docker/compose.whois.yml up
+
+This uses the TEST source and needs no `application-local.properties`. Login does not work.
+
 Note: All production environments (dev, prepdev, rc, prod) run via Docker using Salt for deployment and orchestration.
 
 Runtime
