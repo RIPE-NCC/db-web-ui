@@ -5,12 +5,29 @@
     "schedule": ["every weekday"],
     "packageRules": [
         {
+          "description": "Don't update db-web-ui itself",
             "matchPackageNames": [
                 "net.ripe.whois:db-web-ui-parent",
-                "net.ripe.whois:db-web-ui-frontend",
+                "net.ripe.whois:db-web-ui-frontend"
+            ],
+            "enabled": false
+        },
+        {
+          "description": "Don't update Selenium",
+            "matchPackageNames": [
                 "org.seleniumhq.selenium:selenium-java"
             ],
             "enabled": false
+        },
+        {
+            "description": "Don't update Whois",
+            "matchManagers": ["maven"],
+            "matchPackageNames": [
+                "net.ripe.db:whois-client",
+                "net.ripe.db:whois-commons",
+                "net.ripe.db:whois-rpsl"
+          ],
+          "enabled": false
         }
     ],
     "prConcurrentLimit": 10,
