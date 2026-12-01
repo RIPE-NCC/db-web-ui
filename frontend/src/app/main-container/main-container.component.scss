@@ -30,8 +30,15 @@ main {
     padding: var(--pad) calc(2 * var(--pad)) calc(2 * var(--pad));
     max-width: 1280px;
     margin: 0 auto;
+    &--resources {
+        padding-inline: 0;
+    }
+
     @media (max-width: 768px) {
         --pad: 0.5rem;
+        &--resources {
+            padding-inline: var(--pad);
+        }
     }
 }
 
