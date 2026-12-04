@@ -55,7 +55,7 @@ RUN wget -q -O /app/jmxterm-uber.jar \
     https://repo1.maven.org/maven2/org/cyclopsgroup/jmxterm/1.0.4/jmxterm-1.0.4-uber.jar
 
 COPY --from=build --chown=app:app /src/backend/target/db-web-ui-1.0.0-SNAPSHOT.jar /app/db-web-ui.jar
-COPY --from=build --chown=app:app /src/docker/entrypoint.sh /src/docker/jmx_config.yml /app/
+COPY --from=build --chown=app:app /src/docker/entrypoint.sh /src/docker/jmx_config.yml /src/docker/java.security /app/
 
 RUN chmod 0555 /app/entrypoint.sh
 

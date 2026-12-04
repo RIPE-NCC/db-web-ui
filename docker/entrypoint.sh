@@ -16,6 +16,7 @@ JAVA_OPTS="
     -XX:+UnlockDiagnosticVMOptions
     -XX:-UseBASE64Intrinsics
     -XX:-OmitStackTraceInFastThrow
+    -Djava.security.properties=/app/java.security
     -Dspring.profiles.active=${PROFILE}
     -Dspring.config.location=classpath:/config/,optional:file:///app/resources/,optional:file:///app/resources/menu.properties"
 
