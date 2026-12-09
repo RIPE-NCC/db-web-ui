@@ -31,12 +31,12 @@ export class ModalDeleteObjectComponent implements OnInit, OnDestroy {
     public MAX_REFS_TO_SHOW: number = 5;
 
     @Input()
-    public inputData: IModalDelete;
+    public inputData!: IModalDelete;
 
     public reason = "I don't need this object";
-    public incomingReferences: ReferenceItem[];
-    public objectToDeleteWithRefs: boolean;
-    public canBeDeleted: boolean;
+    public incomingReferences: ReferenceItem[] | undefined;
+    public objectToDeleteWithRefs: boolean | undefined;
+    public canBeDeleted: boolean = false;
     public restCallInProgress = false;
     private isDismissed: boolean = true;
     public showRoaMsg: boolean = false;
@@ -53,7 +53,7 @@ export class ModalDeleteObjectComponent implements OnInit, OnDestroy {
     }
 
     public delete() {
-        if (!this.canBeDeleted) {
+        if (!this.canBeDeleted || this.objectToDeleteWithRefs === undefined) {
             return;
         }
 
@@ -71,13 +71,14 @@ export class ModalDeleteObjectComponent implements OnInit, OnDestroy {
     }
 
     public cancel() {
-        this.transitionToState(this.inputData.source, this.inputData.objectType, this.inputData.name, this.inputData.onCancelPath);
+        this.transitionToState(this.inputData.source, this.inputData.objectType, this.inputData.name, this.inputData.onCancelPath ?? '');
         this.activeModal.dismiss();
         this.isDismissed = false;
     }
 
     public dismiss() {
-        this.transitionToState(this.inputData.source, this.inputData.objectType, this.inputData.name, this.inputData.onCancelPath);
+        this.transitionToState(this.inputData.source, this.inputData.objectType, this.inputData.name, this.inputData.onCancelPath ?? '');
+        this.transitionToState(this.inputData.source, this.inputData.objectType, this.inputData.name, this.inputData.onCancelPath ?? '');
         this.isDismissed = true;
     }
 
@@ -122,7 +123,7 @@ export class ModalDeleteObjectComponent implements OnInit, OnDestroy {
         return objectDeletable;
     }
 
-    public hasNonSelfIncomingRefs(objectType: string, objectName: string, incomingRefs: ReferenceItem[]) {
+    public hasNonSelfIncomingRefs(objectType: string, objectName: string, incomingRefs: ReferenceItem[] | undefined) {
         return (incomingRefs ?? []).some((ref) => !this.isEqualTo(objectType, objectName, ref));
     }
 

@@ -16,20 +16,20 @@ import { IQueryParameters } from './query-parameters.service';
 })
 export class HierarchyFlagsPanelComponent implements OnInit, OnChanges {
     @Input()
-    queryParameters: IQueryParameters;
+    queryParameters!: IQueryParameters;
     @Output()
     queryParametersChange = new EventEmitter<IQueryParameters>();
     @Output()
     numberSelected = new EventEmitter<number>();
-    hierarchyFlag: number = 0;
+    hierarchyFlag: number | undefined = 0;
     isMobileView: boolean = PropertiesService.isMobileView();
 
     ngOnInit() {
-        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy);
+        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy ?? 'No');
     }
 
     ngOnChanges(): void {
-        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy);
+        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy ?? 'No');
         this.countSelectedHierarchyFlags();
     }
 

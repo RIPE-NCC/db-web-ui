@@ -30,12 +30,12 @@ export class WhoisObjectTextEditorComponent implements OnInit {
     private formattedObject?: IRpslObject;
 
     @Input()
-    type: string;
+    type!: string;
     @Input()
-    source: string;
+    source!: string;
     @Input()
-    objectName: string;
-    rpsl?: string;
+    objectName!: string;
+    rpsl: string = '';
 
     @Output()
     submitEvent: EventEmitter<IWhoisResponseModel> = new EventEmitter();
@@ -52,8 +52,8 @@ export class WhoisObjectTextEditorComponent implements OnInit {
         objectOriginal: [],
         sso: [],
     };
-    override: string;
-    deletable: boolean;
+    override: string | undefined;
+    deletable: boolean | undefined;
     haveNonLatin1: boolean = false;
 
     ngOnInit() {
@@ -61,7 +61,7 @@ export class WhoisObjectTextEditorComponent implements OnInit {
     }
 
     submit() {
-        const objects = this.rpslService.fromRpsl(this.rpsl);
+        const objects = this.rpslService.fromRpsl(this.rpsl!);
         if (objects.length > 1) {
             this.alertsServices.setGlobalError('Only a single object is allowed');
             return;

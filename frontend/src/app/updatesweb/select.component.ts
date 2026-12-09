@@ -27,9 +27,9 @@ export class SelectComponent implements OnInit {
     userInfoService = inject(UserInfoService);
     properties = inject(PropertiesService);
 
-    public selected: ISelectedObjectType;
-    public objectTypes: DropdownOption[];
-    public loggedIn: boolean;
+    public selected!: ISelectedObjectType;
+    public objectTypes!: DropdownOption[];
+    public loggedIn!: boolean;
 
     ngOnInit() {
         this.loggedIn = this.userInfoService.isLoggedIn();

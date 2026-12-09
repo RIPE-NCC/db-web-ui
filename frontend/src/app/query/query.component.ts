@@ -1,6 +1,6 @@
 import { NgClass, ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/core';
-import { FormControl, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -39,12 +39,12 @@ import { TypesPanelComponent } from './types-panel.component';
 export interface IQueryState {
     source: string;
     searchtext: string;
-    inverse: string;
-    types: string;
+    inverse: string | undefined;
+    types: string | undefined;
     bflag: string;
-    dflag: string;
-    rflag: string;
-    hierarchyFlag: string;
+    dflag: string | undefined;
+    rflag: string | undefined;
+    hierarchyFlag: string | undefined;
 }
 
 export type ShareLink = {
@@ -109,21 +109,21 @@ export class QueryComponent implements OnDestroy {
     public numberSelectedInverseLookups = 0;
     public numberSelectedAdvanceFilterItems = 0;
     public searched = false;
-    public titleEnvironment: string;
-    public headEnvironment: string;
+    public titleEnvironment: string | undefined;
+    public headEnvironment: string | undefined;
 
-    public results: IWhoisObjectModel[];
+    public results: IWhoisObjectModel[] | undefined;
     public showNoResultsMsg = false;
-    public whoisVersion: IVersion;
+    public whoisVersion: IVersion | undefined;
     public active = 1;
 
     public qp: IQueryParameters;
-    public showTemplatePanel: boolean;
-    public queriedTemplateObject: ITemplateTerm;
+    public showTemplatePanel: boolean = false;
+    public queriedTemplateObject: ITemplateTerm | undefined;
     public subscription: any;
-    public link: ShareLink;
+    public link: ShareLink | undefined;
     public showsDocsLink: boolean;
-    public colorControl = new FormControl('primary');
+
     // Types in dropdown
     public availableTypes: string[] = [];
     // Search recognizing email and nserver, and filter inverse lookup according to typeOfSearchedTerm
@@ -169,13 +169,16 @@ export class QueryComponent implements OnDestroy {
             plainText: '',
         };
 
-        this.qp.types = queryParamMap.get('types') ? this.convertListToMapOfBools(queryParamMap.get('types').split(';')) : {};
-        this.qp.inverse = queryParamMap.get('inverse') ? this.convertListToMapOfBools(queryParamMap.get('inverse').split(';')) : {};
+        const types = queryParamMap.get('types');
+        this.qp.types = types ? this.convertListToMapOfBools(types.split(';')) : {};
+        const inverse = queryParamMap.get('inverse');
+        this.qp.inverse = inverse ? this.convertListToMapOfBools(inverse.split(';')) : {};
         this.qp.hierarchy = HierarchyFlagsService.longHierarchyFlagToShort(queryParamMap.get('hierarchyFlag'));
         this.qp.reverseDomain = this.flagToBoolean(queryParamMap.get('dflag'), false); // -d
         this.qp.showFullObjectDetails = this.flagToBoolean(queryParamMap.get('bflag'), false); // -B
         this.qp.doNotRetrieveRelatedObjects = this.flagToBoolean(queryParamMap.get('rflag'), true); // -r
-        this.qp.queryText = (queryParamMap.has('searchtext') ? queryParamMap.get('searchtext') : '').trim();
+        const searchText = queryParamMap.get('searchtext');
+        this.qp.queryText = (searchText ? searchText : '').trim();
         // on page refresh or in case of bookmarked page
         if (this.qp.queryText) {
             this.clearResults();
@@ -247,28 +250,31 @@ export class QueryComponent implements OnDestroy {
             cleanQp.doNotRetrieveRelatedObjects = false;
         }
         const issues = this.queryParametersService.validate(cleanQp);
-        for (const msg of issues.warnings) {
+        for (const msg of issues?.warnings ?? []) {
+            if (msg === undefined) {
+                continue;
+            }
             const war: IObjectMessageModel = {
                 severity: 'warning',
                 plainText: msg,
             };
             this.alertsService.addGlobalWarning(this.formatError(war));
         }
-        for (const msg of issues.errors) {
+        for (const msg of issues?.errors ?? []) {
             const err: IObjectMessageModel = {
                 severity: 'error',
                 plainText: msg,
             };
             this.alertsService.addGlobalError(this.formatError(err));
         }
-        if (issues.errors.length) {
+        if (issues?.errors.length) {
             this.showNoResultsMsg = true;
             this.gotoAnchor();
             return;
         }
 
         if (QueryParametersService.isQueriedTemplate(cleanQp.queryText)) {
-            this.showTemplatePanel = issues.errors.length === 0;
+            this.showTemplatePanel = (issues?.errors.length ?? 0) === 0;
             this.queriedTemplateObject = cleanQp.queriedTemplateObject;
             setTimeout(() => this.gotoAnchor(), 0);
         } else {
@@ -311,17 +317,23 @@ export class QueryComponent implements OnDestroy {
 
     // Move this to util queryService and test it properly, i.e. with all expected message variants
     public formatError(msg: IObjectMessageModel) {
-        const parts = msg.plainText.split(/%[a-z]/);
-        const resultArr = [];
-        if (parts.length < 2 || parts.length !== msg.args.length + 1) {
-            return msg.plainText;
+        const plainText = msg.plainText ?? '';
+        const args = msg.args ?? [];
+        let argIndex = 0;
+
+        if (!/%[a-z]/.test(plainText)) {
+            return plainText;
         }
-        resultArr.push(parts[parts.length - 1]);
-        for (let i = parts.length - 2; i >= 0; i--) {
-            resultArr.push(msg.args[i].value);
-            resultArr.push(parts[i]);
+
+        const formattedMessage = plainText.replace(/%[a-z]/g, () => {
+            return args[argIndex++]?.value ?? '';
+        });
+
+        if (argIndex !== args.length) {
+            return plainText;
         }
-        return resultArr.reverse().join('').trim().replace(/\n/g, '<br>');
+
+        return formattedMessage.trim().replace(/\n/g, '<br>');
     }
 
     public filterCheckboxes() {
@@ -348,7 +360,7 @@ export class QueryComponent implements OnDestroy {
     }
 
     private handleWhoisSearch(response: IWhoisResponseModel) {
-        this.results = this.results ? this.results.concat(response.objects.object) : response.objects.object;
+        this.results = [...(this.results ?? []), ...(response.objects?.object ?? [])];
         this.isNoResultsMsgShown();
         this.whoisVersion = response.version;
         // multiple term searches can have errors, too
@@ -356,6 +368,14 @@ export class QueryComponent implements OnDestroy {
         const cleanQp = structuredClone(this.qp);
         this.queryParametersService.validate(cleanQp);
         const jsonQueryString = this.queryService.buildQueryStringForLink(cleanQp);
+
+        this.link ??= {
+            perma: '',
+            json: '',
+            xml: '',
+            plainText: '',
+        };
+
         if (jsonQueryString) {
             this.link.perma = window.location.origin + '/db-web-ui/query?' + this.queryService.buildPermalink(cleanQp);
             this.link.json = this.properties.REST_SEARCH_URL + 'search.json?' + jsonQueryString;
@@ -364,7 +384,7 @@ export class QueryComponent implements OnDestroy {
         } else {
             this.link.perma = this.link.json = this.link.xml = this.link.plainText = '';
         }
-        this.showScroller = response.objects.object.length >= this.queryService.PAGE_SIZE;
+        this.showScroller = (response.objects?.object?.length ?? 0) >= this.queryService.PAGE_SIZE;
         this.showFilters = true;
         this.availableTypes = this.queryService.getTypesAppropriateToQuery(this.qp.queryText);
         this.typeOfSearchedTerm = this.queryService.getTypeOfSearchedTerm(this.qp.queryText);
@@ -378,7 +398,7 @@ export class QueryComponent implements OnDestroy {
     }
 
     private isNoResultsMsgShown() {
-        this.showNoResultsMsg = this.results.length === 0;
+        this.showNoResultsMsg = (this.results?.length ?? 0) === 0;
     }
 
     private clearResults() {
@@ -396,7 +416,7 @@ export class QueryComponent implements OnDestroy {
         return map;
     }
 
-    private flagToBoolean(flag: string, def: boolean): boolean {
+    private flagToBoolean(flag: string | null, def: boolean): boolean {
         if (typeof flag !== 'string') {
             return def;
         }
@@ -417,7 +437,7 @@ export class QueryComponent implements OnDestroy {
         );
     }
 
-    private equalsItemsInString(formQueryParamItems: string, stateParamItems: string): boolean {
+    private equalsItemsInString(formQueryParamItems: string | undefined, stateParamItems: string | null): boolean {
         const listFormItems = formQueryParamItems?.split(';') ?? [];
         const listStateItems = stateParamItems?.split(';') ?? [];
 

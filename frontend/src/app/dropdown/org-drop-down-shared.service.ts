@@ -4,7 +4,7 @@ import { IUserInfoOrganisation } from './org-data-type.model';
 @Injectable({ providedIn: 'root' })
 export class OrgDropDownSharedService {
     selectedOrgChanged$: EventEmitter<IUserInfoOrganisation>;
-    private selectedOrg: IUserInfoOrganisation;
+    private selectedOrg!: IUserInfoOrganisation;
 
     constructor() {
         this.selectedOrgChanged$ = new EventEmitter();

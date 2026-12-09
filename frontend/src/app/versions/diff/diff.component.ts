@@ -32,18 +32,18 @@ export class DiffComponent implements OnInit {
     properties = inject(PropertiesService);
     whoisResourcesService = inject(WhoisResourcesService);
 
-    objectType: string;
-    objectName: string;
-    source: string;
-    versions: IObjectVersionPreviewModel[];
-    leftVersionId: number;
+    objectType!: string;
+    objectName!: string;
+    source!: string;
+    versions: IObjectVersionPreviewModel[] = [];
+    leftVersionId!: number;
     diffVersionId: number | null = null;
-    leftDiff: string;
-    rightDiff: string;
+    leftDiff!: string;
+    rightDiff!: string;
     error: any;
-    from: string | null;
-    searchText: string | null;
-    whoisVersion: IVersion;
+    from: string | null = null;
+    searchText: string | null = null;
+    whoisVersion!: IVersion;
     isLeftLatest = false;
     isRightLatest = false;
     comparableVersions: IObjectVersionPreviewModel[] = [];
@@ -126,6 +126,7 @@ export class DiffComponent implements OnInit {
         if (id > 0) {
             return id === Math.max(...this.versions.map((v) => v.revision));
         }
+        return false;
     }
 
     onLeftVersionSelect(id: number) {
@@ -174,18 +175,26 @@ export class DiffComponent implements OnInit {
                 switchMap(() => {
                     const left$ = this.fetchVersion(this.leftVersionId);
                     const leftLatest$ = of(this.isLatest(this.leftVersionId));
-                    let right$: Observable<IAttributeModel[]>;
+
+                    const diffVersionId = this.diffVersionId;
+
+                    let right$: Observable<IAttributeModel[] | null>;
                     let rightLatest$: Observable<boolean>;
 
-                    if (this.diffVersionId != null) {
-                        right$ = this.fetchVersion(this.diffVersionId);
-                        rightLatest$ = of(this.isLatest(this.diffVersionId));
+                    if (diffVersionId !== null) {
+                        right$ = this.fetchVersion(diffVersionId);
+                        rightLatest$ = of(this.isLatest(diffVersionId));
                     } else {
                         right$ = of(null);
                         rightLatest$ = of(false);
                     }
 
-                    return forkJoin({ left: left$, right: right$, leftLatest: leftLatest$, rightLatest: rightLatest$ });
+                    return forkJoin({
+                        left: left$,
+                        right: right$,
+                        leftLatest: leftLatest$,
+                        rightLatest: rightLatest$,
+                    });
                 }),
             )
             .subscribe({

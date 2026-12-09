@@ -411,13 +411,16 @@ export class ScreenLogicInterceptorService {
     private _checkLirAttributes(method: string, attributes: IAttributeModel[]) {
         const orgType = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type');
 
-        if (method === 'Modify' && orgType.value === 'LIR') {
+        if (method === 'Modify' && orgType?.value === 'LIR') {
             attributes.forEach((attr) => {
-                if (['address', 'phone', 'fax-no', 'e-mail', 'org-name', 'mnt-by', 'abuse-c'].indexOf(attr.name) > -1) {
+                if (!attr?.$$meta) {
+                    return;
+                }
+                if (['address', 'phone', 'fax-no', 'e-mail', 'org-name', 'mnt-by', 'abuse-c'].includes(attr.name)) {
                     attr.$$meta.$$isLir = true;
                 }
 
-                if (['address', 'phone', 'fax-no', 'e-mail', 'org-name', 'mnt-by', 'org', 'abuse-mailbox'].indexOf(attr.name) > -1) {
+                if (['address', 'phone', 'fax-no', 'e-mail', 'org-name', 'mnt-by', 'org', 'abuse-mailbox'].includes(attr.name)) {
                     attr.$$meta.$$disable = true;
                 }
             });
@@ -450,8 +453,9 @@ export class ScreenLogicInterceptorService {
             }
             attributes = this.whoisResourcesService.setSingleAttributeOnName(attributes, 'organisation', 'AUTO-1');
             attributes = this.whoisResourcesService.setSingleAttributeOnName(attributes, 'org-type', 'OTHER');
-            if (!this.properties.isTestEnv() || !isComaintainedByNccMntner) {
-                this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type').$$meta.$$disable = true;
+            const attrOrgType = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type');
+            if (attrOrgType?.$$meta && (!this.properties.isTestEnv() || !isComaintainedByNccMntner)) {
+                attrOrgType.$$meta.$$disable = true;
             }
             return attributes;
         }
@@ -465,7 +469,10 @@ export class ScreenLogicInterceptorService {
                 <p>Please specify the abuse-c attribute below.</p>`);
         }
 
-        this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type').$$meta.$$disable = true;
+        const attrOrgType = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org-type');
+        if (attrOrgType?.$$meta) {
+            attrOrgType.$$meta.$$disable = true;
+        }
 
         return attributes;
     }
@@ -475,7 +482,7 @@ export class ScreenLogicInterceptorService {
 
         this.whoisResourcesService.removeAttributeWithName(addableAttributes, 'abuse-mailbox');
 
-        if (method === 'Modify' && orgType.value === 'LIR') {
+        if (method === 'Modify' && orgType?.value === 'LIR') {
             this.whoisResourcesService.removeAttributeWithName(addableAttributes, 'org');
             this.whoisResourcesService.removeAttributeWithName(addableAttributes, 'address');
         }
@@ -486,7 +493,7 @@ export class ScreenLogicInterceptorService {
     private disablePrimaryKeyIfModifying(method: string, attributes: IAttributeModel[]) {
         if (method === 'Modify') {
             attributes.forEach((attr) => {
-                if (attr.$$meta.$$primaryKey) {
+                if (attr.$$meta?.$$primaryKey) {
                     attr.$$meta.$$disable = true;
                 }
             });
@@ -498,7 +505,9 @@ export class ScreenLogicInterceptorService {
     private disableRipeMntIfModifying(method: string, attributes: any) {
         const disable = (type: string) => {
             WhoisResourcesService.getAllAttributesOnName(attributes, type).forEach((attr) => {
-                attr.$$meta.$$disable = this.mntnerService.isAnyNccMntner(attr.value);
+                if (attr.$$meta) {
+                    attr.$$meta.$$disable = this.mntnerService.isAnyNccMntner(attr.value);
+                }
             });
         };
 
@@ -524,7 +533,10 @@ export class ScreenLogicInterceptorService {
         if (method === 'Create') {
             attributes = this.whoisResourcesService.setSingleAttributeOnName(attributes, 'source', source);
         }
-        this.whoisResourcesService.getSingleAttributeOnName(attributes, 'source').$$meta.$$disable = true;
+        const sourceAttribute = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'source');
+        if (sourceAttribute?.$$meta) {
+            sourceAttribute.$$meta.$$disable = true;
+        }
         return attributes;
     }
 
@@ -557,7 +569,7 @@ export class ScreenLogicInterceptorService {
         if (method === 'Modify') {
             const statusAttr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'status');
 
-            if (statusAttr.value !== 'ALLOCATED PA' && statusAttr.value !== 'ALLOCATED-ASSIGNED PA') {
+            if (statusAttr?.value !== 'ALLOCATED PA' && statusAttr?.value !== 'ALLOCATED-ASSIGNED PA' && statusAttr?.$$meta) {
                 statusAttr.$$meta.$$disable = true;
             }
         }
@@ -574,21 +586,21 @@ export class ScreenLogicInterceptorService {
             return;
         }
         let attr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'sponsoring-org');
-        if (attr) {
+        if (attr?.$$meta) {
             attr.$$meta.$$disable = true;
         }
         attr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org');
-        if (attr) {
+        if (attr?.$$meta) {
             attr.$$meta.$$disable = true;
         }
     }
 
     private disableNetnameAttribute(attributes: any) {
         const allocationStatuses = ['ALLOCATED PA', 'ALLOCATED UNSPECIFIED', 'ALLOCATED-BY-RIR'];
-
-        if (allocationStatuses.includes(this.whoisResourcesService.getSingleAttributeOnName(attributes, 'status').value)) {
+        const attrStatus = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'status');
+        if (allocationStatuses.includes(attrStatus?.value)) {
             const netnameAttr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'netname');
-            if (netnameAttr) {
+            if (netnameAttr?.$$meta) {
                 netnameAttr.$$meta.$$disable = true;
             }
         }
@@ -596,7 +608,7 @@ export class ScreenLogicInterceptorService {
 
     private disableAssignmentAttributes(attributes: any) {
         const assSizeAttr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'assignment-size');
-        if (assSizeAttr) {
+        if (assSizeAttr?.$$meta) {
             assSizeAttr.$$meta.$$disable = true;
         }
     }
@@ -633,7 +645,7 @@ export class ScreenLogicInterceptorService {
         const statusAttr = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'status');
         if (statusAttr && statusAttr.value === 'ASSIGNED PI') {
             const org = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'org');
-            if (org) {
+            if (org?.$$meta) {
                 org.$$meta.$$disable = true;
             }
         }
@@ -642,7 +654,10 @@ export class ScreenLogicInterceptorService {
 
     private handlePendingAuthenticationError(source: string, status: number, whoisResources: any) {
         if (this._isPendingAuthenticationError(status, whoisResources)) {
-            this.messageStore.add(this.whoisResourcesService.getPrimaryKey(whoisResources), this._composePendingResponse(whoisResources, source));
+            const primaryKey = this.whoisResourcesService.getPrimaryKey(whoisResources);
+            if (primaryKey) {
+                this.messageStore.add(primaryKey, this._composePendingResponse(whoisResources, source));
+            }
             return true;
         }
         return false;

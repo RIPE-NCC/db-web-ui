@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NgLabelTemplateDirective, NgOptionTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
 import { Observable, Subject, concat, of } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
+import { PropertiesService } from 'src/app/properties.service';
 import { AlertsService } from '../shared/alert/alerts.service';
 import { DescriptionSyntaxComponent } from '../shared/descriptionsyntax/description-syntax.component';
 import { FilteroutAttributeByNamePipe } from '../shared/filterout-attribute-by-name.pipe';
@@ -56,19 +57,20 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
     private linkService = inject(LinkService);
     alertsService = inject(AlertsService);
     activatedRoute = inject(ActivatedRoute);
+    propertiesService = inject(PropertiesService);
     router = inject(Router);
 
-    public submitInProgress = false;
-    public adminC: IAdminC = {
+    submitInProgress = false;
+    adminC: IAdminC = {
         object: [],
         alternatives$: undefined,
     };
-    public maintainerAttributes: any;
-    public source: string;
-    public alternativesInput$ = new Subject<string>();
-    public loading = false;
-    public isAdminCHelpShown: boolean;
-    public showAttrsHelp: Record<string, boolean> = {};
+    maintainerAttributes: any;
+    source!: string;
+    alternativesInput$ = new Subject<string>();
+    loading = false;
+    isAdminCHelpShown: boolean = false;
+    showAttrsHelp: Record<string, boolean> = {};
     private readonly MNT_TYPE: string = 'mntner';
 
     ngOnInit() {
@@ -81,7 +83,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         );
 
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.source = paramMap.get('source');
+        this.source = paramMap.get('source') ?? this.propertiesService.SOURCE;
         this.maintainerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'source', this.source);
 
         this.showAttrsHelp = Object.fromEntries(this.maintainerAttributes.map((attr: IAttributeModel) => [attr.name, false]));
@@ -95,7 +97,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
 
         const user = this.userInfoService.user();
 
-        if (this.userInfoService.isLoggedIn) {
+        if (user) {
             this.maintainerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'upd-to', user.email);
             this.maintainerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'auth', 'SSO ' + user.email);
         } else {
@@ -103,7 +105,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         }
     }
 
-    public submit() {
+    submit() {
         this.populateMissingAttributes();
 
         console.info('submit attrs:' + JSON.stringify(this.maintainerAttributes));
@@ -116,18 +118,18 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         }
     }
 
-    public isFormValid() {
+    isFormValid() {
         this.populateMissingAttributes();
         return this.whoisResourcesService.validateWithoutSettingErrors(this.maintainerAttributes);
     }
 
-    public cancel() {
+    cancel() {
         if (window.confirm('You still have unsaved changes.\n\nPress OK to continue, or Cancel to stay on the current page.')) {
             void this.router.navigate(['webupdates/select']);
         }
     }
 
-    public fieldVisited(attr: any) {
+    fieldVisited(attr: any) {
         this.restService.autocomplete(attr.name, attr.value, true, []).subscribe((data: any) => {
             if (
                 (data ?? []).some((item: any) => {
@@ -141,11 +143,11 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         });
     }
 
-    public trackByFn(item: any) {
+    trackByFn(item: any) {
         return item.key;
     }
 
-    public adminCAutocomplete() {
+    adminCAutocomplete() {
         this.adminC.alternatives$ = concat(
             of([]), // default items
             this.alternativesInput$.pipe(
@@ -161,11 +163,11 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         );
     }
 
-    public hasAdminC() {
+    hasAdminC() {
         return this.adminC.object.length > 0;
     }
 
-    public onAdminCAdded(item: any) {
+    onAdminCAdded(item: any) {
         console.debug('onAdminCAdded:' + JSON.stringify(item));
         this.maintainerAttributes = this.whoisResourcesService.addAttributeAfterType(
             this.maintainerAttributes,
@@ -176,7 +178,7 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         this.maintainerAttributes = this.whoisResourcesService.validateAttributes(this.maintainerAttributes);
     }
 
-    public onAdminCRemoved(item: any) {
+    onAdminCRemoved(item: any) {
         console.debug('onAdminCRemoved:' + JSON.stringify(item));
         for (let i = this.maintainerAttributes.length - 1; i >= 0; i--) {
             if (this.maintainerAttributes[i].name === 'admin-c' && this.maintainerAttributes[i].value === item.key) {
@@ -200,13 +202,15 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
                 this.submitInProgress = false;
 
                 const primaryKey = this.whoisResourcesService.getPrimaryKey(resp);
-                this.messageStoreService.add(primaryKey, resp);
-                void this.router.navigateByUrl(`webupdates/display/${this.source}/${this.MNT_TYPE}/${primaryKey}?method=Create`);
+                if (primaryKey) {
+                    this.messageStoreService.add(primaryKey, resp);
+                    void this.router.navigateByUrl(`webupdates/display/${this.source}/${this.MNT_TYPE}/${primaryKey}?method=Create`);
+                }
             },
             error: (error: any) => {
                 this.submitInProgress = false;
                 this.alertsService.addGlobalError(`Creation of ${this.MNT_TYPE} failed, please see below for more details`);
-                this.alertsService.populateFieldSpecificErrors(this.MNT_TYPE, this.maintainerAttributes, error.data);
+                this.alertsService.populateFieldSpecificErrors(this.maintainerAttributes, error.data);
                 this.alertsService.setErrors(error.data);
                 this.errorReporterService.log('Create', this.MNT_TYPE, this.alertsService.alerts.errors, this.maintainerAttributes);
             },
@@ -217,6 +221,6 @@ export class CreateSelfMaintainedMaintainerComponent implements OnInit {
         this.maintainerAttributes = this.whoisResourcesService.validateAttributes(this.maintainerAttributes);
 
         const mntner = this.whoisResourcesService.getSingleAttributeOnName(this.maintainerAttributes, this.MNT_TYPE);
-        this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'mnt-by', mntner.value);
+        this.whoisResourcesService.setSingleAttributeOnName(this.maintainerAttributes, 'mnt-by', mntner?.value);
     }
 }

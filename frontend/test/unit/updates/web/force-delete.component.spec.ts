@@ -21,7 +21,6 @@ let queryParamMock: ParamMap;
 const createParams = (source: string, objectType: string, objectName: string) => {
     const params: Record<string, string> = { source, objectType, objectName };
     vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name] || undefined);
-    vi.spyOn(paramMapMock, 'has').mockImplementation((name: string) => !!params[name]);
 };
 
 describe('ForceDeleteComponent', () => {

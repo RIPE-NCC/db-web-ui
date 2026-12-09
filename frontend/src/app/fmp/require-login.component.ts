@@ -10,7 +10,7 @@ import { ActivatedRoute } from '@angular/router';
 export class RequireLoginComponent implements OnInit {
     private activatedRoute = inject(ActivatedRoute);
 
-    public loginUrl: string;
+    public loginUrl: string | undefined;
 
     public ngOnInit() {
         this.loginUrl = this.getLoginUrl();

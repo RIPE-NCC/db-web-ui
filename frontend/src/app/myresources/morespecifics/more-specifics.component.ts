@@ -19,18 +19,18 @@ export class MoreSpecificsComponent implements OnChanges {
     private location = inject(Location);
 
     @Input()
-    public objectType: string;
+    public objectType!: string;
     @Input()
-    public objectName: string;
+    public objectName!: string;
     @Input()
-    public sponsored: boolean;
+    public sponsored!: boolean;
 
-    public moreSpecifics: IMoreSpecificsApiResult;
+    public moreSpecifics!: IMoreSpecificsApiResult;
     public showScroller = true;
-    public ipFilter: string;
+    public ipFilter: string = '';
     public tableSize: number = 10;
     public tableHeight: number = 0;
-    public lastPage: number;
+    public lastPage: number = -1;
     public MAGIC = 100; // number of items per page on server
     private filterDebouncer: any = null;
     public loading: boolean = false;

@@ -7,10 +7,10 @@
             Responsible organisation:
             <a
                 [routerLink]="['/lookup']"
-                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['resource-holder'].key, type: 'organisation' }"
+                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['resource-holder']?.key, type: 'organisation' }"
                 target="_blank"
                 class="link-color"
-                >{{ whoisObject['resource-holder'].name }}</a
+                >{{ whoisObject['resource-holder']?.name }}</a
             >
             <br />
         </span>
@@ -19,10 +19,10 @@
             Abuse contact info:
             <a
                 [routerLink]="['/lookup']"
-                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['abuse-contact'].key, type: 'role' }"
+                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['abuse-contact']?.key, type: 'role' }"
                 target="_blank"
                 class="link-color"
-                >{{ whoisObject['abuse-contact'].email }}</a
+                >{{ whoisObject['abuse-contact']?.email }}</a
             >
         </span>
         } @else {
@@ -37,8 +37,8 @@
             <a
                 class="link-color"
                 [routerLink]="['/lookup']"
-                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['abuse-contact']['org-id'], type: 'organisation' }"
-                >{{ whoisObject['abuse-contact']['org-id'] }}</a
+                [queryParams]="{ source: whoisObject['source'].id, key: whoisObject['abuse-contact']?.['org-id'], type: 'organisation' }"
+                >{{ whoisObject['abuse-contact']?.['org-id'] }}</a
             >
             for further information.</span
         >

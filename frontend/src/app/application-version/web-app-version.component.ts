@@ -15,7 +15,7 @@ import { PropertiesService } from '../properties.service';
 export class WebAppVersionComponent implements OnInit {
     properties = inject(PropertiesService);
 
-    public trainingEnv: boolean;
+    public trainingEnv!: boolean;
 
     ngOnInit() {
         this.trainingEnv = this.properties.isTrainingEnv();

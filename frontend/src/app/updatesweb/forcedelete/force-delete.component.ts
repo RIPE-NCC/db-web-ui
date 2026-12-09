@@ -53,8 +53,8 @@ export class ForceDeleteComponent implements OnInit {
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
         this.object.name = this.getNameFromUrl();
-        this.object.source = paramMap.get('source');
-        this.object.type = paramMap.get('objectType');
+        this.object.source = paramMap.get('source') ?? '';
+        this.object.type = paramMap.get('objectType') ?? '';
 
         console.debug('ForceDeleteComponent: Url params: source:' + this.object.source + '. type:' + this.object.type + ', name: ' + this.object.name);
 
@@ -69,9 +69,8 @@ export class ForceDeleteComponent implements OnInit {
     }
 
     private getNameFromUrl(): string {
-        if (this.activatedRoute.snapshot.paramMap.has('objectName')) {
-            return decodeURIComponent(this.activatedRoute.snapshot.paramMap.get('objectName'));
-        }
+        const objectName = this.activatedRoute.snapshot.paramMap.get('objectName');
+        return objectName ? decodeURIComponent(objectName) : '';
     }
 
     private validateParamsAndShowErrors() {
@@ -87,12 +86,12 @@ export class ForceDeleteComponent implements OnInit {
             hasError = true;
         }
 
-        if (this.object.source === undefined) {
+        if (this.object.source === '') {
             this.alertsService.setGlobalError('Source is missing');
             hasError = true;
         }
 
-        if (this.object.name === undefined) {
+        if (this.object.name === '') {
             this.alertsService.setGlobalError('Object key is missing');
             hasError = true;
         }

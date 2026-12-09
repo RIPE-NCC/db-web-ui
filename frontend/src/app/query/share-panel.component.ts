@@ -14,5 +14,5 @@ import { ShareLink } from './query.component';
 })
 export class SharePanelComponent {
     @Input()
-    public link: ShareLink;
+    public link!: ShareLink;
 }

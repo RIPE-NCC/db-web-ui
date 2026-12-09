@@ -15,7 +15,7 @@ import { IQueryParameters } from './query-parameters.service';
 })
 export class AdvanceFilterPanelComponent implements OnChanges {
     @Input()
-    queryParameters: IQueryParameters;
+    queryParameters!: IQueryParameters;
     @Output()
     queryParametersChange = new EventEmitter<IQueryParameters>();
     @Output()

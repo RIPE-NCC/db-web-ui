@@ -57,9 +57,9 @@ export class ModalCreateRoleForAbuseCComponent {
     private static EMAIL_REGEX =
         /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/;
 
-    public email: string;
+    public email: string | undefined;
     @Input()
-    public inputData: IModalCreateRoleForAbuceC;
+    public inputData!: IModalCreateRoleForAbuceC;
 
     public create() {
         let attributes = this.whoisResourcesService.wrapAndEnrichAttributes('role', ModalCreateRoleForAbuseCComponent.NEW_ROLE_TEMPLATE);

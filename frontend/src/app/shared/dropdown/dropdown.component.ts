@@ -16,7 +16,7 @@ export class DropdownComponent {
 
     @Input() label?: string;
     @Input() options: DropdownOption[] = [];
-    @Input() placeholder? = 'Select option';
+    @Input() placeholder = 'Select option';
 
     @Input() selectedValue: any;
     @Output() selectedValueChange = new EventEmitter<any>();

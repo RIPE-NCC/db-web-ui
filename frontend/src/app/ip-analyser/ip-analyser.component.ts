@@ -11,7 +11,6 @@ import { ApikeysDropdownComponent } from '../myresources/apikeys-dropdown/apikey
 import { ManageResourcesComponent } from '../myresources/manage-resources/manage-resources.component';
 import { RefreshComponent } from '../myresources/refresh/refresh.component';
 import { AlertsService } from '../shared/alert/alerts.service';
-import { LabelPipe } from '../shared/label.pipe';
 import { LoadingIndicatorComponent } from '../shared/loadingindicator/loading-indicator.component';
 import { IpAnalyserService } from './ip-analyser.service';
 
@@ -21,16 +20,7 @@ import { IpAnalyserService } from './ip-analyser.service';
     styleUrl: './ip-analyser.component.scss',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        MatButton,
-        LabelPipe,
-        ApikeysDropdownComponent,
-        ManageResourcesComponent,
-        RefreshComponent,
-        LoadingIndicatorComponent,
-        CdkCopyToClipboard,
-        MatTooltip,
-    ],
+    imports: [MatButton, ApikeysDropdownComponent, ManageResourcesComponent, RefreshComponent, LoadingIndicatorComponent, CdkCopyToClipboard, MatTooltip],
 })
 export class IpAnalyserComponent implements OnInit, OnDestroy {
     private router = inject(Router);
@@ -38,10 +28,10 @@ export class IpAnalyserComponent implements OnInit, OnDestroy {
     private ipAnalyserService = inject(IpAnalyserService);
     private alertService = inject(AlertsService);
 
-    ipv4Analysis: string;
-    ipv6Analysis: string;
+    ipv4Analysis: string | undefined;
+    ipv6Analysis: string | undefined;
     loading: boolean = true;
-    private organisation: IUserInfoOrganisation;
+    private organisation!: IUserInfoOrganisation;
 
     private subscription?: Subscription;
 

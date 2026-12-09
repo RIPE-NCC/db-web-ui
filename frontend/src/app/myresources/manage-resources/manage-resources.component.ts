@@ -14,5 +14,5 @@ export class ManageResourcesComponent {
     properties = inject(PropertiesService);
 
     @Input()
-    public sponsoredMenu: boolean;
+    public sponsoredMenu!: boolean;
 }

@@ -66,10 +66,9 @@ export class FullTextResponseService {
     }
 
     public getVersionFromResponse(response: ISearchResponseModel): IVersion {
-        let version: IVersion;
+        let version: IVersion = { version: '', timestamp: '' };
         response.lsts.forEach((lst: ILstObj) => {
             if (lst.lst.name === 'version') {
-                version = { version: undefined, timestamp: undefined };
                 lst.lst.strs.forEach((str) => {
                     if (str.str.name === 'version') {
                         version.version = str.str.value;

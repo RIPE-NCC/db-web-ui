@@ -11,5 +11,5 @@ import { IAttributeModel } from '../shared/whois-response-type.model';
 })
 export class AttributeReverseZonesComponent {
     @Input()
-    public attribute: IAttributeModel;
+    public attribute!: IAttributeModel;
 }

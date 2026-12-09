@@ -1,3 +1,5 @@
+import { IWhoisObjectBaseModel } from 'src/app/whois-object/types';
+
 export interface IObjectMessageModel {
     attribute?: IAttributeModel;
     severity?: string;
@@ -80,19 +82,7 @@ export interface IStatusOption {
     value: string;
 }
 
-// FIXME duplicated IWhoisObject
-export interface IWhoisObjectModel {
-    type?: string;
-    link?: IWhoisLinkModel;
-    source: {
-        id: string;
-    };
-    'primary-key'?: {
-        attribute: IAttributeModel[];
-    };
-    attributes: {
-        attribute: IAttributeModel[];
-    };
+export interface IWhoisObjectModel extends IWhoisObjectBaseModel {
     objectmessages?: {
         objectmessage: IObjectMessageModel[];
     };
@@ -139,9 +129,9 @@ export interface IWhoisResponseModel {
         sources: {};
     };
     objects?: {
-        object: IWhoisObjectModel[];
+        object: IWhoisObjectBaseModel[];
     };
-    'terms-and-conditions'?: any;
+    'terms-and-conditions'?: IWhoisLinkModel;
     version?: IVersion;
 }
 
@@ -156,19 +146,7 @@ export interface IMntByModel {
 export interface IDeleteObjectResponse {
     link: IWhoisLinkModel;
     objects: {
-        object: {
-            type: string;
-            link: IWhoisLinkModel;
-            source: {
-                id: string;
-            };
-            'primary-key': {
-                attribute: IAttributeModel[];
-            };
-            attributes: {
-                attribute: IAttributeModel[];
-            };
-        }[];
+        object: IWhoisObjectBaseModel[];
     };
     'terms-and-conditions': IWhoisLinkModel;
 }

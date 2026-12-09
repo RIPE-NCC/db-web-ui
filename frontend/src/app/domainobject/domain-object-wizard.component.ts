@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PropertiesService } from 'src/app/properties.service';
 import { AttributeMetadataService } from '../attribute/attribute-metadata.service';
 import { AttributeSharedService } from '../attribute/attribute-shared.service';
 import { JsUtilService } from '../core/js-utils.service';
@@ -45,16 +46,16 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
     private webUpdatesCommonsService = inject(WebUpdatesCommonsService);
     private messageStoreService = inject(MessageStoreService);
     private errorReporterService = inject(ErrorReporterService);
+    private propertiesService = inject(PropertiesService);
     private alertsService = inject(AlertsService);
     activatedRoute = inject(ActivatedRoute);
     private router = inject(Router);
 
-    public objectType: string;
+    public objectType!: string;
     //TODO check if make sense to convert to IWhoisObjectModel
-    public domainObject: IDomainObject;
-    public attributes: IAttributeModel[];
-    public source: string;
-    public name: string;
+    public domainObject!: IDomainObject;
+    public attributes!: IAttributeModel[];
+    public source!: string;
     public operation: any;
 
     /*
@@ -68,7 +69,7 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
     public restCallInProgress: boolean = false;
     public alreadySubmited: boolean = false;
     public subscription: any;
-    public subscriptionDomaiPrefix: any;
+    public subscriptionDomainPrefix: any;
 
     constructor() {
         const attributeMetadataService = this.attributeMetadataService;
@@ -77,7 +78,7 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
         this.subscription = attributeSharedService.attributeStateChanged$.subscribe(() => {
             attributeMetadataService.enrich(this.objectType, this.attributes);
         });
-        this.subscriptionDomaiPrefix = attributeSharedService.domainPrefixOk$.subscribe((prefixValue: string) => {
+        this.subscriptionDomainPrefix = attributeSharedService.domainPrefixOk$.subscribe((prefixValue: string) => {
             this.onValidPrefix(prefixValue);
         });
     }
@@ -86,19 +87,21 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
         // show splash screen
         this.openModalDomainSplash();
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.objectType = paramMap.get('objectType') === 'domain' ? 'prefix' : paramMap.get('objectType');
+        const objectType = paramMap.get('objectType')!;
+        this.objectType = objectType === 'domain' ? 'prefix' : objectType;
+
+        this.source = paramMap.get('source') ?? this.propertiesService.SOURCE;
 
         this.domainObject = {
             attributes: {
                 attribute: this.attributeMetadataService.determineAttributesForNewObject(this.objectType),
             },
             source: {
-                id: paramMap.get('source'),
+                id: this.source,
             },
         };
-
         this.attributes = this.domainObject.attributes.attribute;
-        this.source = paramMap.get('source');
+
         /*
          * Main
          */
@@ -112,8 +115,8 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
         if (this.subscription) {
             this.subscription.unsubscribe();
         }
-        if (this.subscriptionDomaiPrefix) {
-            this.subscriptionDomaiPrefix.unsubscribe();
+        if (this.subscriptionDomainPrefix) {
+            this.subscriptionDomainPrefix.unsubscribe();
         }
     }
 
@@ -125,10 +128,10 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
     }
 
     public onValidPrefix = (prefixValue: any) => {
-        const revZonesAttr = (this.attributes ?? []).find((attr: any) => {
-            return attr.name === 'reverse-zone';
-        });
-        revZonesAttr.value = PrefixServiceUtils.getReverseDnsZones(prefixValue);
+        const revZonesAttr = (this.attributes ?? []).find((attr: any) => attr.name === 'reverse-zone');
+        if (revZonesAttr) {
+            revZonesAttr.value = PrefixServiceUtils.getReverseDnsZones(prefixValue);
+        }
 
         this.mntnerService.getMntsToAuthenticateUsingParent(prefixValue, (mntners: any) => {
             const mySsos = (this.maintainers.sso ?? []).map((item) => item.key) ?? [];
@@ -251,7 +254,7 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
             isLirObject: false,
             maintainers,
             object: {
-                name: this.name,
+                name: '',
                 source: this.source,
                 type: this.objectType,
             },
@@ -266,15 +269,15 @@ export class DomainObjectWizardComponent implements OnInit, OnDestroy {
         const prefix = (this.attributes ?? []).find((attr: any) => {
             return attr.name === 'prefix';
         });
-        this.attributeMetadataService.resetDomainLookups(prefix.value);
-        this.messageStoreService.add('result', { prefix: prefix.value, whoisResources: resp.body });
+        this.attributeMetadataService.resetDomainLookups(prefix?.value);
+        this.messageStoreService.add('result', { prefix: prefix?.value, whoisResources: resp.body });
 
         return this.router.navigateByUrl(`webupdates/wizard/${this.source}/${this.objectType}/success`);
     }
 
     private createDomainsFailed(response: any) {
         this.restCallInProgress = false;
-        this.alertsService.populateFieldSpecificErrors(this.objectType, this.attributes, response.error);
+        this.alertsService.populateFieldSpecificErrors(this.attributes, response.error);
         this.alertsService.addGlobalError(`Creation of domain objects failed, please see below for more details`);
         this.alertsService.addAlertMsgs(response.error);
         if (this.alertsService.alerts.errors.length !== 0) {

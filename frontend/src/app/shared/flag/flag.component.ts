@@ -16,7 +16,7 @@ export interface IFlag {
 })
 export class FlagComponent implements OnInit {
     @Input()
-    public text: string;
+    public text!: string;
     @Input()
     public tooltip?: string;
     @Input()

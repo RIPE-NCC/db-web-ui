@@ -14,5 +14,5 @@ import { IVersion } from '../shared/whois-response-type.model';
 })
 export class WhoisVersionComponent {
     @Input()
-    public version: IVersion;
+    public version!: IVersion;
 }

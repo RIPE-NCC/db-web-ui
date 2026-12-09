@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingIndicatorComponent } from '../shared/loadingindicator/loading-indicator.component';
 import { UnsubscribeService } from './unsubscribe.service';
 
@@ -11,15 +11,21 @@ import { UnsubscribeService } from './unsubscribe.service';
 })
 export class UnsubscribeComponent implements OnInit {
     unsubscribeService = inject(UnsubscribeService);
+    router = inject(Router);
     activatedRoute = inject(ActivatedRoute);
 
-    public messageId: string;
-    public email: string;
+    public messageId: string | null = null;
+    public email: string | null = null;
     public unsubscribed: boolean = false;
     public loading: boolean = true;
 
     public ngOnInit() {
-        this.messageId = this.activatedRoute.snapshot.paramMap.get('messageId');
+        const messageId = this.activatedRoute.snapshot.paramMap.get('messageId');
+        if (!messageId) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
+        this.messageId = messageId;
         this.unsubscribeService.unsubscribe(this.messageId).subscribe({
             next: (response: string) => {
                 this.email = response;

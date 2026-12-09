@@ -24,18 +24,18 @@ export class WhoisObjectEditorComponent implements OnInit {
     private properties = inject(PropertiesService);
 
     @Input()
-    public model: IWhoisObjectModel;
+    public model!: IWhoisObjectModel;
     @Input()
     public disableSubmit?: boolean;
     @Input()
     public deletable?: boolean;
 
-    public objectName: string;
-    public objectType: string;
-    public source: string;
+    public objectName!: string;
+    public objectType!: string;
+    public source!: string;
     public missingMandatoryAttributes: string[] = [];
 
-    public attributes: IAttributeModel[];
+    public attributes!: IAttributeModel[];
 
     @Output()
     public cancelClicked = new EventEmitter();
@@ -44,7 +44,7 @@ export class WhoisObjectEditorComponent implements OnInit {
     @Output()
     public deleteClicked = new EventEmitter();
 
-    private originalAttibutes: IAttributeModel[];
+    private originalAttibutes!: IAttributeModel[];
 
     public ngOnInit() {
         // Assign to short-cut accessor.

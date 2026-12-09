@@ -17,18 +17,18 @@ export class IpUsageOfAllResourcesComponent implements OnChanges {
     private ipUsageService = inject(IpUsageService);
 
     @Input()
-    resources: any[];
+    resources!: any[];
     @Input()
-    type: string;
+    type!: string;
 
-    total: number;
-    used: number;
-    free: number;
-    usedPercentage: number;
+    total: number = 0;
+    used: number = 0;
+    free: number = 0;
+    usedPercentage: number = 0;
 
-    ipv6CalcTotal: string;
-    ipv6CalcUsed: string;
-    ipv6CalcFree: string;
+    ipv6CalcTotal: string = '';
+    ipv6CalcUsed: string = '';
+    ipv6CalcFree: string = '';
 
     ngOnChanges(_changes: SimpleChanges) {
         this.setResourcesIpUsage();

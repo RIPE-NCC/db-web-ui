@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
+import { IAttributeModel, IWhoisResponseModel } from 'src/app/shared/whois-response-type.model';
 import { AlertsService } from '../shared/alert/alerts.service';
-import { SanitizeHtmlPipe } from '../shared/sanitize-html.pipe';
 import { WhoisLineDiffDirective } from '../shared/whois-line-diff.directive';
 import { WhoisResourcesService } from '../shared/whois-resources.service';
 import { UserInfoService } from '../userinfo/user-info.service';
@@ -16,7 +16,7 @@ import { WebUpdatesCommonsService } from './web-updates-commons.service';
     templateUrl: './display.component.html',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [WhoisLineDiffDirective, MatButton, SanitizeHtmlPipe],
+    imports: [WhoisLineDiffDirective, MatButton],
 })
 export class DisplayComponent implements OnInit, OnDestroy {
     whoisResourcesService = inject(WhoisResourcesService);
@@ -28,16 +28,16 @@ export class DisplayComponent implements OnInit, OnDestroy {
     private activatedRoute = inject(ActivatedRoute);
     private router = inject(Router);
 
-    public objectSource: string;
-    public objectType: string;
-    public objectName: string;
-    public method: string;
-    public before: string;
-    public after: string;
-    public loggedIn: boolean;
+    public objectSource!: string;
+    public objectType!: string;
+    public objectName!: string;
+    public method: string | undefined;
+    public before!: string;
+    public after!: string;
+    public loggedIn!: boolean;
     public attributes: any;
 
-    private subscription: Subscription;
+    private subscription!: Subscription;
 
     public ngOnInit() {
         this.subscription = combineLatest([this.activatedRoute.params, this.activatedRoute.queryParams]).subscribe((params: any) => {
@@ -72,32 +72,32 @@ export class DisplayComponent implements OnInit, OnDestroy {
         });
 
         // fetch just created object from temporary store
-        const cached = this.messageStoreService.get(this.objectName);
+        const cached = this.messageStoreService.get<IWhoisResponseModel>(this.objectName);
         if (cached !== undefined) {
             const whoisResources = this.whoisResourcesService.validateWhoisResources(cached);
             this.attributes = this.whoisResourcesService.getAttributes(whoisResources);
-            this.alertsService.populateFieldSpecificErrors(this.objectType, this.attributes, cached);
+            this.alertsService.populateFieldSpecificErrors(this.attributes, cached);
             this.alertsService.addGlobalSuccesses(`Your object has been successfully ${this.getOperationName()}`);
             this.alertsService.setAllErrors(whoisResources);
 
             if (this.method === 'Modify') {
-                const diff = this.whoisResourcesService.validateAttributes(this.messageStoreService.get('DIFF'));
+                const diff = this.whoisResourcesService.validateAttributes(this.messageStoreService.get<IAttributeModel[]>('DIFF'));
                 if (diff !== undefined) {
                     this.before = this.whoisResourcesService.toPlaintext(diff);
                     this.after = this.whoisResourcesService.toPlaintext(this.attributes);
                 }
             }
-            this.webUpdatesCommonsService.addLinkToReferenceAttributes(this.attributes, this.objectSource);
+            this.webUpdatesCommonsService.addLinkToReferenceAttributes(this.attributes);
         } else {
             this.restService.fetchObject(this.objectSource, this.objectType, this.objectName, null).subscribe({
                 next: (resp: any) => {
                     this.attributes = this.whoisResourcesService.getAttributes(resp);
-                    this.webUpdatesCommonsService.addLinkToReferenceAttributes(this.attributes, this.objectSource);
-                    this.alertsService.populateFieldSpecificErrors(this.objectType, this.attributes, resp);
+                    this.webUpdatesCommonsService.addLinkToReferenceAttributes(this.attributes);
+                    this.alertsService.populateFieldSpecificErrors(this.attributes, resp);
                     this.alertsService.setAllErrors(resp);
                 },
                 error: (resp: any) => {
-                    this.alertsService.populateFieldSpecificErrors(this.objectType, this.attributes, resp.data);
+                    this.alertsService.populateFieldSpecificErrors(this.attributes, resp.data);
                     this.alertsService.setErrors(resp.data);
                 },
             });

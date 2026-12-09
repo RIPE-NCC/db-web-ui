@@ -16,9 +16,9 @@ import { AttributeInfoComponent } from './attr-info.component';
 })
 export class DescriptionSyntaxComponent {
     @Input()
-    public objectType: string;
+    public objectType!: string;
     @Input()
-    public attrName: string;
+    public attrName!: string;
     @Input()
-    public showComponent: boolean;
+    public showComponent: boolean = false;
 }

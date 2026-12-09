@@ -1,6 +1,5 @@
 <section class="resultsSection">
     <h1>Lookup results</h1>
-    @if (!error) {
     <div class="resultlinks">
         <a href="{{ properties.REST_SEARCH_URL }}{{ source }}/{{ objectType }}/{{ objectName }}.xml" rel="noopener" target="_blank">
             <em class="fa-light fa-file-code"></em>
@@ -15,7 +14,6 @@
             PLAIN TEXT
         </a>
     </div>
-    }
 </section>
 
 @if (whoisResponse) {

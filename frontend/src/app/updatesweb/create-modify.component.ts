@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NgOptionTemplateDirective, NgSelectComponent } from '@ng-select/ng-select';
 import { Observable } from 'rxjs';
+import { PropertiesService } from 'src/app/properties.service';
 import { AttributeMetadataService } from '../attribute/attribute-metadata.service';
 import { IpAddressService } from '../myresources/ip-address.service';
 import { ResourceStatusService } from '../myresources/resource-status.service';
@@ -86,6 +87,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     webUpdatesCommonsService = inject(WebUpdatesCommonsService);
     organisationHelperService = inject(OrganisationHelperService);
     preferenceService = inject(PreferenceService);
+    propertiesService = inject(PropertiesService);
     enumService = inject(EnumService);
     screenLogicInterceptorService = inject(ScreenLogicInterceptorService);
     alertsService = inject(AlertsService);
@@ -93,25 +95,25 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     router = inject(Router);
 
     public optionList: IOptionList = { status: [] };
-    public name: string;
-    public source: string;
-    public objectType: string;
+    public name!: string;
+    public source!: string;
+    public objectType!: string;
     public maintainers: IMaintainers = {
         object: [],
         objectOriginal: [],
         sso: [],
     };
-    public mntbyDescription: string;
-    public mntbySyntax: string;
-    public operation: string;
-    public restCallInProgress: boolean;
+    public mntbyDescription!: string;
+    public mntbySyntax!: string;
+    public operation!: string;
+    public restCallInProgress: boolean = false;
     /*
      * Lazy rendering of attributes with scrollmarker directive
      */
     public nrAttributesToRender: number = 50; // initial
     public attributesAllRendered: boolean = false;
     public inetnumParentAuthError: boolean = false;
-    public attributes: IAttributeModel[];
+    public attributes!: IAttributeModel[];
     public roleForAbuseC: any;
     public personRe: RegExp = new RegExp(/^[A-Z][A-Z0-9\\.`'_-]{0,63}(?: [A-Z0-9\\.`'_-]{1,64}){0,9}$/i);
 
@@ -132,11 +134,11 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
         const queryMap = this.activatedRoute.snapshot.queryParamMap;
-        this.source = paramMap.get('source');
-        this.objectType = paramMap.get('objectType');
+        this.source = paramMap.get('source') ?? this.propertiesService.SOURCE;
+        this.objectType = paramMap.get('objectType') ?? '';
 
         if (paramMap.has('objectName')) {
-            this.name = decodeURIComponent(paramMap.get('objectName'));
+            this.name = decodeURIComponent(paramMap.get('objectName') ?? '');
         }
 
         const redirect = !queryMap.has('noRedirect');
@@ -253,7 +255,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
         modalRef.componentInstance.inputData = inputData;
         modalRef.closed.subscribe((roleAttrs: any) => {
             this.roleForAbuseC = this.whoisResourcesService.wrapAndEnrichAttributes('role', roleAttrs);
-            const nicHdl = this.whoisResourcesService.getSingleAttributeOnName(this.roleForAbuseC, 'nic-hdl').value;
+            const nicHdl = this.whoisResourcesService.getSingleAttributeOnName(this.roleForAbuseC, 'nic-hdl')?.value;
             this.attributes = this.whoisResourcesService.setSingleAttributeOnName(this.attributes, 'abuse-c', nicHdl);
             abuseAttr.$$success = 'Role object for abuse-c successfully created';
         });
@@ -389,7 +391,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     }
 
     public canAttributeBeDuplicated(attr: IAttributeModel) {
-        return this.whoisResourcesService.canAttributeBeDuplicated(attr) && !attr.$$meta.$$isLir && !attr.$$meta.$$disable;
+        return this.whoisResourcesService.canAttributeBeDuplicated(attr) && !attr.$$meta?.$$isLir && !attr.$$meta?.$$disable;
     }
 
     public duplicateAttribute(attr: IAttributeModel) {
@@ -501,10 +503,12 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
 
                 const primaryKey = this.whoisResourcesService.getPrimaryKey(whoisResources);
                 // stick created object in temporary store, so display-screen can fetch it from here
-                this.messageStoreService.add(primaryKey, whoisResources);
+                if (primaryKey) {
+                    this.messageStoreService.add(primaryKey, whoisResources);
 
-                // make transition to next display screen
-                this.webUpdatesCommonsService.navigateToDisplay(this.source.toUpperCase(), this.objectType, primaryKey, this.operation);
+                    // make transition to next display screen
+                    this.webUpdatesCommonsService.navigateToDisplay(this.source.toUpperCase(), this.objectType, primaryKey, this.operation);
+                }
             }
         };
 
@@ -530,19 +534,19 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
             );
 
             // Post-process attribute after submit-error using screen-logic-interceptor
-            if (intercepted) {
+            if (intercepted && whoisResources) {
                 this.loadAlerts(errorMessages, warningMessages, infoMessages);
                 /* Instruct downstream screen (typically display screen) that object is in pending state */
                 this.webUpdatesCommonsService.navigateToDisplay(
                     this.source,
                     this.objectType,
-                    this.whoisResourcesService.getPrimaryKey(whoisResources),
+                    this.whoisResourcesService.getPrimaryKey(whoisResources) ?? '',
                     this.PENDING_OPERATION,
                 );
             } else {
                 // in case of errors on attributes - not Global Error
                 this.validateForm();
-                const firstErr = this.alertsService.populateFieldSpecificErrors(this.objectType, this.attributes, whoisResources);
+                const firstErr = this.alertsService.populateFieldSpecificErrors(this.attributes, whoisResources);
                 this.alertsService.addGlobalError(
                     `${this.operation === this.CREATE_OPERATION ? 'Creation' : 'Update'} of ${this.objectType} failed, please see below for more details`,
                 );
@@ -624,7 +628,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
 
     private setErrorPrimaryKey(msg: string) {
         this.attributes.map((attr) => {
-            if (attr.$$meta.$$primaryKey) {
+            if (attr?.$$meta?.$$primaryKey) {
                 attr.$$error = msg;
             }
         });
@@ -775,13 +779,13 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     private calculateStatusForDisplay() {
         // status options are editable just in inetnum
         if (this.objectType === ObjectTypesEnum.INETNUM) {
-            const statusAttr: IAttributeModel = this.whoisResourcesService.getSingleAttributeOnName(this.attributes, 'status');
-            if (statusAttr.value === 'ALLOCATED PA') {
+            const statusAttr: IAttributeModel | undefined = this.whoisResourcesService.getSingleAttributeOnName(this.attributes, 'status');
+            if (statusAttr?.value === 'ALLOCATED PA') {
                 this.optionList.status = [{ key: 'ALLOCATED-ASSIGNED PA', value: 'ALLOCATED-ASSIGNED PA' }];
                 return;
             }
 
-            if (statusAttr.value === 'ALLOCATED-ASSIGNED PA') {
+            if (statusAttr?.value === 'ALLOCATED-ASSIGNED PA') {
                 this.optionList.status = [{ key: 'ALLOCATED PA', value: 'ALLOCATED PA' }];
                 return;
             }
@@ -792,7 +796,7 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
                     const inetnumAttr = (this.attributes ?? []).find((attr: any) => {
                         return this.objectType === attr.name && attr.value;
                     });
-                    this.restService.fetchParentResource(this.objectType, inetnumAttr.value).subscribe({
+                    this.restService.fetchParentResource(this.objectType, inetnumAttr?.value).subscribe({
                         next: (result: any) => {
                             if (result && result.objects && Array.isArray(result.objects.object)) {
                                 const parent = result.objects.object[0];
@@ -902,7 +906,9 @@ export class CreateModifyComponent implements OnInit, OnDestroy {
     };
 
     private setStatusOptions(parentAttributes?: IAttributeModel[]) {
-        const statusAttr: IAttributeModel = parentAttributes ? this.whoisResourcesService.getSingleAttributeOnName(parentAttributes, 'status') : undefined;
+        const statusAttr: IAttributeModel | undefined = parentAttributes
+            ? this.whoisResourcesService.getSingleAttributeOnName(parentAttributes, 'status')
+            : undefined;
         // Display all the statuses in case it is RS comaintainer, in that case all the statuses should appear
         if (this.whoisResourcesService.isSSOComaintained(this.maintainers.sso)) {
             this.optionList.status = this.resourceStatusService.get(this.objectType, statusAttr?.value);

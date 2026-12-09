@@ -18,8 +18,8 @@ export class SyncupdatesComponent {
     private syncupdatesService = inject(SyncupdatesService);
     private alertService = inject(AlertsService);
 
-    public rpslObject: string;
-    public updateResponse: string;
+    public rpslObject!: string;
+    public updateResponse: string | undefined;
 
     public isUpdating: boolean = false;
 
@@ -29,9 +29,12 @@ export class SyncupdatesComponent {
         }
         this.isUpdating = true;
         this.syncupdatesService.update(this.rpslObject).subscribe({
-            next: (response: any) => {
+            next: (response: string) => {
                 this.updateResponse = response;
-                document.querySelector(`#anchorScroll`).scrollIntoView();
+                const anchor = document.querySelector('#anchorScroll');
+                if (anchor) {
+                    anchor.scrollIntoView();
+                }
             },
             error: (error: HttpErrorResponse) => {
                 this.isUpdating = false;

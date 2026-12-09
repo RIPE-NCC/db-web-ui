@@ -9,10 +9,10 @@ import { IpAddressService } from '../myresources/ip-address.service';
 })
 export class NameFormatterComponent implements OnInit, OnChanges {
     @Input()
-    public name: string;
+    public name!: string;
     @Input()
-    public type: string;
-    public formatted: string;
+    public type!: string;
+    public formatted!: string;
 
     public ngOnInit() {
         this.applyFormat();

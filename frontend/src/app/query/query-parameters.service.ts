@@ -14,7 +14,7 @@ export interface IQueryParameters {
     queriedTemplateObject?: ITemplateTerm;
     types: { [objectName: string]: boolean };
     inverse: { [attrName: string]: boolean };
-    hierarchy: string;
+    hierarchy: string | undefined;
     reverseDomain: boolean;
     doNotRetrieveRelatedObjects: boolean;
     showFullObjectDetails: boolean;
@@ -33,7 +33,7 @@ export class QueryParametersService {
     private metaService = inject(WhoisMetaService);
     private queryFlagsService = inject(QueryFlagsService);
 
-    public validate(queryParams: IQueryParameters): { errors: string[]; warnings: string[] } {
+    public validate(queryParams: IQueryParameters): { errors: string[]; warnings: string[] } | undefined {
         if (!queryParams.queryText.trim()) {
             return;
         }
@@ -49,8 +49,8 @@ export class QueryParametersService {
         return {
             bflag: queryParams.showFullObjectDetails.toString(),
             dflag: queryParams.reverseDomain.toString() || undefined,
-            hierarchyFlag: HierarchyFlagsService.shortHierarchyFlagToLong(queryParams.hierarchy) || undefined,
-            inverse: QueryParametersService.convertMapOfBoolsToList(queryParams.inverse).join(';') || undefined,
+            hierarchyFlag: queryParams.hierarchy && HierarchyFlagsService.shortHierarchyFlagToLong(queryParams.hierarchy),
+            inverse: queryParams.inverse && QueryParametersService.convertMapOfBoolsToList(queryParams.inverse).join(';'),
             rflag: queryParams.doNotRetrieveRelatedObjects.toString() || undefined,
             searchtext: (queryParams.queryText && queryParams.queryText.trim()) || '',
             source: queryParams.source,

@@ -14,7 +14,7 @@ export class TypeformDialogComponent implements OnInit {
 
     ngOnInit() {
         createPopup('sFTT41YW', {
-            container: document.getElementById('tf-popover'),
+            container: document.getElementById('tf-popover') ?? undefined,
             open: 'load',
             height: '100%',
             width: '100%',

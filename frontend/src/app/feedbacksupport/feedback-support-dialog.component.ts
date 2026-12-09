@@ -15,7 +15,7 @@ export class FeedbackSupportDialogComponent implements OnInit {
     private properties = inject(PropertiesService);
     private dialogRef = inject<MatDialogRef<FeedbackSupportDialogComponent>>(MatDialogRef);
 
-    public showChatMenuItem: boolean;
+    public showChatMenuItem: boolean = false;
 
     public ngOnInit() {
         this.showChatMenuItem = this.properties.LIVE_CHAT_KEY !== '';
@@ -28,7 +28,7 @@ export class FeedbackSupportDialogComponent implements OnInit {
 
     openLiveChat() {
         const livechat = document.querySelector('live-chat');
-        livechat.dispatchEvent(new Event('live-chat-open'));
+        livechat?.dispatchEvent(new Event('live-chat-open'));
         this.dialogRef.close();
     }
 }

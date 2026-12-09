@@ -1,7 +1,7 @@
-import { HttpClient, HttpParameterCodec, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParameterCodec, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, Observable, of, shareReplay, throwError } from 'rxjs';
+import { EMPTY, forkJoin, Observable, of, shareReplay, throwError } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { WhoisResourcesService } from '../shared/whois-resources.service';
 import { IDeleteObjectResponse, IMntByModel, IWhoisResponseModel } from '../shared/whois-response-type.model';
@@ -35,7 +35,7 @@ export class RestService {
     private searchWhois(objectType: string, qs: string, flag: string) {
         if (['inetnum', 'inet6num', 'aut-num', 'as-block'].indexOf(objectType) < 0) {
             console.error('Only aut-num, as-block, inetnum and inet6num supported');
-            return;
+            return EMPTY;
         }
         const params = new HttpParams().set('flags', flag).set('ignore404', String(true)).set('query-string', qs).set('type-filter', objectType);
         return this.http.get('api/whois/search', { params });
@@ -43,7 +43,7 @@ export class RestService {
 
     public getReferences(source: string, objectType: string, name: string, limit: string): Observable<References> {
         const params = new HttpParams().set('limit', limit);
-        return this.http.get(`api/references/${source.toUpperCase()}/${objectType}/${encodeURIComponent(name)}`, { params }).pipe(
+        return this.http.get<References>(`api/references/${source.toUpperCase()}/${objectType}/${encodeURIComponent(name)}`, { params }).pipe(
             tap({
                 next: (result: References) => {
                     console.debug('getReferences success:' + JSON.stringify(result));
@@ -141,7 +141,7 @@ export class RestService {
             map((result: any) => {
                 console.debug('fetchObject success:' + JSON.stringify(result));
                 const primaryKey = this.whoisResourcesService.getPrimaryKey(this.whoisResourcesService.wrapSuccess(result));
-                if (objectName.toUpperCase() === primaryKey.toUpperCase()) {
+                if (objectName.toUpperCase() === primaryKey?.toUpperCase()) {
                     return this.whoisResourcesService.wrapSuccess(result);
                 } else {
                     return this.router.navigateByUrl(`webupdates/modify/${source}/${objectType}/${primaryKey}`);
@@ -264,23 +264,25 @@ export class RestService {
 
     private singleMntnerDetails(mntner: IMntByModel) {
         const params = new HttpParams().set('attribute', 'auth').set('extended', 'true').set('field', 'mntner').set('query', mntner.key);
-        return this.http.get('api/whois/autocomplete', { params }).pipe(
-            map((result: IMntByModel[]) => {
-                let found = Object.values(result ?? {}).find((item: IMntByModel) => {
-                    return item.key === mntner.key;
-                });
+
+        return this.http.get<IMntByModel[]>('api/whois/autocomplete', { params }).pipe(
+            map((result) => {
+                let found = Object.values(result ?? {}).find((item) => item.key === mntner.key);
+
                 if (found === undefined) {
-                    // NOTE: the autocomplete service just returns 10 matching records. The exact match might not be part of this set.
+                    // NOTE: the autocomplete service just returns 10 matching records.
+                    // The exact match might not be part of this set.
                     // So if this happens, perform best guess and just enrich the existing mntner with SSO.
                     mntner.auth = ['SSO'];
                     found = mntner;
                 } else {
                     found.mine = mntner.mine;
                 }
+
                 console.debug('singleMntnerDetails success:' + JSON.stringify(found));
                 return found;
             }),
-            catchError((error: any) => {
+            catchError((error: HttpErrorResponse) => {
                 console.error('singleMntnerDetails error:' + JSON.stringify(error));
                 return throwError(() => error);
             }),

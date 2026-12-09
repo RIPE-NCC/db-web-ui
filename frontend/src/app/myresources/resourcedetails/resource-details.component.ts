@@ -71,30 +71,29 @@ export class ResourceDetailsComponent implements OnDestroy {
     private router = inject(Router);
     private preferenceService = inject(PreferenceService);
 
-    public whoisObject: IWhoisObjectModel;
+    whoisObject: IWhoisObjectModel | undefined;
 
-    public resource: any;
-    public flags: IFlag[] = [];
-    public show: {
-        editor: boolean;
-        viewer: boolean;
+    resource: any;
+    flags: IFlag[] = [];
+    show = {
+        editor: false,
+        viewer: true,
     };
 
-    public showUsage: boolean;
+    showUsage: boolean | undefined;
 
-    public sponsored = false;
-    public isEditing = false;
-    public isDeletable = false;
-    public isWebEditingMode = true; // alternative is text editor mode
-    public ipanalyserRedirect = false;
-    public loadingResource: boolean = false; // true until resources are loaded to tabs
-    public showRefreshButton: boolean = false;
+    sponsored = false;
+    isEditing = false;
+    isDeletable = false;
+    isWebEditingMode = true; // alternative is text editor mode
+    ipanalyserRedirect = false;
+    loadingResource: boolean = false; // true until resources are loaded to tabs
+    showRefreshButton: boolean = false;
 
-    private orgId: string;
-    public objectName: string;
-    public objectType: string;
-
-    public source: string;
+    private orgId: string | undefined;
+    objectName!: string;
+    objectType!: string;
+    source!: string;
     private subscriptions: any[] = [];
 
     constructor() {
@@ -122,12 +121,12 @@ export class ResourceDetailsComponent implements OnDestroy {
         this.subscriptions.push(orgSubs);
     }
 
-    public ngOnDestroy() {
+    ngOnDestroy() {
         this.subscriptions.forEach((s) => s.unsubscribe());
         this.alertsService.clearAlertMessages();
     }
 
-    public init() {
+    init() {
         this.flags = [];
         if (this.alertsService) {
             this.alertsService.clearAlertMessages();
@@ -137,12 +136,13 @@ export class ResourceDetailsComponent implements OnDestroy {
             viewer: true,
         };
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.objectName = decodeURIComponent(paramMap.get('objectName'));
-        this.objectType = paramMap.get('objectType').toLowerCase();
+        this.objectName = decodeURIComponent(paramMap.get('objectName') ?? '');
+        this.objectType = (paramMap.get('objectType') ?? '').toLowerCase();
         this.sponsored = paramMap.get('sponsored') === 'true';
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
-        if (queryParamMap.has('alertMessage')) {
-            this.alertsService.addGlobalInfo(queryParamMap.get('alertMessage'));
+        const alertMessage = queryParamMap.get('alertMessage');
+        if (alertMessage) {
+            this.alertsService.addGlobalInfo(alertMessage);
         }
         this.loadingResource = true;
         this.showRefreshButton = false;
@@ -150,19 +150,31 @@ export class ResourceDetailsComponent implements OnDestroy {
         this.resourcesDataService.fetchResource(this.objectName, this.objectType).subscribe({
             next: (response: IResourceDetailsResponseModel) => {
                 this.loadingResource = false;
-                this.showRefreshButton = false;
                 this.whoisObject = response.object;
-                this.source = this.whoisObject ? this.whoisObject.source.id : this.properties.SOURCE;
+                this.showRefreshButton = false;
+
+                this.source = this.whoisObject?.source?.id ?? this.properties.SOURCE;
+
                 // should only be one
-                this.resource = response.resources[0]
-                    ? response.resources[0]
-                    : {
-                          orgName: '',
-                          resource: this.whoisObject['primary-key'].attribute[0].value,
-                          type: this.objectType,
-                      };
+                const existingResource = response.resources?.[0];
+
+                if (existingResource) {
+                    this.resource = existingResource;
+                } else if (this.whoisObject) {
+                    const primaryKey = this.whoisObject['primary-key']?.attribute?.[0];
+
+                    if (!primaryKey) {
+                        this.showRefreshButton = true;
+                        return;
+                    }
+                    this.resource = {
+                        orgName: '',
+                        resource: primaryKey.value,
+                        type: this.objectType,
+                    };
+                }
                 let hasRipeMaintainer = false;
-                for (const attr of this.whoisObject.attributes.attribute) {
+                for (const attr of this.whoisObject?.attributes?.attribute ?? []) {
                     if (attr.name === 'status') {
                         this.addFlag(attr.value, attr.name);
                         this.showUsage = this.resource.usage && this.resourceStatusService.isResourceWithUsage(this.objectType, attr.value);
@@ -202,7 +214,7 @@ export class ResourceDetailsComponent implements OnDestroy {
         });
     }
 
-    public updateButtonClicked(modifiedWhoisObject: any): void {
+    updateButtonClicked(modifiedWhoisObject: any): void {
         this.resetAlertMessages();
         this.clearErrorsOnFields();
 
@@ -226,7 +238,7 @@ export class ResourceDetailsComponent implements OnDestroy {
         }, 1000);
     }
 
-    public submit(whoisResources: IWhoisResponseModel) {
+    submit(whoisResources: IWhoisResponseModel) {
         this.resetAlertMessages();
         if (whoisResources?.errormessages) {
             this.onSubmitError(whoisResources);
@@ -235,16 +247,16 @@ export class ResourceDetailsComponent implements OnDestroy {
         }
     }
 
-    public showObjectEditor() {
+    showObjectEditor() {
         this.resetAlertMessages();
         this.clearErrorsOnFields();
         this.isEditing = true;
         this.isDeletable = this.isDeletableResource();
         this.isWebEditingMode = this.preferenceService.isWebMode();
-        document.querySelector('#editortop').scrollIntoView();
+        document.querySelector('#editortop')?.scrollIntoView();
     }
 
-    public hideObjectEditor() {
+    hideObjectEditor() {
         this.resetAlertMessages();
         this.clearErrorsOnFields();
         this.isEditing = false;
@@ -261,11 +273,11 @@ export class ResourceDetailsComponent implements OnDestroy {
         this.isWebEditingMode = true;
     }
 
-    public isDeletableResource(): boolean {
-        return !this.whoisResourcesService.isComaintained(this.whoisObject.attributes.attribute);
+    isDeletableResource(): boolean {
+        return !this.whoisResourcesService.isComaintained(this.whoisObject?.attributes?.attribute ?? []);
     }
 
-    public deleteClicked() {
+    deleteClicked() {
         const inputData = {
             name: this.objectName,
             objectType: this.objectType,
@@ -292,7 +304,7 @@ export class ResourceDetailsComponent implements OnDestroy {
 
     private clearErrorsOnFields() {
         // explicitly clear errors on fields before submitting the form, should probably be done elsewhere
-        this.whoisObject.attributes.attribute.forEach((a) => {
+        this.whoisObject?.attributes?.attribute.forEach((a) => {
             a.$$error = '';
             a.$$invalid = false;
         });
@@ -306,32 +318,37 @@ export class ResourceDetailsComponent implements OnDestroy {
     }
 
     private onSubmitSuccess(whoisResources: IWhoisResponseModel): void {
-        const results = whoisResources.objects.object;
-        results[0].attributes.attribute = results[0].attributes.attribute.map((attr) => ({
-            ...attr,
-            value: attr.value.trim(),
-        }));
-        if (results.length >= 1) {
-            this.whoisObject = results[0];
+        const results = whoisResources?.objects?.object;
+        if (results) {
+            results[0].attributes.attribute = results[0].attributes.attribute.map((attr) => ({
+                ...attr,
+                value: attr.value.trim(),
+            }));
+            if (results.length >= 1) {
+                this.whoisObject = results[0];
+            }
         }
         this.isEditing = false;
         this.isDeletable = false;
         this.loadMessages(whoisResources);
         this.alertsService.addGlobalSuccesses('Your object has been successfully updated.');
-        document.querySelector('#editortop').scrollIntoView();
+        document.querySelector('#editortop')?.scrollIntoView();
     }
 
     private onSubmitError(whoisResources: IWhoisResponseModel): void {
-        const attributeErrors = whoisResources.errormessages.errormessage.filter((e) => e.attribute);
-        attributeErrors.forEach((e) => {
-            const attribute = this.whoisObject.attributes.attribute.find((a) => a.name === e.attribute.name && a.value === e.attribute.value);
-            attribute.$$error = WhoisResourcesService.readableError(e);
+        const attributeErrors = whoisResources?.errormessages?.errormessage?.filter((e) => e.attribute);
+        attributeErrors?.forEach((e) => {
+            const attribute = this.whoisObject?.attributes?.attribute?.find((a) => a.name === e.attribute?.name && a.value === e.attribute?.value);
+
+            if (attribute) {
+                attribute.$$error = WhoisResourcesService.readableError(e);
+            }
         });
         this.loadMessages(whoisResources);
         if (this.alertsService.alerts.errors.length === 0) {
             this.alertsService.addGlobalError('Your object NOT updated, please review issues below');
         }
-        document.querySelector('#editortop').scrollIntoView();
+        document.querySelector('#editortop')?.scrollIntoView();
     }
 
     private addFlag(textOnFlag: string, tooltip: string, colour?: string) {
@@ -356,14 +373,16 @@ export class ResourceDetailsComponent implements OnDestroy {
     }
 
     private getTicketsAndDates() {
-        this.resourcesDataService.fetchTicketsAndDates(this.orgId, this.objectName).subscribe((response: IResourceTickets) => {
-            if (response?.tickets !== undefined && response.tickets[this.objectName] !== undefined) {
-                for (const ticket of response.tickets[this.objectName]) {
-                    this.addFlag(ticket.date, 'Issue date for ' + ticket.resource);
-                    this.addFlag(ticket.number, 'Ticket number for ' + ticket.resource);
+        if (this.orgId) {
+            this.resourcesDataService.fetchTicketsAndDates(this.orgId, this.objectName).subscribe((response: IResourceTickets) => {
+                if (response?.tickets !== undefined && response.tickets[this.objectName] !== undefined) {
+                    for (const ticket of response.tickets[this.objectName]) {
+                        this.addFlag(ticket.date, 'Issue date for ' + ticket.resource);
+                        this.addFlag(ticket.number, 'Ticket number for ' + ticket.resource);
+                    }
+                    this.moveFlagsIRRNRDNSOnEnd();
                 }
-                this.moveFlagsIRRNRDNSOnEnd();
-            }
-        });
+            });
+        }
     }
 }

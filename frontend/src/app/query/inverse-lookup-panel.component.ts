@@ -17,18 +17,18 @@ import { TypeOfSearchTermEnum } from './type-of-search-term.enum';
 })
 export class InverseLookupPanelComponent implements OnInit, OnChanges {
     @Input()
-    public availableTypes: string[];
+    availableTypes: string[] = [];
     @Input()
-    public typeOfSearchedTerm: string[];
+    typeOfSearchedTerm: string[] = [];
     @Input()
-    public queryParameters: IQueryParameters;
+    queryParameters!: IQueryParameters;
     @Output()
-    public queryParametersChange = new EventEmitter<IQueryParameters>();
+    queryParametersChange = new EventEmitter<IQueryParameters>();
     @Output()
-    public numberSelected = new EventEmitter<number>();
+    numberSelected = new EventEmitter<number>();
     readonly InverseAttrsEnum = InverseAttrsEnum;
-    public mapInverseLookupAttributesWithTypes: Map<string, string[]>;
-    public isMobileView = PropertiesService.isMobileView();
+    mapInverseLookupAttributesWithTypes: Map<string, string[]> = new Map<string, string[]>();
+    isMobileView = PropertiesService.isMobileView();
 
     ngOnInit(): void {
         this.mapInverseLookupAttributesWithTypes = InverseLookupPanelComponent.mapInverseLookupAttributesToTypes();
@@ -42,8 +42,8 @@ export class InverseLookupPanelComponent implements OnInit, OnChanges {
         this.numberSelected.emit(Object.keys(this.queryParameters.inverse).filter((element) => this.queryParameters.inverse[element] === true).length);
     }
 
-    public isDisabled(attribute: InverseAttrsEnum) {
-        const attrVisibleForTypes: string[] = this.mapInverseLookupAttributesWithTypes.get(attribute);
+    isDisabled(attribute: InverseAttrsEnum) {
+        const attrVisibleForTypes: string[] = this.mapInverseLookupAttributesWithTypes.get(attribute) ?? [];
         if (this.typeOfSearchedTerm.length > 0) {
             // email, neserver, any from TypeOfSearchTermEnum
             return !this.typeOfSearchedTerm.some((type) => attrVisibleForTypes.includes(type));

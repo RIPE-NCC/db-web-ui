@@ -12,10 +12,10 @@ export class BreadcrumbsComponent implements OnInit {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
 
-    source: string;
+    source!: string;
     objectType?: string;
     objectName?: string;
-    from: string;
+    from!: string;
     searchText?: string;
 
     ngOnInit() {

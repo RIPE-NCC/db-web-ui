@@ -44,7 +44,7 @@ export class PrefixServiceUtils {
         }
 
         // check that subnet mask covers all address bits
-        const bits = address.getBitsBase2(undefined, undefined);
+        const bits = address.binaryZeroPad();
         const last1 = bits.lastIndexOf('1');
 
         return last1 < address.subnetMask;
@@ -62,7 +62,7 @@ export class PrefixServiceUtils {
         }
 
         // check that subnet mask covers all address bits
-        const bits = address.getBitsBase2(undefined, undefined);
+        const bits = address.binaryZeroPad();
         const last1 = bits.lastIndexOf('1');
 
         return last1 < address.subnetMask;
@@ -77,8 +77,8 @@ export class PrefixServiceUtils {
             const resourceAddress = IpAddressService.getCidrAddress(whoisResourcesPrimaryKey);
 
             return (
-                resourceAddress.endAddress().address === prefixAddress.endAddress().address &&
-                resourceAddress.startAddress().address === prefixAddress.startAddress().address
+                resourceAddress?.endAddress().address === prefixAddress.endAddress().address &&
+                resourceAddress?.startAddress().address === prefixAddress.startAddress().address
             );
         }
     }

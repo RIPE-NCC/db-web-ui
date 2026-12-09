@@ -29,7 +29,7 @@ export class ModalAuthenticationSSOPrefilledComponent implements OnInit {
 
     public close: any;
     @Input()
-    public resolve: IModalAuthentication;
+    public resolve!: IModalAuthentication;
     public PORTAL_URL: string;
     public SOURCE: string;
     public selected: any;
@@ -88,7 +88,7 @@ export class ModalAuthenticationSSOPrefilledComponent implements OnInit {
                 // do adjust the maintainer
                 this.restService
                     .associateSSOMntnerByOverride(
-                        this.whoisResourcesService.getSource(whoisResources),
+                        this.whoisResourcesService.getSource(whoisResources) ?? this.properties.SOURCE,
                         'mntner',
                         this.selected.item.key,
                         this.whoisResourcesService.turnAttrsIntoWhoisObject(attributes),

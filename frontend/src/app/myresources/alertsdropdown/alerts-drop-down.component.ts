@@ -19,7 +19,7 @@ export class AlertsDropDownComponent implements OnChanges {
     private route = inject(Router);
 
     @Input()
-    public selectedOrganisation: IUserInfoOrganisation;
+    public selectedOrganisation!: IUserInfoOrganisation;
     public overlaps: IIpv4OverlappingInetnumsAnalysis[] = [];
     public syntaxErrors: string[] = [];
     public hasAlerts: boolean = false;
@@ -54,7 +54,7 @@ export class AlertsDropDownComponent implements OnChanges {
                     this.syntaxErrors = allocation.violations.inetnumSyntaxErrors.concat(this.syntaxErrors);
                 }
             });
-            this.syntaxErrors = [].concat.apply([], this.syntaxErrors);
+            this.syntaxErrors = this.syntaxErrors.flat();
 
             this.hasAlerts = this.syntaxErrors.length > 0 || this.overlaps.length > 0;
         });

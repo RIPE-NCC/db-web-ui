@@ -8,14 +8,15 @@ import { BannerComponent, BannerTypes } from 'src/app/banner/banner.component';
 import { NodeHealthService } from 'src/app/myresources/health-check-card/node-health.service';
 import { IpAddressService } from 'src/app/myresources/ip-address.service';
 import { IMoreSpecificResource, IMoreSpecificsApiResult, MoreSpecificsService } from 'src/app/myresources/morespecifics/more-specifics.service';
-import { IResourceScreenItem, IUsage } from 'src/app/myresources/resource-type.model';
+import { IResourceScreenItem, IUsage, ResourceCheck } from 'src/app/myresources/resource-type.model';
+import { AnnouncementOptions } from 'src/app/myresources/tree/node-preview.component';
 import { ObjectTypesEnum } from 'src/app/query/object-types.enum';
 import { HealthCheckableNode, NodeHealthStatus } from '../health-check-card/node-health.model';
 
 export interface TreeNode extends HealthCheckableNode {
-    parentResource: TreeNode;
+    parentResource: TreeNode | undefined;
     resource: IResourceScreenItem | IMoreSpecificResource;
-    netname: string;
+    netname: string | undefined;
     level: number;
     expandable: boolean;
 
@@ -44,7 +45,7 @@ export class Tree {
     dataSource = signal<TreeNode[]>([]);
 
     rootLevelNodes = input<IResourceScreenItem[]>([]);
-    treeType = input<string>();
+    treeType = input.required<string>();
 
     readonly childrenAccessor = (node: TreeNode) => node.children ?? [];
     readonly hasChild = (_: number, node: TreeNode) => !node.isShowMore && node.expandable;
@@ -54,7 +55,7 @@ export class Tree {
     showScalabilityBanner = false;
 
     nodeSelected = output<TreeNode>();
-    selectedNode: TreeNode;
+    selectedNode: TreeNode | undefined;
 
     private readonly expandableStatuses = [
         'ALLOCATED-BY-RIR',
@@ -86,13 +87,13 @@ export class Tree {
             resource: resource,
             nodeName: IpAddressService.rangeToSlash(resource.resource),
             type: resource.type,
-            netname: resource.netname || ('asname' in resource ? resource.asname : undefined),
+            netname: resource.netname ?? ('asname' in resource ? resource.asname : undefined),
             level,
             expandable,
             children: undefined,
             healthStatus: signal(NodeHealthStatus.NOT_CHECKED),
-            resourceCheckStatus: signal(undefined),
-            announcementStatus: signal(undefined),
+            resourceCheckStatus: signal<ResourceCheck[] | undefined>(undefined),
+            announcementStatus: signal<AnnouncementOptions | undefined>(undefined),
             issuesCount: signal(0),
             issuesCountOfChildren: signal(0),
         };

@@ -44,11 +44,11 @@ export class OrganisationHelperService {
         return attribute && attribute.value !== undefined ? attribute.value.trim().length !== 0 : false;
     }
 
-    public addAbuseC(objectType: string, attributes: any): IAttributeModel[] {
+    public addAbuseC(objectType: string, attributes: IAttributeModel[]): IAttributeModel[] {
         if (objectType === 'organisation') {
             attributes = this.whoisResourcesService.wrapAndEnrichAttributes(objectType, attributes);
             const email = this.whoisResourcesService.getSingleAttributeOnName(attributes, 'e-mail');
-            const attrs = this.whoisResourcesService.addAttributeAfter(attributes, { name: 'abuse-c', value: '' }, email);
+            const attrs = this.whoisResourcesService.addAttributeAfter(attributes, { name: 'abuse-c', value: '' }, email!);
             return this.whoisResourcesService.wrapAndEnrichAttributes(objectType, attrs);
         } else {
             return attributes;
@@ -72,14 +72,14 @@ export class OrganisationHelperService {
             roleForAbuseC = this.whoisResourcesService.setSingleAttributeOnName(
                 roleForAbuseC,
                 'address',
-                this.whoisResourcesService.getSingleAttributeOnName(organisationAttributes, 'address').value,
+                this.whoisResourcesService.getSingleAttributeOnName(organisationAttributes, 'address')?.value,
             );
 
             this.restService
                 .modifyObject(
                     source,
                     'role',
-                    this.whoisResourcesService.getSingleAttributeOnName(roleForAbuseC, 'nic-hdl').value,
+                    this.whoisResourcesService.getSingleAttributeOnName(roleForAbuseC, 'nic-hdl')?.value,
                     this.whoisResourcesService.turnAttrsIntoWhoisObject(roleForAbuseC),
                 )
                 .subscribe({

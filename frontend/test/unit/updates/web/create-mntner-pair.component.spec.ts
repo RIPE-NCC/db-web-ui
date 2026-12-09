@@ -36,7 +36,6 @@ describe('CreateMntnerPairComponent', () => {
 
     const userInfoServiceMock = {
         user: userSignal,
-        isLoggedIn: () => true,
     };
 
     describe('in pair with person object', () => {
@@ -96,7 +95,8 @@ describe('CreateMntnerPairComponent', () => {
         });
 
         it('should handle when user is not authenticated', () => {
-            vi.spyOn(userInfoServiceMock, 'isLoggedIn').mockReturnValue(false);
+            userSignal.set(null);
+
             fixture = TestBed.createComponent(CreateMntnerPairComponent);
             component = fixture.componentInstance;
             fixture.detectChanges();
@@ -267,7 +267,7 @@ describe('CreateMntnerPairComponent', () => {
         });
 
         it('should handle when user is not authenticated', () => {
-            vi.spyOn(userInfoServiceMock, 'isLoggedIn').mockReturnValue(false);
+            userSignal.set(null);
             fixture = TestBed.createComponent(CreateMntnerPairComponent);
             component = fixture.componentInstance;
             fixture.detectChanges();

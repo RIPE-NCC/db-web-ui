@@ -17,13 +17,12 @@ export class ModalDomainCreationWaitComponent implements OnInit, OnDestroy {
     public close: any;
     public dismiss: any;
     public resolve: any;
-    public done: number;
-    public numberOfDomains: number;
+    public done: number = 100;
+    public numberOfDomains: number = 0;
     public pollingData: any;
-    public loader: boolean;
+    public loader: boolean = false;
 
     public ngOnInit() {
-        this.done = 100;
         this.numberOfDomains = this.resolve.attributes.filter((attr: any) => {
             return attr.name === 'reverse-zone';
         }).length;
@@ -50,14 +49,6 @@ export class ModalDomainCreationWaitComponent implements OnInit, OnDestroy {
                 },
             });
         });
-    }
-
-    public goAway() {
-        this.activeModal.dismiss();
-    }
-
-    public cancel() {
-        this.activeModal.dismiss();
     }
 
     ngOnDestroy() {

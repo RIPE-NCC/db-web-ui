@@ -14,15 +14,15 @@ export class IpUsageComponent implements OnChanges {
     private ipUsageService = inject(IpUsageService);
 
     @Input()
-    public type: string;
+    public type!: string;
     @Input()
-    public usage: IUsage;
+    public usage!: IUsage;
 
-    public percentageFree: number;
-    public percentageUsed: number;
-    public ipv6CalcTotal: string;
-    public ipv6CalcUsed: string;
-    public ipv6CalcFree: string;
+    public percentageFree: number = 100;
+    public percentageUsed: number = 0;
+    public ipv6CalcTotal: string = '';
+    public ipv6CalcUsed: string = '';
+    public ipv6CalcFree: string = '';
 
     public ngOnChanges(changes: SimpleChanges) {
         this.usage.free = this.ipUsageService.calcFreeSpace(this.usage.total, this.usage.used);
@@ -41,6 +41,6 @@ export class IpUsageComponent implements OnChanges {
         }
         this.ipv6CalcTotal = this.ipUsageService.calcShorterValue(this.usage.total);
         this.ipv6CalcUsed = this.ipUsageService.calcShorterValue(this.usage.used);
-        this.ipv6CalcFree = this.ipUsageService.calcShorterValue(this.usage.free);
+        this.ipv6CalcFree = this.ipUsageService.calcShorterValue(this.usage.free ?? 100);
     }
 }

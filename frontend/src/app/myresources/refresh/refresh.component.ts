@@ -15,7 +15,7 @@ import { MatMiniFabButton } from '@angular/material/button';
 })
 export class RefreshComponent {
     @Input()
-    public reason: string;
+    public reason!: string;
 
     @Output()
     public refreshClbk = new EventEmitter();

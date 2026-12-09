@@ -52,8 +52,8 @@ export class TextCreateComponent implements OnInit {
         type: '',
     };
     public mntners: any;
-    public name: string;
-    public override: string;
+    public name!: string;
+    public override: string | undefined;
     public haveNonLatin1: boolean = false;
 
     public ngOnInit() {
@@ -64,8 +64,8 @@ export class TextCreateComponent implements OnInit {
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
-        this.object.source = paramMap.get('source');
-        this.object.type = paramMap.get('objectType');
+        this.object.source = paramMap.get('source') ?? '';
+        this.object.type = paramMap.get('objectType') ?? '';
         const redirect = !queryParamMap.has('noRedirect');
 
         // maintainers associated with this SSO-account
@@ -92,7 +92,7 @@ export class TextCreateComponent implements OnInit {
         console.debug('rpsl:' + this.object.rpsl);
 
         // parse
-        const objects = this.rpslService.fromRpsl(this.object.rpsl);
+        const objects = this.rpslService.fromRpsl(this.object.rpsl ?? '');
         if (objects.length > 1) {
             this.alertsService.setGlobalError('Only a single object is allowed');
             return;
@@ -113,7 +113,7 @@ export class TextCreateComponent implements OnInit {
             const sourceAttr = (attributes ?? []).find((attr: any) => {
                 return 'source' === attr.name && attr.value;
             });
-            if (inetnumAttr && sourceAttr) {
+            if (inetnumAttr && inetnumAttr.name && inetnumAttr.value && sourceAttr) {
                 this.restCallInProgress = true;
                 this.restService.fetchParentResource(inetnumAttr.name, inetnumAttr.value).subscribe({
                     next: (result: any) => {
@@ -172,7 +172,7 @@ export class TextCreateComponent implements OnInit {
     }
 
     hasNonLatin1() {
-        const objects = this.rpslService.fromRpsl(this.object.rpsl);
+        const objects = this.rpslService.fromRpsl(this.object.rpsl ?? '');
         this.haveNonLatin1 = ScreenLogicInterceptorService.hasNonLatin1SupportedAttribute(objects[0].attributes);
     }
 
@@ -246,8 +246,10 @@ export class TextCreateComponent implements OnInit {
                 next: (whoisResources: any) => {
                     this.restCallInProgress = false;
                     const primaryKey = this.whoisResourcesService.getPrimaryKey(whoisResources);
-                    this.messageStoreService.add(primaryKey, whoisResources);
-                    this.textCommonsService.navigateToDisplayPage(this.object.source, objectType, primaryKey, 'Create');
+                    if (primaryKey) {
+                        this.messageStoreService.add(primaryKey, whoisResources);
+                        this.textCommonsService.navigateToDisplayPage(this.object.source, objectType, primaryKey, 'Create');
+                    }
                 },
                 error: (error: any) => {
                     this.restCallInProgress = false;

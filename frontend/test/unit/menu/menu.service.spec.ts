@@ -29,8 +29,8 @@ describe('MenuService', () => {
         service = TestBed.inject(MenuService);
     });
 
-    it('should return false when activeMenu is null', () => {
-        expect(service.isActiveDBMenu()).toBe(false);
+    it('should set DB menu on init', () => {
+        expect(service.isActiveDBMenu()).toBe(true);
         expect(service.isActiveResourcesMenu()).toBe(false);
     });
 

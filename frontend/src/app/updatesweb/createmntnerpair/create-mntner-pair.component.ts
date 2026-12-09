@@ -40,11 +40,11 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
     activatedRoute = inject(ActivatedRoute);
     router = inject(Router);
 
-    submitInProgress: boolean;
-    source: string;
-    objectTypeAttributes: IAttributeModel[];
-    mntnerAttributes: IAttributeModel[];
-    objectType: string;
+    submitInProgress: boolean = false;
+    source!: string;
+    objectTypeAttributes!: IAttributeModel[];
+    mntnerAttributes!: IAttributeModel[];
+    objectType!: string;
     personRe: RegExp = new RegExp(/^[A-Z][A-Z0-9\\.`'_-]{0,63}(?: [A-Z0-9\\.`'_-]{1,64}){0,9}$/i);
     showMntAttrsHelp: Record<string, boolean> = {};
     showAttrsHelp: Record<string, boolean> = {};
@@ -58,11 +58,10 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
     }
 
     private init() {
-        this.submitInProgress = false;
         this.source = this.properties.SOURCE;
 
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.objectType = paramMap.get('personOrRole');
+        this.objectType = paramMap.get('personOrRole') ?? 'role';
         this.linkToRoleOrPerson = this.isObjectTypeRole() ? 'person' : 'role';
         this.objectTypeAttributes = this.whoisResourcesService.wrapAndEnrichAttributes(
             this.objectType,
@@ -81,7 +80,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         this.showMntAttrsHelp = Object.fromEntries(this.mntnerAttributes.map((attr: IAttributeModel) => [attr.name, false]));
 
         const user = this.userInfoService.user();
-        if (this.userInfoService.isLoggedIn()) {
+        if (user) {
             this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'auth', 'SSO ' + user.email);
             this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'upd-to', user.email);
         } else {
@@ -95,7 +94,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         this.populateMissingAttributes();
 
         const mntner = this.whoisResourcesService.getSingleAttributeOnName(this.mntnerAttributes, 'mntner');
-        if (mntner.value !== undefined) {
+        if (mntner?.value !== undefined) {
             this.objectTypeAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.objectTypeAttributes, 'mnt-by', mntner.value);
             this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'mnt-by', mntner.value);
         }
@@ -113,7 +112,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
 
     private populateMissingAttributes() {
         const mntner = this.whoisResourcesService.getSingleAttributeOnName(this.mntnerAttributes, 'mntner');
-        if (mntner.value !== undefined) {
+        if (mntner?.value !== undefined) {
             this.objectTypeAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.objectTypeAttributes, 'mnt-by', mntner.value);
             this.mntnerAttributes = this.whoisResourcesService.setSingleAttributeOnName(this.mntnerAttributes, 'mnt-by', mntner.value);
         }
@@ -142,8 +141,8 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
                     this.validateForm();
                     this.alertsService.addAlertMsgs(whoisResources);
                     this.alertsService.addGlobalError(`Creation of role and maintainer pair failed, please see below for more details`);
-                    this.alertsService.populateFieldSpecificErrors(this.objectType, this.objectTypeAttributes, whoisResources);
-                    this.alertsService.populateFieldSpecificErrors('mntner', this.mntnerAttributes, whoisResources);
+                    this.alertsService.populateFieldSpecificErrors(this.objectTypeAttributes, whoisResources);
+                    this.alertsService.populateFieldSpecificErrors(this.mntnerAttributes, whoisResources);
 
                     this.errorReporterService.log('Create', this.objectType, this.alertsService.alerts.errors, this.objectTypeAttributes);
                     this.errorReporterService.log('Create', 'mntner', this.alertsService.alerts.errors, this.mntnerAttributes);
@@ -170,8 +169,8 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
                     this.validateForm();
                     this.alertsService.addGlobalError(`Creation of person and maintainer pair failed, please see below for more details`);
                     this.alertsService.addAlertMsgs(whoisResources);
-                    this.alertsService.populateFieldSpecificErrors('person', this.objectTypeAttributes, whoisResources);
-                    this.alertsService.populateFieldSpecificErrors('mntner', this.mntnerAttributes, whoisResources);
+                    this.alertsService.populateFieldSpecificErrors(this.objectTypeAttributes, whoisResources);
+                    this.alertsService.populateFieldSpecificErrors(this.mntnerAttributes, whoisResources);
 
                     this.errorReporterService.log('Create', 'person', this.alertsService.alerts.errors, this.objectTypeAttributes);
                     this.errorReporterService.log('Create', 'mntner', this.alertsService.alerts.errors, this.mntnerAttributes);
@@ -191,7 +190,7 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
             attr.$$error = !attr.value || this.personRe.exec(attr.value) ? undefined : 'Input contains unsupported characters.';
             attr.$$invalid = !!attr.$$error;
         }
-        if (attr.$$meta.$$primaryKey === true) {
+        if (attr.$$meta?.$$primaryKey === true) {
             this.restService.autocomplete(attr.name, attr.value, true, []).subscribe((data: any) => {
                 const found = (data ?? []).find((item: any) => {
                     if (item.type === attr.name && item.key.toLowerCase() === attr.value.toLowerCase()) {
@@ -241,8 +240,12 @@ export class CreateMntnerPairComponent implements OnInit, OnDestroy {
         const attrs = this.whoisResourcesService.getAttributesForObjectOfType(whoisResources, objectType);
         if (attrs.length > 0) {
             const attr = this.whoisResourcesService.validateAttributes(attrs);
-            uid = this.whoisResourcesService.getSingleAttributeOnName(attr, keyFieldName).value;
-            this.messageStoreService.add(uid, this.whoisResourcesService.turnAttrsIntoWhoisObject(attrs));
+            const keyAttribute = this.whoisResourcesService.getSingleAttributeOnName(attr, keyFieldName);
+
+            if (keyAttribute?.value !== undefined) {
+                uid = keyAttribute.value;
+                this.messageStoreService.add(uid, this.whoisResourcesService.turnAttrsIntoWhoisObject(attrs));
+            }
         }
         return uid;
     }

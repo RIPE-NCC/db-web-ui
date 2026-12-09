@@ -17,7 +17,7 @@ import { MntnerService } from '../updatesweb/mntner.service';
 import { ObjectUtilService } from '../updatesweb/object-util.service';
 import { RestService } from '../updatesweb/rest.service';
 import { IAuthParams, WebUpdatesCommonsService } from '../updatesweb/web-updates-commons.service';
-import { IDefaultMaintainer, IWhoisObject } from './types';
+import { IDefaultMaintainer, IWhoisObjectBaseModel } from './types';
 
 @Component({
     selector: 'maintainers-editor',
@@ -37,7 +37,7 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
     private properties = inject(PropertiesService);
 
     @Input()
-    public whoisObject: IWhoisObjectModel;
+    public whoisObject!: IWhoisObjectModel;
     @Output()
     public authenticationFailedClbk = new EventEmitter();
     @Output()
@@ -47,9 +47,9 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
     public subscription: any;
 
     // Parts of the model used in template
-    public attributes: IAttributeModel[];
-    public objectType: string;
-    public objectName: string;
+    public attributes!: IAttributeModel[];
+    public objectType!: string;
+    public objectName!: string;
 
     // Underlying mntner model
     public mntners: IMaintainers = {
@@ -65,15 +65,11 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
     // Interface control
     public restCallInProgress = false;
 
-    public message: {
-        text: string;
-        type: string;
-    };
     public isMntHelpShown = false;
 
-    private source: string;
-    private justAddedMnt: IMntByModel;
-    private selectedOrg: IUserInfoOrganisation;
+    private source!: string;
+    private justAddedMnt: IMntByModel | undefined;
+    private selectedOrg!: IUserInfoOrganisation;
 
     constructor() {
         this.subscription = this.orgDropDownSharedService.selectedOrgChanged$.subscribe(() => {
@@ -92,7 +88,7 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
         this.objectType = this.attributes[0].name;
         this.objectName = this.attributes[0].value;
         if (this.objectType === 'route' || this.objectType === 'route6') {
-            this.objectName += this.attributes.find((attr) => attr.name === 'origin').value;
+            this.objectName += this.attributes.find((attr) => attr.name === 'origin')?.value ?? '';
         }
         if (this.isModifyMode()) {
             this.initModifyMode();
@@ -203,7 +199,7 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
     }
 
     private navigateAway(): void {
-        if (!this.isModifyMode()) {
+        if (!this.isModifyMode() && this.justAddedMnt) {
             this.onMntnerRemoved(this.justAddedMnt);
             this.justAddedMnt = undefined;
         }
@@ -236,10 +232,6 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
 
     private handleSsoResponseError(): void {
         this.restCallInProgress = false;
-        this.message = {
-            text: 'Error fetching maintainers associated with this SSO account',
-            type: 'error',
-        };
         this.alertsService.setGlobalError('Error fetching maintainers associated with this SSO account');
     }
 
@@ -264,7 +256,7 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
 
     private intersectionDefaultMntAndSsoMnt(defaultMnts: IDefaultMaintainer) {
         const auth: string[] = [];
-        defaultMnts.objects?.object.forEach((object: IWhoisObject) => {
+        defaultMnts.objects?.object.forEach((object: IWhoisObjectBaseModel) => {
             // get all auth for default mnt
             object.attributes.attribute.map((attr) => {
                 if (attr.name === 'auth') {
@@ -272,7 +264,7 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
                 }
             });
             const defaultMnt = {
-                key: object.attributes.attribute.find((attr) => attr.name === 'mntner').value,
+                key: object.attributes.attribute.find((attr) => attr.name === 'mntner')?.value,
                 type: 'mntner',
                 mine: true,
                 auth,
@@ -283,13 +275,13 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
                     return sso.key === defaultMnt.key;
                 })
             ) {
-                this.mntners.defaultMntner.push(defaultMnt);
+                this.mntners.defaultMntner?.push(defaultMnt);
             }
         });
     }
 
     private populateNgSelectFieldWithMnt() {
-        this.mntners.object = this.mntners.defaultMntner.length > 0 ? this.mntners.defaultMntner : structuredClone(this.mntners.sso);
+        this.mntners.object = this.mntners.defaultMntner?.length ? this.mntners.defaultMntner : structuredClone(this.mntners.sso);
         this.updateMntnersClbk.emit(this.mntners);
     }
 
@@ -317,10 +309,9 @@ export class MaintainersEditorComponent implements OnInit, OnDestroy {
     }
 
     private isModifyMode(): boolean {
-        const createdAttr = this.attributes.find((attr: IAttributeModel) => {
-            return attr.name.toUpperCase() === 'CREATED';
-        });
-        return createdAttr && typeof createdAttr.value === 'string' && createdAttr.value.length > 0;
+        const createdAttr = this.attributes.find((attr: IAttributeModel) => attr.name.toUpperCase() === 'CREATED');
+
+        return typeof createdAttr?.value === 'string' && createdAttr.value.length > 0;
     }
 
     public initCreateMode() {

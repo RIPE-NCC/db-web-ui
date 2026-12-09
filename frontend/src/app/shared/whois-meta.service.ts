@@ -581,9 +581,7 @@ export class WhoisMetaService {
                         }
                         value += '# ' + attr.comment;
                     }
-                    enrichedAttrs.push(
-                        this.wrapMetaInAttribute(this, objectTypeName, attr.name, value, attr.comment, attr.link, attr['referenced-type'], attrMeta, undefined),
-                    );
+                    enrichedAttrs.push(this.wrapMetaInAttribute(attr.name, value, attr.comment, attr.link, attr['referenced-type'], attrMeta, undefined));
                 }
             }
         });
@@ -598,7 +596,7 @@ export class WhoisMetaService {
         // enrich with order info
         let idx = 0;
         return this.getMetaAttributesOnObjectType(objectTypeName, false).map((meta: any) => {
-            const wrapped = this.wrapMetaInAttribute(this, objectTypeName, meta.name, undefined, undefined, undefined, undefined, meta, idx);
+            const wrapped = this.wrapMetaInAttribute(meta.name, undefined, undefined, undefined, undefined, meta, idx);
             idx++;
             return wrapped;
         });
@@ -611,14 +609,14 @@ export class WhoisMetaService {
         // enrich with order info
         let idx = 0;
         return this.getMetaAttributesOnObjectType(objectTypeName, true).map((meta: any) => {
-            const wrapped = this.wrapMetaInAttribute(this, objectTypeName, meta.name, '', undefined, undefined, undefined, meta, idx);
+            const wrapped = this.wrapMetaInAttribute(meta.name, '', undefined, undefined, undefined, meta, idx);
             idx++;
             return wrapped;
         });
     }
 
     private _getDocumentationForAttribute(objectType: string, attrName: string, docKind: string): IAttributeDocumentation {
-        let doc: IAttributeDocumentation;
+        let doc: IAttributeDocumentation | undefined;
         if (attrName === 'mp-peer') {
             doc = this._mpPeerDoc[objectType];
         } else if (attrName === 'mnt-routes') {
@@ -651,20 +649,18 @@ export class WhoisMetaService {
         if (attrName === 'abuse-c' && objectType === 'organisation' && docKind === 'short') {
             return {
                 ...doc,
-                [docKind]: doc[docKind].substring(0, doc[docKind].length - 1) + ' or click the "bell" icon to create one.',
+                [docKind]: doc[docKind]?.substring(0, doc[docKind].length - 1) + ' or click the "bell" icon to create one.',
             };
         }
         return doc;
     }
 
     private wrapMetaInAttribute(
-        self: any,
-        objectTypeName: string,
         attrName: string,
-        attrValue: string,
-        attrComment: string,
-        attrLink: IWhoisLinkModel,
-        reffedAttrType: string,
+        attrValue: string | undefined,
+        attrComment: string | undefined,
+        attrLink: IWhoisLinkModel | undefined,
+        reffedAttrType: string | undefined,
         metaAttribute: any,
         idx?: number,
     ) {

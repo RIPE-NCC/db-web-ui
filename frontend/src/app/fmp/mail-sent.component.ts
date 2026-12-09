@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertsService } from '../shared/alert/alerts.service';
 
 @Component({
@@ -10,12 +10,18 @@ import { AlertsService } from '../shared/alert/alerts.service';
 })
 export class MailSentComponent implements OnInit, OnDestroy {
     private alertsService = inject(AlertsService);
+    private router = inject(Router);
     activatedRoute = inject(ActivatedRoute);
 
-    public email: string;
+    public email: string | null = null;
 
     public ngOnInit() {
-        this.email = this.activatedRoute.snapshot.paramMap.get('email');
+        const email = this.activatedRoute.snapshot.paramMap.get('email');
+        if (!email) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
+        this.email = email;
         this.alertsService.setGlobalSuccess('Success!');
     }
 

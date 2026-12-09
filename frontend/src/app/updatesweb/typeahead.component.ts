@@ -18,8 +18,8 @@ import { RestService } from './rest.service';
         placeholder="{{ placeholder }}"
         autocomplete="off"
         [(ngModel)]="attribute.value"
-        [required]="attribute.$$meta.$$mandatory"
-        [disabled]="attribute.$$meta.$$disable"
+        [required]="attribute.$$meta?.$$mandatory ?? false"
+        [disabled]="attribute.$$meta?.$$disable ?? false"
         (blur)="blurEmit()"
         [ngbTypeahead]="autocompleteAttribute"
         [resultFormatter]="autocompleteAttributeRFormatter"
@@ -34,11 +34,11 @@ export class TypeaheadComponent {
     charsetToolsService = inject(CharsetToolsService);
 
     @Input()
-    attribute: IAttributeModel;
+    attribute!: IAttributeModel;
     @Input()
-    idx: number;
+    idx!: number;
     @Input()
-    placeholder: string;
+    placeholder!: string;
     @Output()
     blurEmitter = new EventEmitter();
 
@@ -61,9 +61,9 @@ export class TypeaheadComponent {
 
     public referenceAutocomplete(userInput: string) {
         const attrName = this.attribute.name;
-        const refs = this.attribute.$$meta.$$refs;
+        const refs = this.attribute.$$meta?.$$refs;
         const utf8Substituted = this.warnForNonSubstitutableUtf8(this.attribute, userInput);
-        if (utf8Substituted && TypeaheadComponent.isServerLookupKey(refs)) {
+        if (utf8Substituted && refs && TypeaheadComponent.isServerLookupKey(refs)) {
             return this.restService.autocompleteAdvanced(of(userInput), refs).pipe(
                 map((resp) => this.addNiceAutocompleteName(this.filterBasedOnAttr(resp, attrName), attrName)),
                 catchError(() => of([])),

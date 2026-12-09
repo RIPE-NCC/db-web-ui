@@ -14,7 +14,7 @@ import { PropertiesService } from '../../properties.service';
 })
 export class ApikeysDropdownComponent {
     @Input()
-    apiKeyType: keyof typeof KeyType;
+    apiKeyType!: keyof typeof KeyType;
 
     linkToManageApiKeysInAccess: string;
 

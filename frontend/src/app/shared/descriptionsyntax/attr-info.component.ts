@@ -13,11 +13,11 @@ export class AttributeInfoComponent implements OnInit {
     private whoisMetaService = inject(WhoisMetaService);
 
     @Input()
-    public description: string;
+    public description!: string;
     @Input()
-    public objectType: string;
+    public objectType!: string;
     @Input()
-    public syntax: string;
+    public syntax!: string;
 
     public text = '';
 

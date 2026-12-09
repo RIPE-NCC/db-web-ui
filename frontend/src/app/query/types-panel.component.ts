@@ -15,9 +15,9 @@ import { IQueryParameters, QueryParametersService } from './query-parameters.ser
 })
 export class TypesPanelComponent implements OnChanges {
     @Input()
-    public availableTypes: string[];
+    public availableTypes!: string[];
     @Input()
-    public queryParameters: IQueryParameters;
+    public queryParameters!: IQueryParameters;
     @Output()
     public queryParametersChange = new EventEmitter<IQueryParameters>();
     @Output()

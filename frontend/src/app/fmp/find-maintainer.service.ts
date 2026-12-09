@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, flatMap } from 'rxjs/operators';
+import { inject, Injectable } from '@angular/core';
+import { EMPTY, map, Observable, throwError } from 'rxjs';
+import { catchError, mergeMap } from 'rxjs/operators';
 import { IWhoisObjectModel } from '../shared/whois-response-type.model';
 import { FmpErrorService } from './fmp-error.service';
 
@@ -22,28 +22,29 @@ export class FindMaintainerService {
 
     public search(maintainerKey: string): Observable<IFindMaintainer> {
         return this.find(maintainerKey).pipe(
-            flatMap((result: any) => {
-                return this.validate(maintainerKey).pipe(
-                    flatMap((validationResult: { expired: boolean }) => {
-                        return of(this.getFoundMaintainer(result.objects.object[0], validationResult.expired));
-                    }),
-                    catchError((error: any) => throwError(() => 'switchToManualResetProcess')),
-                );
-            }),
-            catchError((error: any, caught: Observable<any>) => {
+            mergeMap((result: any) =>
+                this.validate(maintainerKey).pipe(
+                    map((validationResult: { expired: boolean }) => this.getFoundMaintainer(result.objects.object[0], validationResult.expired)),
+                    catchError(() => throwError(() => 'switchToManualResetProcess')),
+                ),
+            ),
+            catchError((error: any) => {
+                if (error === 'switchToManualResetProcess') {
+                    return throwError(() => error);
+                }
                 if (error.status === 404) {
                     return throwError(() => 'The maintainer could not be found.');
-                } else if (error.status === 403) {
+                }
+                if (error.status === 403) {
                     if (this.fmpErrorService.isYourAccountBlockedError(error)) {
                         this.fmpErrorService.setGlobalAccountBlockedError();
-                        return;
+                        return EMPTY;
                     }
-                    return throwError(error.error); // XYZ-MNT is synchronized with organisation ABC in LIR Portal
-                } else if (error === 'switchToManualResetProcess') {
-                    return throwError(() => 'switchToManualResetProcess');
-                } else {
-                    return throwError(() => 'Error fetching maintainer.');
+                    // XYZ-MNT is synchronized with organisation ABC in LIR Portal
+                    return throwError(() => error.error);
                 }
+
+                return throwError(() => 'Error fetching maintainer.');
             }),
         );
     }

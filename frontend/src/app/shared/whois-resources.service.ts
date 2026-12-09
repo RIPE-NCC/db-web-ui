@@ -79,7 +79,7 @@ export class WhoisResourcesService {
         const result: IAttributeModel[] = [];
         (attrs ?? []).forEach((next) => {
             result.push(next);
-            if (next.name === last.name && next.value === last.value) {
+            if (last !== undefined && next.name === last.name && next.value === last.value) {
                 result.push(item);
             }
         });
@@ -97,14 +97,14 @@ export class WhoisResourcesService {
     }
 
     public canAttributeBeDuplicated(attr: IAttributeModel) {
-        return attr.$$meta.$$multiple === true;
+        return attr.$$meta?.$$multiple === true;
     }
 
     public canAttributeBeRemoved(attributes: IAttributeModel[], attr: IAttributeModel) {
         let status = false;
-        if (attr.$$meta.$$mandatory === false) {
+        if (attr.$$meta?.$$mandatory === false) {
             status = true;
-        } else if (attr.$$meta.$$multiple && WhoisResourcesService.getAllAttributesOnName(attributes, attr.name).length > 1) {
+        } else if (attr.$$meta?.$$multiple && WhoisResourcesService.getAllAttributesOnName(attributes, attr.name).length > 1) {
             status = true;
         }
 
@@ -152,16 +152,19 @@ export class WhoisResourcesService {
         };
     }
 
-    public static readableError(message: IObjectMessageModel) {
+    public static readableError(message: IObjectMessageModel): string {
         let idx = 0;
-        return message.text.replace(/%s|%d/g, (match) => {
-            if (message.args.length - 1 >= idx) {
-                const arg = message.args[idx].value;
+        const text = message.text ?? '';
+        const args = message.args ?? [];
+
+        return text.replace(/%s|%d/g, (match) => {
+            if (idx < args.length) {
+                const arg = args[idx].value;
                 idx++;
                 return arg;
-            } else {
-                return match;
             }
+
+            return match;
         });
     }
 
@@ -256,21 +259,22 @@ export class WhoisResourcesService {
             return msg.severity === 'Error' && msg.text === `Authorisation for [%s] %s failed\nusing "%s:"\nnot authenticated by: %s`;
         });
 
-        // FIXME PUT TYPE
-        const mntners: any[] = [];
+        const mntners: string[] = [];
         (myMsgs ?? []).forEach((msg) => {
-            const candidates = msg.args[3].value;
-            (candidates.split(',') ?? []).forEach((mntner) => {
-                if (!(mntners ?? []).includes(mntner)) {
-                    mntners.push(mntner);
-                }
-            });
+            const candidates = msg.args?.[3]?.value;
+            if (candidates) {
+                candidates.split(',').forEach((mntner) => {
+                    if (!mntners.includes(mntner)) {
+                        mntners.push(mntner);
+                    }
+                });
+            }
         });
         return mntners;
     }
 
     public getRequiresAdminRightFromError(whoisResponse: IWhoisResponseModel) {
-        return whoisResponse.errormessages.errormessage.some((msg: IObjectMessageModel) => {
+        return whoisResponse.errormessages?.errormessage.some((msg: IObjectMessageModel) => {
             return msg.text === 'Deleting this object requires administrative authorisation';
         });
     }
@@ -287,7 +291,8 @@ export class WhoisResourcesService {
         const idx = (metaAttrs ?? []).findIndex((item: IAttributeModel) => {
             return item.name === attrTypeName;
         });
-        return metaAttrs[Math.max(0, idx - 1)].name;
+        const previousAttr = metaAttrs?.[Math.max(0, idx - 1)];
+        return previousAttr?.name;
     }
 
     public getPrimaryKey(whoisResponse: IWhoisResponseModel) {
@@ -452,7 +457,7 @@ export class WhoisResourcesService {
     public validate(attributes: IAttributeModel[]) {
         let errorFound = false;
         (attributes ?? []).forEach((attr: IAttributeModel) => {
-            if (attr.$$meta.$$mandatory === true && !attr.value && this.getAllAttributesWithValueOnName(attributes, attr.name).length === 0) {
+            if (attr.$$meta?.$$mandatory === true && !attr.value && this.getAllAttributesWithValueOnName(attributes, attr.name).length === 0) {
                 attr.$$error = 'Mandatory attribute not set';
                 errorFound = true;
             } else {
@@ -466,7 +471,7 @@ export class WhoisResourcesService {
         return this.isValidWhoisResources(whoisResources) ? whoisResources : undefined;
     }
 
-    public validateAttributes(attrs: IAttributeModel[]): IAttributeModel[] {
+    public validateAttributes(attrs: IAttributeModel[] | undefined): IAttributeModel[] {
         return attrs ? attrs : [];
     }
 
@@ -474,7 +479,7 @@ export class WhoisResourcesService {
         const whoisResources = this.validateWhoisResources(response);
         if (whoisResources) {
             const responsePrimaryKey = this.getPrimaryKey(whoisResources);
-            if (responsePrimaryKey.toLowerCase() === primaryKey.toLowerCase()) {
+            if (responsePrimaryKey?.toLowerCase() === primaryKey.toLowerCase()) {
                 return true;
             }
         }
@@ -486,7 +491,7 @@ export class WhoisResourcesService {
             return (
                 attr.$$invalid ||
                 attr.$$error ||
-                (attr.$$meta.$$mandatory === true && !attr.value && this.getAllAttributesWithValueOnName(attributes, attr.name).length === 0)
+                (attr.$$meta?.$$mandatory === true && !attr.value && this.getAllAttributesWithValueOnName(attributes, attr.name).length === 0)
             );
         });
     }
@@ -497,9 +502,9 @@ export class WhoisResourcesService {
                 return false;
             } else if (attr.name === 'last-modified') {
                 return false;
-            } else if (attr.$$meta.$$multiple === true) {
+            } else if (attr.$$meta?.$$multiple === true) {
                 return true;
-            } else if (attr.$$meta.$$mandatory === false) {
+            } else if (attr.$$meta?.$$mandatory === false) {
                 if (
                     !attrs.some((a) => {
                         return a.name === attr.name;
@@ -527,11 +532,12 @@ export class WhoisResourcesService {
     }
 
     private wrap(whoisResources: IWhoisResponseModel): IWhoisResponseModel {
-        let result: IWhoisResponseModel = whoisResources;
-        if (whoisResources !== undefined && this.isValidWhoisResources(whoisResources)) {
+        let result = whoisResources;
+        if (this.isValidWhoisResources(whoisResources)) {
+            const object = whoisResources.objects?.object[0];
             const objectType = this.getObjectType(whoisResources);
-            if (objectType !== undefined && this.getAttributes(whoisResources) !== undefined) {
-                whoisResources.objects.object[0].attributes.attribute = this.wrapAndEnrichAttributes(objectType, this.getAttributes(whoisResources));
+            if (object && objectType !== undefined) {
+                object.attributes.attribute = this.wrapAndEnrichAttributes(objectType, object.attributes.attribute);
             }
             result = whoisResources;
         }

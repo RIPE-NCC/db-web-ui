@@ -10,17 +10,17 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnI
 })
 export class PaginationComponent implements OnInit, OnChanges {
     @Input()
-    public numResults: number;
+    public numResults!: number;
     @Input()
-    public resultsPerPage: number;
+    public resultsPerPage!: number;
     @Input()
     public activePage: number;
     @Input()
-    public pages: number[];
+    public pages!: number[];
     @Output()
     public pageClicked: EventEmitter<number> = new EventEmitter<number>();
 
-    public hidePaginator: boolean;
+    public hidePaginator!: boolean;
     public rewindDisabled = false;
     public ffDisabled = false;
     public maxNumPaginatorTabs = 10;

@@ -36,16 +36,17 @@ export class TextModifyComponent implements OnInit {
         source: '',
         type: '',
     };
-    name: string;
-    override: string;
 
     ngOnInit() {
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
         this.object.source = paramMap.get('source') ?? this.properties.SOURCE;
-        this.object.type = paramMap.get('objectType');
-        this.object.name = decodeURIComponent(paramMap.get('objectName'));
+        this.object.type = paramMap.get('objectType') ?? '';
+        const objectName = paramMap.get('objectName');
+        if (objectName) {
+            this.object.name = decodeURIComponent(objectName);
+        }
 
         const redirect = !queryParamMap.has('noRedirect');
 
@@ -80,8 +81,10 @@ export class TextModifyComponent implements OnInit {
         } else {
             this.restCallInProgress = false;
             const primaryKey = this.whoisResourcesService.getPrimaryKey(response);
-            this.messageStoreService.add(primaryKey, response);
-            this.navigateToDisplayPage(this.object.source, this.object.type, primaryKey, 'Modify');
+            if (primaryKey) {
+                this.messageStoreService.add(primaryKey, response);
+                this.navigateToDisplayPage(this.object.source, this.object.type, primaryKey, 'Modify');
+            }
         }
     }
 
@@ -89,15 +92,21 @@ export class TextModifyComponent implements OnInit {
         console.debug('Switching to web-mode');
 
         this.preferenceService.setWebMode();
-        void this.router.navigateByUrl(`webupdates/modify/${this.object.source}/${this.object.type}/${encodeURIComponent(this.object.name)}?noRedirect`);
+        if (this.object.name) {
+            void this.router.navigateByUrl(`webupdates/modify/${this.object.source}/${this.object.type}/${encodeURIComponent(this.object.name)}?noRedirect`);
+        }
     }
 
     cancel() {
-        this.navigateToDisplayPage(this.object.source, this.object.type, this.object.name, undefined);
+        if (this.object.name) {
+            this.navigateToDisplayPage(this.object.source, this.object.type, this.object.name, undefined);
+        }
     }
 
     deleteObject() {
-        this.textCommonsService.navigateToDelete(this.object.source, this.object.type, this.object.name, 'textupdates/modify');
+        if (this.object.name) {
+            this.textCommonsService.navigateToDelete(this.object.source, this.object.type, this.object.name, 'textupdates/modify');
+        }
     }
 
     private navigateToDisplayPage(source: string, objectType: string, objectName: string, operation: any) {

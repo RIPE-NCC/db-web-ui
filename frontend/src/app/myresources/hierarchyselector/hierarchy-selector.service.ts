@@ -8,7 +8,7 @@ import { IResourceModel } from '../resource-type.model';
 export class HierarchySelectorService {
     private http = inject(HttpClient);
 
-    private cashHierarchy: string[];
+    private cashHierarchy: string[] = [];
 
     public fetchParentResources(resource: IResourceModel, org: string): Observable<string[]> {
         if (!resource || !resource.resource || !resource.type) {

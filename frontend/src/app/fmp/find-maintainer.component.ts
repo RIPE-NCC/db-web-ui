@@ -22,15 +22,15 @@ export class FindMaintainerComponent implements OnInit {
     activatedRoute = inject(ActivatedRoute);
     private fmpErrorService = inject(FmpErrorService);
 
-    public foundMaintainer: IFindMaintainer;
-    public maintainerKey: string;
+    foundMaintainer: IFindMaintainer | undefined;
+    maintainerKey: string = '';
 
     public ngOnInit() {
-        this.maintainerKey = this.activatedRoute.snapshot.queryParamMap.get('mntnerKey');
+        this.maintainerKey = this.activatedRoute.snapshot.queryParamMap.get('mntnerKey') ?? '';
         this.checkLoggedIn();
     }
 
-    public selectMaintainer(maintainerKey: string) {
+    selectMaintainer(maintainerKey: string) {
         this.alertsService.clearAlertMessages();
         console.info('Search for mntner ' + maintainerKey);
         this.findMaintainerService.search(maintainerKey).subscribe({
@@ -55,11 +55,16 @@ export class FindMaintainerComponent implements OnInit {
         });
     }
 
-    public validateEmail() {
-        const mntKey = this.foundMaintainer.maintainerKey;
+    validateEmail() {
+        const maintainer = this.foundMaintainer;
+        if (!maintainer?.maintainerKey) {
+            return;
+        }
+        const mntKey = maintainer.maintainerKey;
+
         this.findMaintainerService.sendMail(mntKey).subscribe({
             next: () => {
-                void this.router.navigate(['fmp/mailSent', this.foundMaintainer.email], { queryParams: { maintainerKey: mntKey } });
+                void this.router.navigate(['fmp/mailSent', this.foundMaintainer?.email], { queryParams: { maintainerKey: mntKey } });
             },
             error: (error: any) => {
                 console.error('Error validating email:' + JSON.stringify(error));
@@ -79,7 +84,7 @@ export class FindMaintainerComponent implements OnInit {
         });
     }
 
-    public switchToManualResetProcess(maintainerKey: string, voluntaryChoice: boolean = true) {
+    switchToManualResetProcess(maintainerKey: string, voluntaryChoice: boolean = true) {
         console.info('Switch to voluntary manual');
         void this.router.navigate(['fmp/forgotMaintainerPassword'], {
             queryParams: {
@@ -89,7 +94,7 @@ export class FindMaintainerComponent implements OnInit {
         });
     }
 
-    public cancel() {
+    cancel() {
         window.history.back();
     }
 

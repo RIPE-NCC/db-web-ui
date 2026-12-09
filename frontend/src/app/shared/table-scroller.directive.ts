@@ -1,13 +1,16 @@
 import { Directive, DOCUMENT, ElementRef, EventEmitter, HostListener, inject, Output } from '@angular/core';
 
 export function debounce(delay: number = 25): MethodDecorator {
-    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
-        let timeout: any = null;
+    return function (target: any, propertyKey: string | symbol, descriptor: PropertyDescriptor) {
+        let timeout: ReturnType<typeof setTimeout> | null = null;
 
         const original = descriptor.value;
 
         descriptor.value = function (...args: any[]) {
-            clearTimeout(timeout);
+            if (timeout) {
+                clearTimeout(timeout);
+            }
+
             timeout = setTimeout(() => original.apply(this, args), delay);
         };
 

@@ -11,11 +11,11 @@ import { IResultSummary } from './types.model';
 })
 export class FullTextResultSummaryComponent implements OnChanges {
     @Input()
-    public tabledata: IResultSummary[];
+    public tabledata: IResultSummary[] = [];
     @Output()
     public rowClicked: EventEmitter<string> = new EventEmitter<string>();
 
-    public total: number;
+    public total!: number;
 
     ngOnChanges(changes: SimpleChanges) {
         if (changes['tabledata']) {

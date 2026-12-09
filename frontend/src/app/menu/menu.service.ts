@@ -28,7 +28,7 @@ export type SidebarMenu = {
 })
 export class MenuService {
     private router = inject(Router);
-    private _activeMenu = signal<ActiveMenu | null>(null);
+    private _activeMenu = signal<ActiveMenu>(ActiveMenu.DB);
     readonly activeMenu = this._activeMenu.asReadonly();
 
     constructor() {

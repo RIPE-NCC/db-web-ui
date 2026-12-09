@@ -13,17 +13,17 @@ import { AlertsService, IAlerts } from './alerts.service';
 export class AlertBannersComponent implements OnInit, OnDestroy {
     alertsService = inject(AlertsService);
 
-    public alerts: IAlerts;
-    public subscription: any;
+    alerts!: IAlerts;
+    subscription: any;
 
-    public ngOnInit() {
+    ngOnInit() {
         this.alerts = this.alertsService.alerts;
         this.subscription = this.alertsService.alertsChanged.subscribe((alerts: IAlerts) => {
             this.alerts = alerts;
         });
     }
 
-    public ngOnDestroy() {
+    ngOnDestroy() {
         if (this.subscription) {
             this.subscription.unsubscribe();
         }

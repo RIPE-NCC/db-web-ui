@@ -36,16 +36,16 @@ export class VersionsComponent implements OnInit {
     private versionSelect$ = new Subject<number>();
     private versionCache = new Map<number, IWhoisObjectModel[]>();
 
-    source: string;
-    objectType: string;
-    objectName: string;
-    whoisVersion: IVersion;
-    versions: IObjectVersionPreviewModel[];
+    source!: string;
+    objectType!: string;
+    objectName!: string;
+    whoisVersion!: IVersion;
+    versions!: IObjectVersionPreviewModel[];
     error: any;
-    from: string | null;
-    searchText: string | null;
-    selectedVersionId: number;
-    selectedVersion: IAttributeModel[];
+    from: string | null = null;
+    searchText: string | null = null;
+    selectedVersionId!: number;
+    selectedVersion!: IAttributeModel[];
     showRipeManagedAttrs = true;
     isLatest = false;
     isDeleted = false;
@@ -102,8 +102,9 @@ export class VersionsComponent implements OnInit {
                     this.selectedVersion = response[0].attributes.attribute;
                     this.objectName = response[0]['primary-key'].attribute.map((attr) => attr.value).join('');
                     this.objectType = response[0].type;
-
-                    this.isLatestVersion(response[0].version);
+                    if (response[0].version) {
+                        this.isLatestVersion(response[0].version);
+                    }
                 },
                 error: (err) => {
                     this.error = err;
@@ -156,8 +157,9 @@ export class VersionsComponent implements OnInit {
     }
 
     private fetchVersion(id: number): Observable<IWhoisObjectModel[]> {
-        if (this.versionCache.has(id)) {
-            return of(this.versionCache.get(id));
+        const cachedVersion = this.versionCache.get(id);
+        if (cachedVersion !== undefined) {
+            return of(cachedVersion);
         }
         return this.versionsLookupService.getVersion(this.source, this.objectType, this.objectName, id).pipe(
             map((response) => response.objects.object),

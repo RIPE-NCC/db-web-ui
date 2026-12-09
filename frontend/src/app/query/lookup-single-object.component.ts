@@ -24,14 +24,13 @@ export class LookupSingleObjectComponent implements OnInit, OnDestroy {
     router = inject(Router);
 
     public whoisResponse: any;
-    public error: string;
-    public whoisVersion: IVersion;
+    public whoisVersion!: IVersion;
 
-    public source: string;
-    public objectType: string;
-    public objectName: string;
+    public source!: string;
+    public objectType!: string;
+    public objectName!: string;
 
-    private subscription: Subscription;
+    private subscription!: Subscription;
 
     ngOnInit() {
         this.subscription = this.activatedRoute.queryParams.subscribe((params) => {

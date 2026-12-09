@@ -142,7 +142,7 @@ export class AttributeMetadataService {
             if (md.invalid) {
                 // use invalid to check it
                 return this.evaluateMetadata(objectType, attributes, attribute, md.invalid);
-            } else if (md.primaryKey || md.minOccurs > 0) {
+            } else if (md.primaryKey || (md.minOccurs ?? 0) > 0) {
                 // pks and mandatory must have value
                 return !attribute.value;
             }
@@ -172,15 +172,17 @@ export class AttributeMetadataService {
     public getCardinality(objectType: string, attributeName: string): ICardinality {
         const arg: any[] = [objectType, attributeName];
         this.jsUtils.checkTypes(arg, ['string', 'string']);
+
         const result = {
             maxOccurs: -1,
             minOccurs: 0,
         };
+
         const md = this.getMetadata(objectType, attributeName);
-        if (md.minOccurs > 0) {
+        if (md?.minOccurs != null && md.minOccurs > 0) {
             result.minOccurs = Math.max(md.minOccurs, 0);
         }
-        if (md.maxOccurs > 0) {
+        if (md?.maxOccurs != null && md.maxOccurs > 0) {
             result.maxOccurs = Math.max(md.maxOccurs, -1);
         }
         return result;
@@ -281,7 +283,7 @@ export class AttributeMetadataService {
 
         if (this.lastPrefix === attribute.value) {
             // don't bother. it's just an extraneous evaluation of the prefix
-            return;
+            return false;
         }
 
         if (PrefixServiceUtils.isValidPrefix(attribute.value)) {
@@ -424,10 +426,8 @@ export class AttributeMetadataService {
 
     private isModifyMode(_objectType: string, attributes: IAttributeModel[]): boolean {
         // If "created" is filled, we're modifying
-        const created = (attributes ?? []).find((item: IAttributeModel) => {
-            return item.name.toUpperCase() === 'CREATED';
-        });
-        return created && typeof created.value === 'string';
+        const created = attributes.find((item) => item.name.toUpperCase() === 'CREATED');
+        return typeof created?.value === 'string' && created.value.length > 0;
     }
 
     private isComaintained = (objectType: string, attributes: any): boolean => {

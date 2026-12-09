@@ -1,10 +1,10 @@
 @if (node(); as selectedNode) {
 <div class="preview">
     <div class="panel node-details">
-        <a class="title" [routerLink]="['/myresources/detail', node().type, node().nodeName, false]">
+        <a class="title" [routerLink]="['/myresources/detail', selectedNode.type, selectedNode.nodeName, false]">
             {{ selectedNode.nodeName }}
         </a>
-        <a matButton [routerLink]="['/myresources/detail', node().type, node().resource.resource, false]">
+        <a matButton [routerLink]="['/myresources/detail', selectedNode.type, selectedNode.resource.resource, false]">
             View resource details
             <em class="fa-light fa-arrow-right"></em>
         </a>
@@ -51,7 +51,7 @@
             <span class="label">Assignment object</span>
             @if (hasResourceCheck('ANNOUNCED_NO_ASSIGNMENTS')) {
             <span class="value"></span>
-            @if (node().resource.type === ObjectTypesEnum.INETNUM) {
+            @if (selectedNode.resource.type === ObjectTypesEnum.INETNUM) {
             <node-status-warning [title]="'Allocation announced but no usage registered'" [description]="announcedNoAssignmentsIpv4Description">
                 <a class="link" href="https://academy.ripe.net/mod/page/view.php?id=679" target="_blank"
                     >See the explainer video <em class="fa-light fa-arrow-up-right-from-square"></em
@@ -59,14 +59,14 @@
                 <a class="link" href="https://www.ripe.net/ripe/docs/ipv4-policies/#62-network-infrastructure-and-end-user-networks" target="_blank"
                     >Read more about the policy <em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
-                <a class="link" [routerLink]="['/webupdates/create/', properties.SOURCE, node().type]" target="_blank">
+                <a class="link" [routerLink]="['/webupdates/create/', properties.SOURCE, selectedNode.type]" target="_blank">
                     Create an assignment<em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
-                <a class="link" [routerLink]="['/myresources/detail', node().type, node().resource.resource, false]" target="_blank">
+                <a class="link" [routerLink]="['/myresources/detail', selectedNode.type, selectedNode.resource.resource, false]" target="_blank">
                     Update allocation <em class="fa-light fa-arrow-up-right-from-square"></em>
                 </a>
             </node-status-warning>
-            } @else if (node().resource.type === ObjectTypesEnum.INET6NUM) {
+            } @else if (selectedNode.resource.type === ObjectTypesEnum.INET6NUM) {
             <node-status-warning [title]="'Allocation announced but no usage registered'" [description]="announcedNoAssignmentsIpv6Description">
                 <a class="link" href="https://academy.ripe.net/mod/page/view.php?id=680" target="_blank"
                     >See the explainer video <em class="fa-light fa-arrow-up-right-from-square"></em
@@ -74,7 +74,7 @@
                 <a class="link" href="https://www.ripe.net/ripe/docs/ipv6-policies/#54-assignment" target="_blank"
                     >Read more about the policy <em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
-                <a class="link" [routerLink]="['/webupdates/create', properties.SOURCE, node().type]" target="_blank">
+                <a class="link" [routerLink]="['/webupdates/create', properties.SOURCE, selectedNode.type]" target="_blank">
                     Create an assignment <em class="fa-light fa-arrow-up-right-from-square"></em>
                 </a>
             </node-status-warning>
@@ -85,14 +85,14 @@
                     >Read more about the policy <em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
             </node-status-warning>
-            } @else { @if (node().announcementStatus() === 'Announced' || hasResourceCheck('NOT_ANNOUNCED_WITH_ASSIGNMENTS')) {
+            } @else { @if (selectedNode.announcementStatus() === 'Announced' || hasResourceCheck('NOT_ANNOUNCED_WITH_ASSIGNMENTS')) {
             <span class="value present"> <em class="fa-light fa-check"></em> Present</span>
             } @else {
             <span class="value">—</span>
             } } }
         </div>
 
-        @if (associatedRouteObjects()?.length > 0) {
+        @if (associatedRouteObjects()?.length) {
         <div class="subsection">
             <div class="subsection-title">Route objects</div>
             <table class="preview-table">
@@ -105,7 +105,7 @@
                             <span
                                 class="status"
                                 [class.status-green]="routeObject.announcementStatus === 'Announced'"
-                                [class.status-gray]="['Unannounced', 'Mismatch', 'Not exact match'].includes(routeObject.announcementStatus)"
+                                [class.status-gray]="['Unannounced', 'Mismatch', 'Not exact match'].includes(routeObject.announcementStatus ?? '')"
                                 [matTooltip]="getRouteAnnouncementTooltip(routeObject.announcementStatus)"
                             >
                                 {{ routeObject.announcementStatus }}
@@ -122,7 +122,7 @@
         <span class="value"><em class="fa-light fa-circle-info"></em> Check failed</span>
         } @else {
         <span class="value">Not present</span>
-        } } @if (tabType() !== ObjectTypesEnum.AUT_NUM) { @if (associatedDomainObjects()?.length > 0) {
+        } } @if (tabType() !== ObjectTypesEnum.AUT_NUM) { @if (associatedDomainObjects()?.length) {
         <div class="subsection">
             <div class="subsection-title">Domain objects</div>
             <table class="preview-table">
@@ -159,7 +159,7 @@
             [title]="'Unannounced ASN'"
             [description]="
                 'Is there a technical reason why ' +
-                node().nodeName +
+                selectedNode.nodeName +
                 ' is not visible in the BGP table or is the ASN unused? Please return the AS number to the RIPE NCC if you do not plan to use it within 3 months.'
             "
         >
@@ -175,16 +175,16 @@
         <node-status-warning
             [title]="'Usage registered but unannounced'"
             [description]="
-                node().type === ObjectTypesEnum.INETNUM
+                selectedNode.type === ObjectTypesEnum.INETNUM
                     ? 'Remove any out of date assignements (inetnum objects with status \'ASSIGNED PA\')'
                     : 'Remove any out of date assignements (inet6num objects with status \'ASSIGNED\' or \'AGGREGATED-BY-LIR)'
             "
         ></node-status-warning>
-        } @else { @if (node().announcementStatus() === 'Announced' || hasResourceCheck('ANNOUNCED_NO_ASSIGNMENTS')) {
+        } @else { @if (selectedNode.announcementStatus() === 'Announced' || hasResourceCheck('ANNOUNCED_NO_ASSIGNMENTS')) {
         <span class="value status status-green">Announced</span>
-        } @else if (node().announcementStatus() === 'Unannounced') {
+        } @else if (selectedNode.announcementStatus() === 'Unannounced') {
         <span class="value status status-gray">Unannounced</span>
-        } @else if (node().announcementStatus() === 'Partially announced') {
+        } @else if (selectedNode.announcementStatus() === 'Partially announced') {
         <span class="value"
             >No exact match — related announcements
             <em
@@ -195,7 +195,7 @@
             ></em
         ></span>
         } @else {
-        <span class="value status status-gray">{{ node().announcementStatus() }}</span>
+        <span class="value status status-gray">{{ selectedNode.announcementStatus() }}</span>
         } } @if (tabType() !== ObjectTypesEnum.AUT_NUM) { @if (originASNs()?.length) { @for (originASN of originASNs(); track originASN; let first = $first) {
         <span class="label">{{ first ? 'Origin ASN' : '' }}</span>
         <span class="value">{{ originASN }}</span>

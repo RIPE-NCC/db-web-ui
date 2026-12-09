@@ -45,23 +45,23 @@ export class AttributeRendererComponent implements OnInit {
     private whoisResourcesService = inject(WhoisResourcesService);
 
     @Input()
-    attribute: IAttributeModel;
+    attribute!: IAttributeModel;
     @Input()
-    attributes: IAttributeModel[];
+    attributes!: IAttributeModel[];
     @Input()
-    source: string;
+    source!: string;
     @Input()
-    objectType: string;
+    objectType!: string;
     @Input()
-    idx: string;
+    idx!: string;
 
-    isStaticList: boolean;
-    isDynamicList: boolean;
+    isStaticList: boolean = false;
+    isDynamicList: boolean = false;
     staticList: any;
 
     isHelpShown: boolean = false;
     private roleForAbuseC: any;
-    widgetReverseZone: boolean;
+    widgetReverseZone!: boolean;
 
     /*
      * this variables we can see because they're bound by our directive: attributeRenderer
@@ -87,10 +87,12 @@ export class AttributeRendererComponent implements OnInit {
 
     checkIsList() {
         const metadata = this.attributeMetadataService.getMetadata(this.objectType, this.attribute.name);
-        this.isStaticList = metadata.staticList;
-        this.isDynamicList = metadata.refs?.length > 0;
-        if (this.isStaticList) {
-            this.staticList = this.getStaticList();
+        if (metadata) {
+            this.isStaticList = metadata.staticList ?? false;
+            this.isDynamicList = (metadata?.refs?.length ?? 0) > 0;
+            if (this.isStaticList) {
+                this.staticList = this.getStaticList();
+            }
         }
     }
 
@@ -147,7 +149,7 @@ export class AttributeRendererComponent implements OnInit {
         modalRef.componentInstance.inputData = inputData;
         modalRef.closed.subscribe((roleAttrs: any) => {
             this.roleForAbuseC = this.whoisResourcesService.wrapAndEnrichAttributes('role', roleAttrs);
-            this.attribute.value = this.whoisResourcesService.getSingleAttributeOnName(this.roleForAbuseC, 'nic-hdl').value;
+            this.attribute.value = this.whoisResourcesService.getSingleAttributeOnName(this.roleForAbuseC, 'nic-hdl')?.value;
             this.attribute.$$success = 'Role object for abuse-c successfully created';
         });
         modalRef.dismissed.subscribe((error: any) => {
@@ -189,7 +191,7 @@ export class AttributeRendererComponent implements OnInit {
         // count the attributes which match "attribute"
         const cardinality = this.attributeMetadataService.getCardinality(objectType, attribute.name);
 
-        if (cardinality.maxOccurs < 0) {
+        if (cardinality.maxOccurs! < 0) {
             // undefined or -1 means no limit
             return true;
         }
@@ -197,7 +199,7 @@ export class AttributeRendererComponent implements OnInit {
         const matches = attributes.filter((attr: IAttributeModel) => {
             return attr.name === attribute.name;
         });
-        return matches.length < cardinality.maxOccurs;
+        return matches.length < cardinality.maxOccurs!;
     }
 
     canBeRemoved(objectType: string, attributes: IAttributeModel[], attribute: IAttributeModel) {
@@ -209,14 +211,14 @@ export class AttributeRendererComponent implements OnInit {
 
         const cardinality = this.attributeMetadataService.getCardinality(objectType, attribute.name);
         // check if there's a limit
-        if (cardinality.minOccurs < 1) {
+        if (cardinality.minOccurs! < 1) {
             return true;
         }
         // count the attributes which match "attribute" name
         const matches = attributes.filter((attr: IAttributeModel) => {
             return attr.name === attribute.name;
         });
-        return matches.length > cardinality.minOccurs;
+        return matches.length > cardinality.minOccurs!;
     }
 
     private addAttr(attributes: IAttributeModel[], attribute: IAttributeModel, attributeName: string) {
@@ -249,11 +251,11 @@ export class AttributeRendererComponent implements OnInit {
 
     autocompleteList: OperatorFunction<string, readonly string[]> = (userInput$: Observable<string>) => {
         const metadata = this.attributeMetadataService.getMetadata(this.objectType, this.attribute.name);
-        if (metadata.refs) {
+        if (metadata?.refs) {
             return userInput$.pipe(
                 debounceTime(200),
                 distinctUntilChanged(),
-                mergeMap((term) => this.refsAutocomplete(this.attribute, term, metadata.refs)),
+                mergeMap((term) => this.refsAutocomplete(this.attribute, term, metadata?.refs)),
                 map((terms: any[]) => terms.map((term: any) => term)),
             );
         }
@@ -274,14 +276,14 @@ export class AttributeRendererComponent implements OnInit {
     private getStaticList() {
         const metadata = this.attributeMetadataService.getMetadata(this.objectType, this.attribute.name);
         if (this.attribute.name === 'status') {
-            if (this.attribute.value !== 'ALLOCATED PA' && this.attribute.value !== 'ALLOCATED-ASSIGNED PA') {
+            if (this.attribute.value !== 'ALLOCATED PA' && this.attribute.value !== 'ALLOCATED-ASSIGNED PA' && this.attribute.$$meta) {
                 this.attribute.$$meta.$$disable = true;
             }
             if (this.objectType === ObjectTypesEnum.INETNUM && this.attribute.value === 'ALLOCATED PA') {
                 return [{ key: 'ALLOCATED-ASSIGNED PA', value: 'ALLOCATED-ASSIGNED PA' }];
             }
         }
-        if (metadata.staticList) {
+        if (metadata?.staticList) {
             return this.enumService.get(this.objectType, this.attribute.name, this.attribute.value);
         }
 

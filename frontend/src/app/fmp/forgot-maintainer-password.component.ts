@@ -23,15 +23,20 @@ export class ForgotMaintainerPasswordComponent implements OnInit, OnDestroy {
     private router = inject(Router);
     private fmpErrorService = inject(FmpErrorService);
 
-    public generatedPDFUrl: string;
-    public fmpModel: IForgotMaintainerPassword;
+    public generatedPDFUrl: string | undefined = undefined;
+    public fmpModel!: IForgotMaintainerPassword;
 
     public ngOnInit() {
         this.generatedPDFUrl = '';
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
+        const mntnerKey = queryParamMap.get('mntnerKey');
+        if (!mntnerKey) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
         this.fmpModel = {
             email: '',
-            mntnerKey: queryParamMap.get('mntnerKey'),
+            mntnerKey: mntnerKey,
             reason: '',
             voluntary: queryParamMap.has('voluntary'),
         };
@@ -65,8 +70,8 @@ export class ForgotMaintainerPasswordComponent implements OnInit, OnDestroy {
             error: () => {
                 return this.router.navigate(['requireLogin'], {
                     queryParams: {
-                        mntnerKey: this.fmpModel.mntnerKey,
-                        voluntary: this.fmpModel.voluntary,
+                        mntnerKey: this.fmpModel?.mntnerKey,
+                        voluntary: this.fmpModel?.voluntary,
                     },
                 });
             },

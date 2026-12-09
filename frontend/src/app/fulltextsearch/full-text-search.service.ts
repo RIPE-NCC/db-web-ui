@@ -38,7 +38,7 @@ export class FullTextSearchService {
     }
 
     /** Split the term into individual terms depending on the mode*/
-    private static buildMainQuery(query: string, mode: string): string {
+    private static buildMainQuery(query: string, mode: string) {
         const words = query
             .trim()
             .split(/\s+/)

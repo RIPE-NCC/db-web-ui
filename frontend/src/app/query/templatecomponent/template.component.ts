@@ -12,8 +12,8 @@ export class TemplateComponent implements OnChanges {
     private queryService = inject(QueryService);
 
     @Input()
-    public query: ITemplateTerm;
-    public response: string;
+    public query!: ITemplateTerm;
+    public response: string = '';
 
     private templateQueries = ['-t', '--template'];
 

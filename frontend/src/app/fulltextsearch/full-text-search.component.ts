@@ -51,28 +51,28 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
     activatedRoute = inject(ActivatedRoute);
 
     // In
-    public ftquery: string;
+    public ftquery!: string;
     public advmode = 'all';
     public advancedSearch = false;
     public selectedObjectTypes: string[] = [];
     public selectedAttrs: string[] = [];
     public resultSummary: IResultSummary[] = [];
-    public numResults: number;
-    public whoisVersion: IVersion;
+    public numResults!: number;
+    public whoisVersion!: IVersion;
 
     // Out
-    public objectTypes: string[];
+    public objectTypes!: string[];
     public objectMetadata: any;
     public selectableAttributes: string[] = [];
-    public results: IParsedSearchResult[];
+    public results!: IParsedSearchResult[];
     public activePage = 1;
-    public numResultsPerPage: number;
+    public numResultsPerPage: number = 10;
 
     // not used by search directly but we declare this array so that paginator instances
     // can share it (via 2-way binding) and will be sync'd.
     public navbarSyncArray: number[] = [];
 
-    public titleEnvironment: string;
+    public titleEnvironment!: string;
 
     private lastHash = '';
 
@@ -83,7 +83,6 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
         this.ftquery = '';
         this.objectTypes = Object.keys(this.whoisMetaService.objectTypesMap);
         this.objectMetadata = FullTextSearchComponent.parseMetadataToLists(this.whoisMetaService.objectTypesMap);
-        this.numResultsPerPage = 10;
         this.titleEnvironment = this.properties.getTitleEnvironment();
         this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
             this.selectedObjectTypes = params.getAll('objectTypes');
@@ -150,7 +149,10 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
             }
         }
         this.selectedObjectTypes = [];
-        this.selectedObjectTypes.push(this.objectTypes.find((t) => t === type.toLowerCase()));
+        const objectType = this.objectTypes.find((t) => t === type.toLowerCase());
+        if (objectType) {
+            this.selectedObjectTypes.push(objectType);
+        }
         this.objectTypeChanged();
         this.performSearch(0);
     }

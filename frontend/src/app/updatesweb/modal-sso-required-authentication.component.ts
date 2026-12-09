@@ -29,11 +29,11 @@ export class ModalSsoRequiredAuthenticationComponent implements OnInit {
     private router = inject(Router);
 
     @Input()
-    public resolve: IModalAuthentication;
+    public resolve!: IModalAuthentication;
 
     public PORTAL_URL: string;
     public allowedObjectTypes: string[] = ['inetnum', 'inet6num', 'route', 'route6', 'domain'];
-    errorMsg: string;
+    errorMsg: string | undefined;
 
     constructor() {
         const properties = this.properties;

@@ -51,11 +51,11 @@ export class BannerComponent implements OnInit {
     @Input()
     title?: string;
     @Input()
-    textContent: string;
+    textContent!: string;
     @Input()
-    type: BannerTypes;
+    type!: BannerTypes;
     @Input() // used for closing specific banner
-    id: string;
+    id!: string;
     @Input() // dismiss once and for all
     persistDismiss: boolean = false;
     @Input() // 2nd button url
@@ -65,7 +65,7 @@ export class BannerComponent implements OnInit {
     @Input() // permanent means no dismiss button
     permanent?: boolean = false;
 
-    closed: boolean;
+    closed: boolean | undefined;
 
     ngOnInit() {
         if (this.persistDismiss) {

@@ -17,12 +17,12 @@ import { Labels } from '../label.constants';
 })
 export class HelpMarkerComponent implements OnInit {
     @Input()
-    public labelKey: string;
+    public labelKey!: string;
     @Input()
-    public link: string;
+    public link!: string;
 
-    public titleLabel: string;
-    public hrefLabel: string;
+    public titleLabel: string = '';
+    public hrefLabel: string | undefined;
 
     public ngOnInit() {
         this.titleLabel = Labels[this.labelKey];

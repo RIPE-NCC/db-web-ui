@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingIndicatorComponent } from '../shared/loadingindicator/loading-indicator.component';
 import { EmailConfirmationService } from './email-confirmation.service';
 
@@ -13,13 +13,20 @@ import { EmailConfirmationService } from './email-confirmation.service';
 export class EmailConfirmationComponent implements OnInit {
     emailConfirmationService = inject(EmailConfirmationService);
     activatedRoute = inject(ActivatedRoute);
+    router = inject(Router);
 
-    public token: string;
+    public token: string | null = null;
     public validEmail: boolean = false;
     public loading: boolean = true;
 
     public ngOnInit() {
-        this.token = this.activatedRoute.snapshot.queryParamMap.get('t');
+        const token = this.activatedRoute.snapshot.queryParamMap.get('t');
+        if (!token) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
+        this.token = token;
+
         this.emailConfirmationService.confirmEmail(this.token).subscribe({
             next: () => {
                 this.loading = false;

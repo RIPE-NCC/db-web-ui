@@ -13,8 +13,8 @@ export class WhoisObjectVisualiser {
     }
 
     padding(attr: IAttributeModel): string {
-        if (!attr || !attr.name) {
-            return;
+        if (!attr?.name) {
+            return '';
         }
 
         const numLeftPads = attr.name.length - this.MAX_ATTR_NAME_MASK.length;

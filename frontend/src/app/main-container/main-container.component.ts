@@ -7,7 +7,7 @@ import { SessionService } from 'src/app/sessioninfo/session.service';
 import supportedBrowsers from '../../assets/supportedBrowsers.js';
 import { BannerComponent, BannerTypes } from '../banner/banner.component';
 import { OrgDropDownComponent } from '../dropdown/org-drop-down.component';
-import { MenuService } from '../menu/menu.service';
+import { ActiveMenu, MenuService } from '../menu/menu.service';
 import { PropertiesService } from '../properties.service';
 import { AlertBannersComponent } from '../shared/alert/alert-banners.component';
 import { LabelPipe } from '../shared/label.pipe';
@@ -30,12 +30,13 @@ export class MainContainerComponent implements OnInit {
     private menuService = inject(MenuService);
     private sessionService = inject(SessionService);
 
-    isDesktopView: boolean;
+    isDesktopView: boolean = true;
     collapsedMenu: boolean = false;
-    innerWidth: number;
+    innerWidth: number = PropertiesService.getInnerWidth();
     showSessionExpireBanner: boolean = false;
-    loginUrl: string;
+    loginUrl!: string;
     isBrowserSupported: boolean = true;
+    activeMenu!: ActiveMenu;
 
     browserUnsupportedText = `Your browser is not supported by this application. Some features may not display or function properly. Please upgrade to a <a href="https://www.ripe.net/about-us/legal/supported-browsers" target="_blank">supported browser</a>.`;
 
@@ -52,6 +53,7 @@ export class MainContainerComponent implements OnInit {
             userLogin?.dispatchEvent(new Event('access-logout'));
         });
 
+        this.activeMenu = this.menuService.activeMenu()!;
         this.isBrowserSupported = supportedBrowsers.test(navigator.userAgent);
         this.mobileOrDesktopView();
         this.releaseNotificationService.startPolling();

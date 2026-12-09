@@ -19,9 +19,9 @@ export class HierarchySelectorComponent implements OnChanges {
     private activatedRoute = inject(ActivatedRoute);
     private router = inject(Router);
 
-    public parents: string[];
+    public parents: string[] = [];
     @Input()
-    public resource: IResourceModel;
+    public resource!: IResourceModel;
 
     public ngOnChanges() {
         if (!this.resource || ['inetnum', 'inet6num'].indexOf(this.resource.type) < 0) {

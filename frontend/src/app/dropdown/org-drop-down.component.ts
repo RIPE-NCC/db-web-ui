@@ -18,10 +18,10 @@ export class OrgDropDownComponent implements OnInit {
     private orgDropDownSharedService = inject(OrgDropDownSharedService);
     private properties = inject(PropertiesService);
 
-    public selectedOrg: IUserInfoOrganisation;
+    public selectedOrg!: IUserInfoOrganisation;
     public organisations: IUserInfoOrganisation[] = [];
     // Temporary until we need different application on Test, Training and RC environment
-    public trainingEnv: boolean;
+    public trainingEnv!: boolean;
     public sessionExpire: boolean = false;
 
     constructor() {

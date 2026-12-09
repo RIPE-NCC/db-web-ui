@@ -21,7 +21,7 @@ export class ConfirmMaintainerComponent implements OnInit {
     fmpErrorService = inject(FmpErrorService);
 
     public key: string = '';
-    public email: string;
+    public email: string | null = null;
     public user: any;
     public hashOk: boolean = false;
     public localHash: any;

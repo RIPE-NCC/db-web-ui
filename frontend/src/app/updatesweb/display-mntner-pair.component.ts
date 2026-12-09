@@ -22,20 +22,20 @@ export class DisplayMntnerPairComponent implements OnInit, OnDestroy {
     alertsService = inject(AlertsService);
     private router = inject(Router);
 
-    public objectSource: string;
-    public objectType: string;
-    public objectTypeName: string;
-    public mntnerName: string;
-    public objectTypeAttributes: IAttributeModel[];
-    public mntnerAttributes: IAttributeModel[];
+    public objectSource!: string;
+    public objectType!: string;
+    public objectTypeName!: string;
+    public mntnerName!: string;
+    public objectTypeAttributes!: IAttributeModel[];
+    public mntnerAttributes!: IAttributeModel[];
 
     public ngOnInit() {
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.objectSource = paramMap.get('source');
+        this.objectSource = paramMap.get('source') ?? '';
         this.objectType = paramMap.has('person') ? 'person' : 'role';
-        this.objectTypeName = paramMap.get(this.objectType);
-        this.mntnerName = paramMap.get('mntner');
+        this.objectTypeName = paramMap.get(this.objectType) ?? '';
+        this.mntnerName = paramMap.get('mntner') ?? '';
 
         // fetch just created object from temporary store
         const cachedPersonObject = this.messageStoreService.get(this.objectTypeName);
@@ -48,11 +48,11 @@ export class DisplayMntnerPairComponent implements OnInit, OnDestroy {
             this.restService.fetchObject(this.objectSource, this.objectType, this.objectTypeName, null).subscribe({
                 next: (resp: any) => {
                     this.objectTypeAttributes = this.whoisResourcesService.getAttributes(resp);
-                    this.alertsService.populateFieldSpecificErrors(this.objectType, this.objectTypeAttributes, resp);
+                    this.alertsService.populateFieldSpecificErrors(this.objectTypeAttributes, resp);
                     this.alertsService.addAlertMsgs(resp);
                 },
                 error: (error: any) => {
-                    this.alertsService.populateFieldSpecificErrors(this.objectType, this.objectTypeAttributes, error.data);
+                    this.alertsService.populateFieldSpecificErrors(this.objectTypeAttributes, error.data);
                     this.alertsService.addAlertMsgs(error.data);
                 },
             });
@@ -67,11 +67,11 @@ export class DisplayMntnerPairComponent implements OnInit, OnDestroy {
             this.restService.fetchObject(this.objectSource, 'mntner', this.mntnerName, null).subscribe({
                 next: (resp: any) => {
                     this.mntnerAttributes = this.whoisResourcesService.getAttributes(resp);
-                    this.alertsService.populateFieldSpecificErrors('mntner', this.mntnerAttributes, resp);
+                    this.alertsService.populateFieldSpecificErrors(this.mntnerAttributes, resp);
                     this.alertsService.addAlertMsgs(resp);
                 },
                 error: (error: any) => {
-                    this.alertsService.populateFieldSpecificErrors('mntner', this.mntnerAttributes, error.data);
+                    this.alertsService.populateFieldSpecificErrors(this.mntnerAttributes, error.data);
                     this.alertsService.addAlertMsgs(error.data);
                 },
             });

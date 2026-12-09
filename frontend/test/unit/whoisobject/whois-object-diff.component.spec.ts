@@ -8,10 +8,10 @@ import { of } from 'rxjs';
 import { PropertiesService } from 'src/app/properties.service';
 import { AlertsService } from 'src/app/shared/alert/alerts.service';
 import { WhoisResourcesService } from 'src/app/shared/whois-resources.service';
-import { IObjectVersionResponse, IObjectVersionsModel } from 'src/app/shared/whois-response-type.model';
+import { IAttributeModel, IObjectVersionResponse, IObjectVersionsModel } from 'src/app/shared/whois-response-type.model';
 import { DiffComponent } from 'src/app/versions/diff/diff.component';
 import { VersionsLookupService } from 'src/app/versions/versions-lookup.service';
-import { IAttributeModel } from 'src/app/whois-object/types';
+
 import type { MockedObject } from 'vitest';
 
 const versionsMock: IObjectVersionsModel = {

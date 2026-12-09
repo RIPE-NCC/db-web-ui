@@ -1,13 +1,14 @@
+import { IAttributeModel } from 'src/app/shared/whois-response-type.model';
+
 export interface IDefaultMaintainer {
     objects: {
-        object: IWhoisObject[];
+        object: IWhoisObjectBaseModel[];
     };
 }
 
-// FIXME duplicated IWhoisObjectModel
-export interface IWhoisObject {
+export interface IWhoisObjectBaseModel {
     type: string;
-    link: {
+    link?: {
         type: string;
         href: string;
     };
@@ -20,9 +21,4 @@ export interface IWhoisObject {
     attributes: {
         attribute: IAttributeModel[];
     };
-}
-
-export interface IAttributeModel {
-    name: string;
-    value: string;
 }

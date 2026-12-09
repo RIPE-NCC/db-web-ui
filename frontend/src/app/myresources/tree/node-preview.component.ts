@@ -45,7 +45,7 @@ export class NodePreviewComponent {
     resourcesDataService = inject(ResourcesDataService);
     rpkiValidatorService = inject(RpkiValidatorService);
 
-    readonly node = input<TreeNode | undefined>();
+    readonly node = input.required<TreeNode>();
     readonly usedPercentage = (): number => {
         const usage = this.node()?.resource?.usage;
 
@@ -89,9 +89,11 @@ export class NodePreviewComponent {
     }
 
     hasResourceCheck(type: ResourceCheckType): boolean {
-        return this.node()
-            .resourceCheckStatus()
-            ?.some((check) => check.type === type);
+        return (
+            this.node()
+                .resourceCheckStatus()
+                ?.some((check) => check.type === type) ?? false
+        );
     }
 
     navigateToDetailPage(): void {
@@ -178,7 +180,10 @@ export class NodePreviewComponent {
         });
     }
 
-    getRouteAnnouncementTooltip(announcementStatus: RouteAnnouncementOptions) {
+    getRouteAnnouncementTooltip(announcementStatus: RouteAnnouncementOptions | undefined) {
+        if (announcementStatus === undefined) {
+            return '';
+        }
         switch (announcementStatus) {
             case 'Announced':
                 return 'The prefix and origin AS exactly match the current BGP announcement.';

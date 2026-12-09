@@ -7,9 +7,9 @@ export class WhoisLineDiffDirective implements OnInit, OnChanges {
     private el = inject(ElementRef);
 
     @Input()
-    left: string | number | boolean;
+    left!: string | number | boolean;
     @Input()
-    right: string | number | boolean;
+    right!: string | number | boolean;
     public dmp: DiffMatchPatch;
 
     public constructor() {

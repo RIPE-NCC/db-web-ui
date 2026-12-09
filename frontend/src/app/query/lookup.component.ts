@@ -17,7 +17,7 @@ export class LookupComponent implements OnChanges {
     properties = inject(PropertiesService);
 
     @Input()
-    public whoisObject: IWhoisObjectModel;
+    public whoisObject!: IWhoisObjectModel;
 
     public abuseContactFound = false;
     public abuseContactSuspected = false;
@@ -28,9 +28,10 @@ export class LookupComponent implements OnChanges {
     public ngOnChanges() {
         this.header = !!(this.whoisObject['resource-holder'] || this.whoisObject['abuse-contact']);
         this.abuseContactFound = !!this.whoisObject['abuse-contact'];
-        this.abuseContactSuspected = this.abuseContactFound && this.whoisObject['abuse-contact'].suspect;
-        this.abuseContactSuspectedWithoutOrgid =
-            this.abuseContactSuspected && (!this.whoisObject['abuse-contact']['org-id'] || this.whoisObject['abuse-contact']['org-id'] === '');
+        this.abuseContactSuspected = this.abuseContactFound && !!this.whoisObject['abuse-contact']?.suspect;
+        const orgId = this.whoisObject['abuse-contact']?.['org-id'];
+        this.abuseContactSuspectedWithoutOrgid = this.abuseContactSuspected && !orgId;
+
         this.resourceHolderFound = !!this.whoisObject['resource-holder'];
     }
 

@@ -16,7 +16,7 @@ export class ModalEditAttributeComponent {
     private properties = inject(PropertiesService);
 
     @Input()
-    public attr: IAttributeModel;
+    public attr!: IAttributeModel;
 
     private modalContactFields = ['phone', 'fax-no', 'e-mail'];
 

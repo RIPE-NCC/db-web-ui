@@ -16,7 +16,7 @@ export class TypeformBannerComponent implements OnInit {
     dialog = inject(MatDialog);
     private readonly userInfoService = inject(UserInfoService);
 
-    public closed: boolean;
+    public closed: boolean = false;
     public loggedInUser = this.userInfoService.isLoggedIn;
 
     public ngOnInit() {
@@ -36,7 +36,7 @@ export class TypeformBannerComponent implements OnInit {
 
     closeTypeformBanner() {
         const element = document.getElementsByName('typeform')[0];
-        element.parentNode.removeChild(element);
+        element.parentNode?.removeChild(element);
         localStorage.setItem('typeform-banner', 'closed');
     }
 }

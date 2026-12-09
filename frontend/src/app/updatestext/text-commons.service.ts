@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { PropertiesService } from '../properties.service';
 import { AlertsService } from '../shared/alert/alerts.service';
@@ -96,7 +96,15 @@ export class TextCommonsService {
         return errorCount === 0;
     }
 
-    public authenticate(method: string, objectSource: string, objectType: string, objectName: string, ssoMaintainers: any, attributes: any, override: string) {
+    public authenticate(
+        method: string,
+        objectSource: string,
+        objectType: string,
+        objectName: string | undefined,
+        ssoMaintainers: any,
+        attributes: any,
+        override: string | undefined,
+    ) {
         const needsAuth = false;
         if (override === undefined) {
             // show SSO popup if needed
@@ -118,6 +126,7 @@ export class TextCommonsService {
             console.debug('No authentication needed');
             return of(true);
         }
+        return EMPTY;
     }
 
     public stripEmptyAttributes(attributes: any) {
@@ -153,7 +162,7 @@ export class TextCommonsService {
         method: string,
         objectSource: string,
         objectType: string,
-        objectName: string,
+        objectName: string | undefined,
         ssoMntners: IMntByModel[],
         objectMntners: any[],
         isLirObject: boolean,

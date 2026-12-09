@@ -37,7 +37,7 @@ export class HierarchyFlagsService {
         return this.hierarchyFlagMap.find((hierarchyFlag) => hierarchyFlag.short === flag)?.long;
     }
 
-    public static longHierarchyFlagToShort(flag: string) {
+    public static longHierarchyFlagToShort(flag: string | null) {
         return this.hierarchyFlagMap.find((hierarchyFlag) => hierarchyFlag.long === flag)?.short;
     }
 

@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
-import { computed, EventEmitter, inject, Injectable, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { catchError, map, share, tap, timeout } from 'rxjs/operators';
 import { IUserInfoOrganisation, UserOidc, UserOrgsAndRegistrations } from '../dropdown/org-data-type.model';
 
@@ -10,27 +10,23 @@ export class UserInfoService {
     private http = inject(HttpClient);
     private cookies = inject(CookieService);
 
-    private userInfo: UserOrgsAndRegistrations;
-    private selectedOrganisation: IUserInfoOrganisation;
-    userOrgsAndRoles$: EventEmitter<UserOrgsAndRegistrations>;
+    private userInfo: UserOrgsAndRegistrations | undefined;
+    private selectedOrganisation: IUserInfoOrganisation | undefined;
+    private userOrgsAndRolesSubject = new Subject<UserOrgsAndRegistrations>();
+    userOrgsAndRoles$ = this.userOrgsAndRolesSubject.asObservable();
 
     user = signal<UserOidc | null>(null);
 
     isLoggedIn = computed(() => !!this.user());
 
-    constructor() {
-        this.userOrgsAndRoles$ = new EventEmitter();
-    }
-
-    getLoggedInOidc() {
-        return this.http.get('api/user-oidc/me').pipe(
+    getLoggedInOidc(): Observable<UserOidc> {
+        return this.http.get<UserOidc>('api/user-oidc/me').pipe(
             timeout(30000),
             share(),
-            tap((user: UserOidc) => this.user.set(user)),
-            catchError((error: any) => {
-                console.error('authenticate error:' + JSON.stringify(error));
-                if (error.status === 401) {
-                    // User is not logged in
+            tap((user) => this.user.set(user)),
+            catchError((error: unknown) => {
+                console.error('authenticate error:', error);
+                if (error instanceof HttpErrorResponse && error.status === 401) {
                     this.user.set(null);
                 }
                 return throwError(() => error);
@@ -41,22 +37,19 @@ export class UserInfoService {
     getUserOrgsAndRoles(): Observable<UserOrgsAndRegistrations> {
         if (this.userInfo) {
             return of(this.userInfo);
-        } else {
-            //send access token
-            return this.http.get('api/whois-internal/api/user/info').pipe(
-                timeout(30000),
-                share(),
-                map((response: UserOrgsAndRegistrations) => {
-                    this.userInfo = response;
-                    this.userOrgsAndRoles$.emit(response);
-                    return this.userInfo;
-                }),
-                catchError((error: any) => {
-                    console.error('authenticate error:' + JSON.stringify(error));
-                    return throwError(error);
-                }),
-            );
         }
+        return this.http.get<UserOrgsAndRegistrations>('api/whois-internal/api/user/info').pipe(
+            timeout(30000),
+            share(),
+            tap((response) => {
+                this.userInfo = response;
+                this.userOrgsAndRolesSubject.next(response);
+            }),
+            catchError((error: unknown) => {
+                console.error('authenticate error:', error);
+                return throwError(() => error);
+            }),
+        );
     }
 
     clearUser(): void {

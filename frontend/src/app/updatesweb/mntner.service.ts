@@ -73,7 +73,7 @@ export class MntnerService {
         const mntBys = WhoisResourcesService.getAllAttributesOnName(object, 'mnt-by');
         const mntLowers = WhoisResourcesService.getAllAttributesOnName(object, 'mnt-lower');
         const ssoAccts = maintainers.filter((mntner: IMntByModel) => {
-            return mntner.auth.find((auth) => {
+            return mntner.auth?.find((auth) => {
                 return auth === 'SSO';
             });
         });
@@ -247,7 +247,7 @@ export class MntnerService {
                     // (2) if NOT exact match, then check for mnt-lower
                     const primaryKey = this.whoisResourcesService.getPrimaryKey(wrappedResource);
 
-                    if (!(PrefixServiceUtils.isExactMatch(address, primaryKey) && PrefixServiceUtils.isSizeOfDomainBlock(address))) {
+                    if (address && primaryKey && !(PrefixServiceUtils.isExactMatch(address, primaryKey) && PrefixServiceUtils.isSizeOfDomainBlock(address))) {
                         const mntLowers = WhoisResourcesService.getAllAttributesOnName(resourceAttributes, 'mnt-lower');
                         if (mntLowers.length > 0) {
                             return mntHandler(mntLowers);

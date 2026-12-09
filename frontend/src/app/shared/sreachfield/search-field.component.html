@@ -8,7 +8,7 @@
             name="queryText"
             autocomplete="on"
             [value]="queryText"
-            (input)="onInputChange($event.target.value)"
+            (input)="onInputChange($event.target?.value)"
         />
         @if (queryText !== '') {
         <button type="button" class="clear-btn" id="clearBtn" (click)="onInputChange('')">

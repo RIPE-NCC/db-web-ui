@@ -60,7 +60,7 @@ export class WebUpdatesCommonsService {
             objectType: authParams.object.type,
             objectName: authParams.object.name,
             mntners: mntnersForAuthentication,
-            allowForcedDelete: !!allowForcedDelete,
+            allowForcedDelete: allowForcedDelete,
             isLirObject: !!authParams.isLirObject,
             source: authParams.object.source,
         };
@@ -89,17 +89,17 @@ export class WebUpdatesCommonsService {
         });
     }
 
-    public addLinkToReferenceAttributes(attributes: IAttributeModel[], objectSource: string) {
+    public addLinkToReferenceAttributes(attributes: IAttributeModel[]) {
         const parser = document.createElement('a');
         return (attributes ?? []).map((attribute: any) => {
             if (attribute.link !== undefined) {
-                attribute.link.href = this._displayUrl(parser, attribute, objectSource);
+                attribute.link.href = this._displayUrl(parser, attribute);
             }
             return attribute;
         });
     }
 
-    public navigateToDisplay(objectSource: string, objectType: string, objectName: string, operation: string) {
+    public navigateToDisplay(objectSource: string, objectType: string, objectName: string, operation: string | undefined) {
         if (operation) {
             this.router.navigateByUrl(`webupdates/display/${objectSource}/${objectType}/${encodeURIComponent(objectName)}?method=${operation}`);
         } else {
@@ -116,8 +116,8 @@ export class WebUpdatesCommonsService {
         this.router.navigateByUrl(`webupdates/delete/${objectSource}/${objectType}/${encodeURIComponent(objectName)}?onCancel=${onCancel}`);
     }
 
-    private _displayUrl(parser: any, attribute: IAttributeModel, objectSource: string) {
-        parser.href = attribute.link.href;
+    private _displayUrl(parser: any, attribute: IAttributeModel) {
+        parser.href = attribute.link?.href;
         const parts = parser.pathname.split('/');
         const last: string = parts[parts.length - 1];
         return `webupdates/display/${this.properties.SOURCE}/${attribute['referenced-type']}/${last}`;

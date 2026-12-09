@@ -14,8 +14,8 @@ export interface IQueryFlag {
 export class QueryFlagsService {
     private http = inject(HttpClient);
 
-    public FLAGS: IQueryFlag[];
-    public detectedQueryFlags: IQueryFlag[];
+    public FLAGS: IQueryFlag[] = [];
+    public detectedQueryFlags!: IQueryFlag[];
 
     loadFlags(): Observable<void> {
         return this.helpWhois().pipe(
@@ -88,6 +88,6 @@ export class QueryFlagsService {
     }
 
     private findFlag(flag: string): IQueryFlag {
-        return this.FLAGS.find((f) => f.longFlag === flag || f.shortFlag === flag);
+        return this.FLAGS.find((f) => f.longFlag === flag || f.shortFlag === flag)!;
     }
 }

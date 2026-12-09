@@ -71,14 +71,14 @@ export class ResourcesComponent implements OnDestroy {
     ipv4Resources: IResourceScreenItem[] = [];
     ipv6Resources: IResourceScreenItem[] = [];
     asnResources: IResourceScreenItem[] = [];
-    selectedOrg: IUserInfoOrganisation; // selection bound to ng-model in widget
+    selectedOrg!: IUserInfoOrganisation; // selection bound to ng-model in widget
     loading: boolean = false; // true until resources are loaded to tabs
     reason: string = 'No resources found';
     explanation =
         'If you hold Provider Independent (PI) resources through a sponsoring LIR and want to view them on this page, your maintainer must be registered in your organisation object in the RIPE Database.';
-    fail: boolean;
+    fail: boolean = false;
     isRedirectedFromIpAnalyser: boolean = false;
-    lastTab: string;
+    lastTab: string | null = null;
     lastTabIndex: number = 0;
 
     isShowingSponsored: boolean = false;
@@ -105,7 +105,7 @@ export class ResourcesComponent implements OnDestroy {
     private subscriptionFetchResources: any;
 
     @ViewChild(AlertsDropDownComponent, { static: true })
-    alertsDropDownComponent: AlertsDropDownComponent;
+    alertsDropDownComponent!: AlertsDropDownComponent;
 
     constructor() {
         const orgSub = this.orgDropDownSharedService.selectedOrgChanged$.subscribe((selected: IUserInfoOrganisation) => {
@@ -142,7 +142,7 @@ export class ResourcesComponent implements OnDestroy {
 
         this.lastTab = this.activatedRoute.snapshot.queryParamMap.get('type');
         // default show inetnum if lastTab have value different then 'inetnum', 'inet6num', 'aut-num'
-        if (!this.listOfTabs.includes(this.lastTab)) {
+        if (!this.lastTab || !this.listOfTabs.includes(this.lastTab)) {
             this.lastTab = ObjectTypesEnum.INETNUM;
         }
         this.lastTabIndex = this.listOfTabs.indexOf(this.lastTab);

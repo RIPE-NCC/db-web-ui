@@ -451,7 +451,7 @@ export class EnumService {
         { key: 'ZW', value: 'Zimbabwe' },
     ];
 
-    public get(objectType: string, attrName: string, attrValue?: string): IStatusOption[] {
+    public get(objectType: string, attrName: string, attrValue?: string): IStatusOption[] | undefined {
         if (attrName === 'status') {
             return this.resourceStatus.get(objectType, attrValue);
         } else if (attrName === 'language') {

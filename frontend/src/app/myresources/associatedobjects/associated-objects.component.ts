@@ -25,25 +25,25 @@ export class AssociatedObjectsComponent implements OnChanges {
     private properties = inject(PropertiesService);
 
     @Input()
-    public associatedType: string;
+    public associatedType!: string;
     @Input()
-    public objectType: string;
+    public objectType!: string;
     @Input()
-    public objectName: string;
+    public objectName!: string;
 
-    public title: string;
+    public title: string = '';
     public source: string = this.properties.SOURCE;
-    public resultObject: IAssociatedObjectApiResult;
+    public resultObject!: IAssociatedObjectApiResult;
     public resource: any;
-    public canHaveAssociatedObjects: boolean;
+    public canHaveAssociatedObjects: boolean = false;
     public nrAssociatedObjectToShow: number = 50;
 
     public showScroller = true;
-    public filter: string = null;
+    public filter: string = '';
     public tableSize: number = 10;
     public tableHeight: number = 0;
-    public isShowingAssociatedRouteObjects: boolean;
-    private lastPage: number;
+    public isShowingAssociatedRouteObjects: boolean = false;
+    private lastPage: number = -1;
     private MAGIC = 100; // number of items per page on server
     private filterDebouncer: any = null;
 

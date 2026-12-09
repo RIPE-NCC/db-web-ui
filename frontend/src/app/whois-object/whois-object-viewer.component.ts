@@ -4,12 +4,13 @@ import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AttributeMetadataService } from '../attribute/attribute-metadata.service';
 import { MenuService } from '../menu/menu.service';
 import { PropertiesService } from '../properties.service';
 import { SessionService } from '../sessioninfo/session.service';
 import { LabelPipe } from '../shared/label.pipe';
-import { IAttributeModel, IObjectVersionPreviewModel, IWhoisObjectModel } from '../shared/whois-response-type.model';
+import { IAttributeModel, IWhoisObjectModel } from '../shared/whois-response-type.model';
 import { UserInfoService } from '../userinfo/user-info.service';
 import { WhoisObjectVisualiser } from './whois-object-visualiser';
 
@@ -30,23 +31,22 @@ export class WhoisObjectViewerComponent implements OnChanges, OnDestroy, OnInit 
     router = inject(Router);
 
     @Input()
-    model: IWhoisObjectModel;
+    model!: IWhoisObjectModel;
     @Input()
     linkable?: boolean;
     @Output()
     updateClicked? = new EventEmitter();
 
-    nrLinesToShow: number;
-    showMoreButton: boolean;
-    showMoreInfo: boolean;
-    objectPrimaryKey: string;
-    pkLink: string;
-    ripeStatLink: string;
-    subscription: any;
+    nrLinesToShow!: number;
+    showMoreButton!: boolean;
+    showMoreInfo: boolean = false;
+    objectPrimaryKey!: string;
+    pkLink!: string;
+    ripeStatLink: string | undefined;
+    subscription: Subscription;
     from?: string;
     searchText?: string;
 
-    versions: IObjectVersionPreviewModel[];
     showRipeManagedAttrs = true;
 
     show = {
@@ -57,7 +57,7 @@ export class WhoisObjectViewerComponent implements OnChanges, OnDestroy, OnInit 
         viewVersionsButton: false,
     };
 
-    private objLength: number;
+    private objLength: number = 0;
     private readonly HAS_RIPE_STAT_LINK = ['aut-num', 'route', 'route6', 'inetnum', 'inet6num'];
     private readonly HAS_VIEW_VERSIONS_TYPE = ['mntner', 'aut-num', 'route', 'route6', 'inetnum', 'inet6num', 'organisation'];
 
@@ -88,7 +88,7 @@ export class WhoisObjectViewerComponent implements OnChanges, OnDestroy, OnInit 
             this.ripeStatLink = this.getRipeStatLink();
         }
         this.setButtonText(this.userInfoService.isLoggedIn());
-        this.show.ripeManagedToggleControl = this.model.managed;
+        this.show.ripeManagedToggleControl = this.model.managed ?? false;
     }
 
     ngOnDestroy() {
@@ -123,7 +123,7 @@ export class WhoisObjectViewerComponent implements OnChanges, OnDestroy, OnInit 
     }
 
     emitUpdateClicked() {
-        this.updateClicked.emit();
+        this.updateClicked?.emit();
     }
 
     getPkLinksQueryParams() {

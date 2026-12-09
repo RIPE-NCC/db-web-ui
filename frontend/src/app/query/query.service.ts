@@ -22,9 +22,11 @@ export class QueryService {
 
     private accumulate(resp: IWhoisResponseModel, acc: IWhoisResponseModel): IWhoisResponseModel {
         if (resp.objects) {
+            acc.objects ??= { object: [] };
             acc.objects.object = acc.objects.object.concat(resp.objects.object);
         }
         if (resp.errormessages) {
+            acc.errormessages ??= { errormessage: [] };
             acc.errormessages.errormessage = acc.errormessages.errormessage.concat(resp.errormessages.errormessage);
         }
         if (resp.version) {

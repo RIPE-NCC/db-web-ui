@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertsService } from '../shared/alert/alerts.service';
 
 @Component({
@@ -11,13 +11,19 @@ import { AlertsService } from '../shared/alert/alerts.service';
 export class SsoAddedComponent implements OnInit, OnDestroy {
     private activatedRoute = inject(ActivatedRoute);
     private alertsService = inject(AlertsService);
+    router = inject(Router);
 
-    public mntnerKey: string;
+    public mntnerKey: string | null = null;
     public user: any;
 
     public ngOnInit() {
         const paramMap = this.activatedRoute.snapshot.paramMap;
-        this.mntnerKey = paramMap.get('mntnerKey');
+        const mntnerKey = paramMap.get('mntnerKey');
+        if (!mntnerKey) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
+        this.mntnerKey = mntnerKey;
         this.user = paramMap.get('user');
         this.alertsService.setGlobalSuccess('Success!');
     }

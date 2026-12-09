@@ -17,26 +17,24 @@ export class DeleteComponent implements OnInit, OnDestroy {
     alertsService = inject(AlertsService);
     private activatedRoute = inject(ActivatedRoute);
 
-    public modalInProgress: boolean;
-    public source: string;
-    public objectType: string;
-    public name: string;
-    public onCancel: string;
+    public modalInProgress: boolean = true;
+    public source!: string;
+    public objectType!: string;
+    public name!: string;
+    public onCancel!: string;
     public deletedObjects: any;
     public skipClearError: boolean = false;
 
     public ngOnInit() {
-        this.modalInProgress = true;
-
         this.alertsService.clearAlertMessages();
 
         // extract parameters from the url
         const paramMap = this.activatedRoute.snapshot.paramMap;
         const queryParamMap = this.activatedRoute.snapshot.queryParamMap;
-        this.source = paramMap.get('source');
-        this.objectType = paramMap.get('objectType');
-        this.name = decodeURIComponent(paramMap.get('objectName'));
-        this.onCancel = queryParamMap.get('onCancel');
+        this.source = paramMap.get('source') ?? '';
+        this.objectType = paramMap.get('objectType') ?? '';
+        this.name = decodeURIComponent(paramMap.get('objectName') ?? '');
+        this.onCancel = queryParamMap.get('onCancel') ?? '';
 
         console.debug('Url params: source:' + this.source + '. type:' + this.objectType + ', uid:' + this.name);
 

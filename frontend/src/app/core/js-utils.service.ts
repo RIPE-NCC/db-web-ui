@@ -20,17 +20,14 @@ export class JsUtilService {
     }
 
     /**
-     * Returns a string which describes the /internal/ Javascript name for the type, rather
-     * than the one which comes from "typeof". This way we can identify a much wider range
-     * of objects.
+     * Returns a string describing the internal JavaScript type tag of an object,
+     * rather than the result of `typeof`. This allows identification of a wider
+     * range of types, such as Array, Date and RegExp.
      *
-     * @param obj Any JS object
-     * @returns {string} Description of the JS type
+     * @param obj Any JavaScript value
+     * @returns Lowercase description of the JavaScript type
      */
-    public typeOf(obj: any) {
-        return {}.toString
-            .call(obj)
-            .match(/\s(\w+)/)[1]
-            .toLowerCase();
+    public typeOf(obj: unknown): string {
+        return Object.prototype.toString.call(obj).slice(8, -1).toLowerCase();
     }
 }

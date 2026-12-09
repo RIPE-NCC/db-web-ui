@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 export class SyncupdatesService {
     private $http = inject(HttpClient);
 
-    public update(rpslObject: string): Observable<any> {
+    public update(rpslObject: string): Observable<string> {
         return this.$http.post('api/syncupdates', encodeURIComponent(rpslObject.trim()), {
             responseType: 'text',
             withCredentials: true,

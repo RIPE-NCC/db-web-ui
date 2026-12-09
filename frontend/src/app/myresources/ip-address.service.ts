@@ -67,9 +67,13 @@ export class IpAddressService {
     public static rangeToSlash(range: string): string {
         if (IpAddressService.isValidRange(range)) {
             const match = ipv4RangeRegex.exec(range);
-            const prefixes = IpAddressService.range2CidrList(match[1], match[2]);
-            if (prefixes.length === 1) {
-                return prefixes[0];
+
+            if (match) {
+                const prefixes = IpAddressService.range2CidrList(match[1], match[2]);
+
+                if (prefixes.length === 1) {
+                    return prefixes[0];
+                }
             }
         }
         return range;

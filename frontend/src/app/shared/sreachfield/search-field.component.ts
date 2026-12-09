@@ -12,7 +12,7 @@ import { AutoFocusDirective } from '../autofocus.directive';
 })
 export class SearchFieldComponent {
     @Input()
-    queryText: string;
+    queryText!: string;
     @Output()
     queryTextChange = new EventEmitter<string>();
 

@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class RpkiValidatorService {
@@ -10,7 +11,7 @@ export class RpkiValidatorService {
         return this.http.get<any>(`api/whois-internal/public/rpki/roa`, { params });
     }
 
-    getRoas(type: string, prefix: string) {
-        return this.http.get(`api/whois-internal/api/resources/${type}/${prefix}/roas`);
+    getRoas(type: string, prefix: string): Observable<string[]> {
+        return this.http.get<string[]>(`api/whois-internal/api/resources/${type}/${prefix}/roas`);
     }
 }

@@ -125,30 +125,31 @@ export class RpslService {
         return attrs;
     }
 
-    private parseSingleAttribute(rawAttribute: string) {
-        let attr: IAttributeModel;
-
+    private parseSingleAttribute(rawAttribute: string): IAttributeModel | undefined {
         // extract the key
         const keyWithRest = rawAttribute.split(':');
-        if (keyWithRest.length > 0 && keyWithRest[0].trim() !== '') {
-            const key = keyWithRest?.[0].trim();
-            const rest = (keyWithRest ?? []).slice(1).join(':'); // allow colons in value
-            const values: string[] = [];
-            const comments: string[] = [];
+        const key = keyWithRest[0]?.trim();
 
-            // extract the value and comment
-            if (keyWithRest.length > 1) {
-                (rest.split('\n') ?? []).forEach((item) => {
-                    values.push(item?.trimEnd());
-                });
-            }
-            attr = {
-                comment: this.concatenate(comments, ' '),
-                name: key,
-                value: this.concatenate(values, ''),
-            };
+        if (!key) {
+            return undefined;
         }
-        return attr;
+
+        const rest = keyWithRest.slice(1).join(':'); // allow colons in value
+        const values: string[] = [];
+        const comments: string[] = [];
+
+        // extract the value and comment
+        if (keyWithRest.length > 1) {
+            rest.split('\n').forEach((item) => {
+                values.push(item.trimEnd());
+            });
+        }
+
+        return {
+            comment: this.concatenate(comments, ' '),
+            name: key,
+            value: this.concatenate(values, ''),
+        };
     }
 
     private concatenate(array: string[], separator: string): string | undefined {

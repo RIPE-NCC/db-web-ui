@@ -14,8 +14,8 @@ export interface HealthCheckableNode {
     nodeName: string;
 
     healthStatus: WritableSignal<NodeHealthStatus>;
-    resourceCheckStatus: WritableSignal<ResourceCheck[]>;
-    announcementStatus: WritableSignal<AnnouncementOptions>;
+    resourceCheckStatus: WritableSignal<ResourceCheck[] | undefined>;
+    announcementStatus: WritableSignal<AnnouncementOptions | undefined>;
     issuesCount: WritableSignal<number>;
     issuesCountOfChildren: WritableSignal<number>;
 }

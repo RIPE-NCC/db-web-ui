@@ -15,13 +15,18 @@ export class UnsubscribeConfirmComponent implements OnInit {
     router = inject(Router);
     activatedRoute = inject(ActivatedRoute);
 
-    public messageId: string;
-    public email: string;
+    public messageId: string | null = null;
+    public email: string | undefined;
     public loading: boolean = true;
     public isSucess: boolean = false;
 
     public ngOnInit() {
-        this.messageId = this.activatedRoute.snapshot.paramMap.get('messageId');
+        const messageId = this.activatedRoute.snapshot.paramMap.get('messageId');
+        if (!messageId) {
+            void this.router.navigate(['/not-found']);
+            return;
+        }
+        this.messageId = messageId;
 
         this.unsubscribeService.getEmailFromMessageId(this.messageId).subscribe({
             next: (response: string) => {
