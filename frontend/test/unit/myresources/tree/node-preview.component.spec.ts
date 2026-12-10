@@ -210,6 +210,14 @@ describe('NodePreviewComponent', () => {
             ]);
             expect(component.associatedRouteObjectsCheckFailed()).toBe(false);
             expect(component.checkingDatabaseObjects()).toBe(false);
+
+            fixture.detectChanges();
+
+            const routeLink: HTMLAnchorElement = fixture.nativeElement.querySelector('.preview-table tbody tr td a');
+
+            expect(routeLink).toBeTruthy();
+            expect(routeLink.textContent).toContain('192.168.0.0/24');
+            expect(routeLink.getAttribute('target')).toBe('_blank');
         });
 
         it('should set an empty array when there are no route objects', () => {
@@ -290,6 +298,14 @@ describe('NodePreviewComponent', () => {
             expect(component.associatedDomainObjects()).toBe(mockDomainObjects.associatedObjects as IAssociatedDomainObject[]);
             expect(component.associatedDomainObjectsCheckFailed()).toBe(false);
             expect(component.checkingDatabaseObjects()).toBe(false);
+
+            fixture.detectChanges();
+
+            const domainLink: HTMLAnchorElement = fixture.nativeElement.querySelector('.preview-table tbody tr td a');
+
+            expect(domainLink).toBeTruthy();
+            expect(domainLink.textContent).toContain('0.168.192.in-addr.arpa');
+            expect(domainLink.getAttribute('target')).toBe('_blank');
         });
 
         it('should set an empty array when there are no domain objects', () => {

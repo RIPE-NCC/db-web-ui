@@ -60,7 +60,7 @@
                     >Read more about the policy <em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
                 <a class="link" [routerLink]="['/webupdates/create/', properties.SOURCE, selectedNode.type]" target="_blank">
-                    Create an assignment<em class="fa-light fa-arrow-up-right-from-square"></em
+                    Create an assignment <em class="fa-light fa-arrow-up-right-from-square"></em
                 ></a>
                 <a class="link" [routerLink]="['/myresources/detail', selectedNode.type, selectedNode.resource.resource, false]" target="_blank">
                     Update allocation <em class="fa-light fa-arrow-up-right-from-square"></em>
@@ -94,12 +94,30 @@
 
         @if (associatedRouteObjects()?.length) {
         <div class="subsection">
-            <div class="subsection-title">Route objects</div>
+            <div class="subsection-title">
+                Route objects
+                <span class="checking">
+                    <a
+                        class="link-color"
+                        [routerLink]="['/webupdates/create', properties.SOURCE, tabType() === ObjectTypesEnum.INETNUM ? 'ROUTE' : 'ROUTE6']"
+                        target="_blank"
+                        >Create Route object <em class="fa-light fa-arrow-up-right-from-square"></em
+                    ></a>
+                </span>
+            </div>
             <table class="preview-table">
                 <tbody>
                     @for (routeObject of associatedRouteObjects(); track routeObject) {
                     <tr>
-                        <td class="table-1st-col">{{ routeObject.prefix }}</td>
+                        <td class="table-1st-col">
+                            <a
+                                class="link-color"
+                                [routerLink]="['/webupdates/modify', properties.SOURCE, routeObject.type, routeObject.prefix + routeObject.origin]"
+                                target="_blank"
+                            >
+                                {{ routeObject.prefix }} <em class="fa-light fa-arrow-up-right-from-square"></em
+                            ></a>
+                        </td>
                         <td class="table-col">{{ routeObject.origin }}</td>
                         <td class="table-last-col">
                             <span
@@ -129,7 +147,15 @@
                 <tbody>
                     @for (domainObject of associatedDomainObjects(); track domainObject) {
                     <tr>
-                        <td class="table-1st-col">{{ domainObject.domain }}</td>
+                        <td class="table-1st-col">
+                            <a
+                                class="link-color"
+                                [routerLink]="['/lookup']"
+                                [queryParams]="{ source: properties.SOURCE, key: domainObject.domain, type: 'domain' }"
+                                target="_blank"
+                                >{{ domainObject.domain }} <em class="fa-light fa-arrow-up-right-from-square"></em
+                            ></a>
+                        </td>
                     </tr>
                     }
                 </tbody>

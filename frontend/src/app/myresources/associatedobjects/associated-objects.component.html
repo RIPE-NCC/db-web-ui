@@ -36,7 +36,7 @@
                 </tr>
             </thead>
             <tbody [ngStyle]="{ height: tableHeight + 'px' }" table-scroller (scrolled)="almostOnScreen()">
-                @for (associatedObject of resultObject.associatedObjects | slice : 0 : nrAssociatedObjectToShow; let i = $index; track associatedObject) { @if
+                @for (associatedObject of resultObject.associatedObjects | slice : 0 : nrAssociatedObjectToShow; track associatedObject) { @if
                 (isAssociatedRouteObject(associatedObject)) {
                 <tr class="break-all-word">
                     <td class="w30">
@@ -46,7 +46,7 @@
                             [queryParams]="{ source, type: 'aut-num', key: associatedObject.origin }"
                             target="_blank"
                         >
-                            <name-formatter [name]="associatedObject.origin"></name-formatter>
+                            <name-formatter [name]="associatedObject.origin"> <em class="fa-light fa-arrow-up-right-from-square"></em></name-formatter>
                         </a>
                     </td>
                     <td class="w20">{{ associatedObject.prefix }}</td>
@@ -56,8 +56,8 @@
                             [routerLink]="['/webupdates/modify', source, associatedObject.type, associatedObject.prefix + associatedObject.origin]"
                             target="_blank"
                         >
-                            Manage</a
-                        >
+                            Manage<em class="fa-light fa-arrow-up-right-from-square"></em
+                        ></a>
                     </td>
                 </tr>
                 } }
@@ -76,7 +76,7 @@
             </tr>
         </thead>
         <tbody [ngStyle]="{ height: tableHeight + 'px' }" table-scroller (scrolled)="almostOnScreen()">
-            @for (associatedObject of resultObject.associatedObjects | slice : 0 : nrAssociatedObjectToShow; let i = $index; track associatedObject) { @if
+            @for (associatedObject of resultObject.associatedObjects | slice : 0 : nrAssociatedObjectToShow; track associatedObject) { @if
             (isAssociatedDomainObject(associatedObject)) {
             <tr>
                 <td class="w40">
@@ -86,11 +86,13 @@
                         [queryParams]="{ source: source, key: associatedObject.domain, type: 'domain' }"
                         target="_blank"
                     >
-                        {{ associatedObject.domain }}</a
-                    >
+                        {{ associatedObject.domain }} <em class="fa-light fa-arrow-up-right-from-square"></em
+                    ></a>
                 </td>
                 <td class="w60 right">
-                    <a class="link-color" [routerLink]="['/webupdates/modify', source, 'domain', associatedObject.domain]" target="_blank">Manage</a>
+                    <a class="link-color" [routerLink]="['/webupdates/modify', source, 'domain', associatedObject.domain]" target="_blank"
+                        >Manage<em class="fa-light fa-arrow-up-right-from-square"></em
+                    ></a>
                 </td>
             </tr>
             } }
