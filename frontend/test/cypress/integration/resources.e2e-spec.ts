@@ -138,7 +138,7 @@ describe('Resources', () => {
         it('should show ip usage for all IPv4 resources', () => {
             resourcesPage
                 .expectUsageToExist(true)
-                .expectUsageToContain('Total IP space', '3072')
+                .expectUsageToContain('Total Allocated PA Space', '3072')
                 .expectUsageToContain('Used', '2048')
                 .expectUsageToContain('Free / unallocated', '1024')
                 .expectResourceHealthCardInUsageToExist(true);
