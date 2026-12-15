@@ -25,16 +25,19 @@ export class HierarchyFlagsPanelComponent implements OnInit, OnChanges {
     isMobileView: boolean = PropertiesService.isMobileView();
 
     ngOnInit() {
-        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy ?? 'No');
+        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy);
     }
 
     ngOnChanges(): void {
-        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy ?? 'No');
+        this.hierarchyFlag = HierarchyFlagsService.idHierarchyFlagFromShort(this.queryParameters.hierarchy);
         this.countSelectedHierarchyFlags();
     }
 
     setHierarchyFlag(id: number) {
-        this.queryParameters.hierarchy = HierarchyFlagsService.hierarchyFlagMap[id].short;
+        const hierarchy = HierarchyFlagsService.hierarchyFlagMap[id].short;
+
+        this.queryParameters.hierarchy = id === 0 ? undefined : hierarchy;
+
         this.countSelectedHierarchyFlags();
     }
 
