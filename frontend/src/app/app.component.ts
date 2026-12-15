@@ -196,6 +196,8 @@ export class AppComponent implements OnInit, OnDestroy {
         const cleanParams = new URLSearchParams(window.location.search);
         cleanParams.delete('silentLoginFailed');
 
+        const fragment = window.location.hash ? window.location.hash.substring(1) : undefined;
+
         const path = window.location.pathname.replace('/db-web-ui/', '');
         const queryParams: Record<string, string> = {};
         cleanParams.forEach((value, key) => (queryParams[key] = value));
@@ -204,6 +206,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
         void this.router.navigate([path], {
             queryParams,
+            fragment,
             replaceUrl: true, // swaps the current history entry, same intent as Location.replaceState
         });
         return true;
