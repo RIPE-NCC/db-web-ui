@@ -24,9 +24,9 @@ describe('HierarchyFlagsPanelComponent', () => {
             reverseDomain: false,
         } as IQueryParameters;
 
-        vi.spyOn(HierarchyFlagsService, 'idHierarchyFlagFromShort').mockImplementation((shortVal: string) => {
+        vi.spyOn(HierarchyFlagsService, 'idHierarchyFlagFromShort').mockImplementation((shortVal: string | undefined) => {
             const map: Record<string, number> = { No: 0, l: 1, L: 2, m: 3, M: 4, x: 5 };
-            return map[shortVal] ?? 0;
+            return map[shortVal ?? 'No'] ?? 0;
         });
 
         (HierarchyFlagsService as any).hierarchyFlagMap = [
