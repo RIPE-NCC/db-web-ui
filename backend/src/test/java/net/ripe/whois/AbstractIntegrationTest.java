@@ -121,8 +121,6 @@ public abstract class AbstractIntegrationTest {
         System.setProperty("lir.billing.details.url", "https://my.prepdev.ripe.net/#/billing");
         System.setProperty("lir.gm.preferences.url", "https://my.prepdev.ripe.net/#/meetings/44529bcf-7f19-4dc9-8f76-b9043a3973dd");
         System.setProperty("lir.user.accounts.url", "https://my.prepdev.ripe.net/#/contacts");
-        System.setProperty("lir.tickets.url", "https://lirportal.prepdev.ripe.net/tickets/");
-        System.setProperty("lir.training.url", "https://lirportal.prepdev.ripe.net/training/");
         System.setProperty("lir.api.access.keys.url", "https://lirportal.prepdev.ripe.net/api/");
         System.setProperty("spring.profiles.active", "test-it");
         System.setProperty("git.commit.id.abbrev", "0");
