@@ -32,7 +32,7 @@ public class BaAppsControllerIntegrationTest extends AbstractIntegrationTest {
     @BeforeEach
     public void setup() throws IOException {
         keycloakIdPDummyService.registerUser("authorised",
-                new KeycloakIdPDummyService.FakeUser("ba-apps-user", "ba-apps@example.com", "idp-sid-ba-apps"));
+                new KeycloakIdPDummyService.FakeUser("ba-apps-user", "ba-apps-user-name","ba-apps@example.com", "idp-sid-ba-apps"));
     }
 
     @AfterEach

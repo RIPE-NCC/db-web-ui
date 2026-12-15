@@ -30,7 +30,7 @@ class ResourceTicketServiceCachedIntegrationTest extends AbstractIntegrationTest
     @BeforeEach
     public void mockRsng() {
         keycloakIdPDummyService.registerUser("authorised",
-                new KeycloakIdPDummyService.FakeUser("ba-apps-user", "ba-apps@example.com", "idp-sid-ba-apps"));
+                new KeycloakIdPDummyService.FakeUser("ba-apps-user", "ba-apps-user-name","ba-apps@example.com", "idp-sid-ba-apps"));
 
         when(rsngService.getMemberResources(anyLong())).thenReturn(getResource("mock/member-resources-100.json", MemberResources.class));
     }

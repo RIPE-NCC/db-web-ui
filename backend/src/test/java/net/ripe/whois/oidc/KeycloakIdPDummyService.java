@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class KeycloakIdPDummyService {
 
-    public record FakeUser(String subject, String email, String sid) {}
+    public record FakeUser(String subject, String name, String email, String sid) {}
 
     private final Map<String, FakeUser> usersByCode = new ConcurrentHashMap<>();
 
@@ -101,7 +101,9 @@ public class KeycloakIdPDummyService {
                     .audience(clientId)
                     .claim("sid", user.sid())
                     .claim("email", user.email())
+                    .claim("name", user.name())
                     .claim("preferred_username", user.subject())
+                    .claim("ripe_user_id", "testPhoto")
                     .issueTime(java.util.Date.from(Instant.now()))
                     .expirationTime(java.util.Date.from(Instant.now().plusSeconds(300)));
 

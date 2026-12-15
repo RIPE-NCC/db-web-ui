@@ -52,6 +52,9 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
     private static final long TOLERANCE_MS = Duration.ofMinutes(1).toMillis();
 
+    private static final String USER_INFO_URL = "/db-web-ui/api/user-oidc/me";
+
+
     @Autowired
     private HazelcastInstance hazelcastInstance;
     @Autowired
@@ -78,8 +81,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     void login_sendsPkce_and_populates_all_Caches() {
         // 1. Hit the login-start endpoint anonymously (no bearer token) so we don't
         // interfere with the OAuth2 flow with an unrelated auth header.
-        keycloakIdPDummyService.registerUser("test-code", new KeycloakIdPDummyService.FakeUser("test-user", "test.user@example.com", "idp" +
-                "-session-1"));
+        keycloakIdPDummyService.registerUser("test-code", new KeycloakIdPDummyService.FakeUser("test-user", "test-user-name","test.user@example.com", "idp-session-1"));
 
         final HttpEntity<Void> anonymousRequest = new HttpEntity<>(null, new HttpHeaders());
 
@@ -121,7 +123,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     void login_logout_login_again_populates_caches_each_time() {
         // 1. First login: caches are populated and share the same TTL
         keycloakIdPDummyService.registerUser("relogin-code-1",
-                new KeycloakIdPDummyService.FakeUser("relogin-user", "relogin@example.com", "idp-sid-relogin-1"));
+                new KeycloakIdPDummyService.FakeUser("relogin-user", "relogin-user-name", "relogin@example.com", "idp-sid-relogin-1"));
 
         final String sessionCookie1 = performFullLoginAndGetSessionCookie("relogin-code-1");
         final String sessionId1 = extractSessionId(sessionCookie1);
@@ -150,7 +152,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
 
         // 3. Login again: a new session, with the caches populated and the same TTL again
         keycloakIdPDummyService.registerUser("relogin-code-2",
-                new KeycloakIdPDummyService.FakeUser("relogin-user", "relogin@example.com", "idp-sid-relogin-2"));
+                new KeycloakIdPDummyService.FakeUser("relogin-user", "relogin-user-name", "relogin@example.com", "idp-sid-relogin-2"));
 
         final String sessionCookie2 = performFullLoginAndGetSessionCookie("relogin-code-2");
         final String sessionId2 = extractSessionId(sessionCookie2);
@@ -203,7 +205,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void subscribe_while_connected_then_cache_expires_triggers_push_event() throws Exception {
         keycloakIdPDummyService.registerUser("expiry-test-code",
-                new KeycloakIdPDummyService.FakeUser("expiry-user", "expiry@example.com", "idp-sid-expiry"));
+                new KeycloakIdPDummyService.FakeUser("expiry-user", "expiry-user-name", "expiry@example.com", "idp-sid-expiry"));
 
         final String sessionCookie = performFullLoginAndGetSessionCookie("expiry-test-code");
         final String sessionId = extractSessionId(sessionCookie);
@@ -235,7 +237,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void subscribe_after_cache_already_expired_triggers_immediate_expiration_event() throws Exception {
         keycloakIdPDummyService.registerUser("expiry-test-code-2",
-                new KeycloakIdPDummyService.FakeUser("expiry-user-2", "expiry2@example.com", "idp-sid-expiry-2"));
+                new KeycloakIdPDummyService.FakeUser("expiry-user-2", "expiry-user-name-2", "expiry2@example.com", "idp-sid-expiry-2"));
 
         final String sessionCookie = performFullLoginAndGetSessionCookie("expiry-test-code-2");
         final String sessionId = extractSessionId(sessionCookie);
@@ -264,9 +266,9 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void two_users_produce_two_separate_cacheEntries() {
         keycloakIdPDummyService.registerUser("user1-code",
-                new KeycloakIdPDummyService.FakeUser("user-one", "one@example.com", "idp-sid-1"));
+                new KeycloakIdPDummyService.FakeUser("user-one", "user-name-one", "one@example.com", "idp-sid-1"));
         keycloakIdPDummyService.registerUser("user2-code",
-                new KeycloakIdPDummyService.FakeUser("user-two", "two@example.com", "idp-sid-2"));
+                new KeycloakIdPDummyService.FakeUser("user-two", "user-two-name", "two@example.com", "idp-sid-2"));
 
         performFullLoginAndGetSessionCookie("user1-code");
         performFullLoginAndGetSessionCookie("user2-code");
@@ -285,7 +287,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
             TimeoutException {
 
         keycloakIdPDummyService.registerUser("bcl-test-code",
-                new KeycloakIdPDummyService.FakeUser("bcl-user", "bcl@example.com", "idp-sid-bcl"));
+                new KeycloakIdPDummyService.FakeUser("bcl-user", "bcl-user-name", "bcl@example.com", "idp-sid-bcl"));
 
         final String sessionCookie = performFullLoginAndGetSessionCookie("bcl-test-code");
         final String sessionId = extractSessionId(sessionCookie);
@@ -385,7 +387,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void authorized_request_when_idp_unreachable_returns_unauthorized() {
         keycloakIdPDummyService.registerUser("idp-down-code",
-                new KeycloakIdPDummyService.FakeUser("idp-down-user", "idp-down@example.com", "idp-sid-down"));
+                new KeycloakIdPDummyService.FakeUser("idp-down-user", "idp-down-name", "idp-down@example.com", "idp-sid-down"));
 
         // Log in normally first — succeeds, since login doesn't consult
         // authorizedClientManager at all
@@ -406,7 +408,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void authorized_request_when_idp_recovers_succeeds_again() {
         keycloakIdPDummyService.registerUser("idp-recovers-code",
-                new KeycloakIdPDummyService.FakeUser("idp-recovers-user", "idp-recovers@example.com", "idp-sid-recovers"));
+                new KeycloakIdPDummyService.FakeUser("idp-recovers-user", "idp-recovers-name", "idp-recovers@example.com","idp-sid-recovers"));
 
         final String sessionCookie = performFullLoginAndGetSessionCookie("idp-recovers-code");
 
@@ -433,7 +435,7 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void session_should_have_eight_hour_max_inactive_interval() {
         keycloakIdPDummyService.registerUser("timeout-test-code",
-                new KeycloakIdPDummyService.FakeUser("timeout-user", "timeout@example.com", "idp-sid-timeout"));
+                new KeycloakIdPDummyService.FakeUser("timeout-user", "timeout-user-name", "timeout@example.com", "idp-sid-timeout"));
 
         final String sessionCookie = performFullLoginAndGetSessionCookie("timeout-test-code");
         final String sessionId = extractSessionId(sessionCookie);
@@ -479,6 +481,39 @@ class OidcLoginFlowIntegrationTest extends AbstractIntegrationTest {
         assertThat(redirectLocation, containsString("idpError"));
         assertThat(redirectLocation, not(containsString("silentLoginFailed")));
         assertThat(redirectLocation, not(containsString("loginError")));
+    }
+
+    // Test Oidc user return.
+    @Test
+    void user_info_returns_internal_error_when_user_has_no_email() {
+        keycloakIdPDummyService.registerUser("no-email-code",
+                new KeycloakIdPDummyService.FakeUser("no-email-user", "idp-name-no-email", null, "idp-sid-no-email"));
+
+        final String sessionCookie = performFullLoginAndGetSessionCookie("no-email-code");
+
+        final ResponseEntity<String> response = getOidcMe(sessionCookie);
+
+        assertThat(response.getStatusCode().value(), is(500));
+        assertThat(response.getBody(), containsString("A required field is empty"));
+    }
+
+    @Test
+    void user_info_returns_OK_when_user_has_no_name() {
+        keycloakIdPDummyService.registerUser("no-name-code",
+                new KeycloakIdPDummyService.FakeUser("idp-subject-no-email", null,"no-name@test.net", "idp-sid-no-name"));
+
+        final String sessionCookie = performFullLoginAndGetSessionCookie("no-name-code");
+
+        final ResponseEntity<String> response = getOidcMe(sessionCookie);
+
+        assertThat(response.getStatusCode().value(), is(200));
+    }
+
+
+    private ResponseEntity<String> getOidcMe(final String sessionCookie) {
+        final HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.COOKIE, sessionCookie);
+        return get(getServerUrl() + USER_INFO_URL, String.class, new HttpEntity<>(null, headers));
     }
 
     private void assertAllCachesHaveSameExpirationTime(final String sessionId) {
