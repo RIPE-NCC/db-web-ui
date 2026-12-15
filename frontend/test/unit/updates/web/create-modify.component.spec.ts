@@ -105,11 +105,11 @@ describe('CreateModifyComponent', () => {
                 objectType: OBJECT_TYPE,
             };
 
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
 
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -151,9 +151,9 @@ describe('CreateModifyComponent', () => {
         it('should populate the ui based on object-type meta model and source', () => {
             const stateBefore = component.activatedRoute.snapshot.paramMap.get('objectName');
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toBeUndefined();
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toBeUndefined();
             expect(component.whoisResourcesService.getAllAttributesWithValueOnName(component.attributes, 'mnt-by')[0].value).toEqual('TEST-MNT');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual('RIPE');
 
             expect(component.activatedRoute.snapshot.paramMap.get('objectName')).toBe(stateBefore);
         });
@@ -162,10 +162,10 @@ describe('CreateModifyComponent', () => {
             const stateBefore = component.activatedRoute.snapshot.paramMap.get('objectName');
 
             component.submit();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toEqual('Mandatory attribute not set');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').value).toEqual('');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toEqual('Mandatory attribute not set');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.value).toEqual('');
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual('RIPE');
 
             expect(component.activatedRoute.snapshot.paramMap.get('objectName')).toBe(stateBefore);
         });
@@ -194,12 +194,12 @@ describe('CreateModifyComponent', () => {
             httpMock.expectOne({ method: 'POST', url: 'api/whois/RIPE/as-block' }).flush(DUMMY_RESPONSE);
             fixture.detectChanges();
 
-            const resp = component.messageStoreService.get('MY-AS-BLOCK');
+            const resp = component.messageStoreService.get<any>('MY-AS-BLOCK');
             expect(component.whoisResourcesService.getPrimaryKey(resp)).toEqual('MY-AS-BLOCK');
             const attrs = component.whoisResourcesService.validateAttributes(component.whoisResourcesService.getAttributes(resp));
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').value).toEqual('MY-AS-BLOCK');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.value).toEqual('MY-AS-BLOCK');
             expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[0].value).toEqual('TEST-MNT');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.value).toEqual('RIPE');
 
             await fixture.whenStable();
             expect(routerMock.navigateByUrl).toHaveBeenCalledWith('webupdates/display/RIPE/as-block/MY-AS-BLOCK?method=Create');
@@ -217,7 +217,7 @@ describe('CreateModifyComponent', () => {
             expect(component.alertsService.alerts.errors[0].plainText).toEqual('Creation of as-block failed, please see below for more details');
             expect(component.alertsService.alerts.errors[1].plainText).toEqual('Unrecognized source: INVALID_SOURCE');
             expect(component.alertsService.alerts.warnings[0].plainText).toEqual('Not authenticated');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toEqual(
                 "'MY-AS-BLOCK' is not valid for this object type",
             );
 
@@ -235,11 +235,11 @@ describe('CreateModifyComponent', () => {
             expect(component.alertsService.alerts.errors[0].plainText).toEqual('Creation of as-block failed, please see below for more details');
             expect(component.alertsService.alerts.errors[1].plainText).toEqual('Unrecognized source: INVALID_SOURCE');
             expect(component.alertsService.alerts.warnings[0].plainText).toEqual('Not authenticated');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toEqual(
                 "'MY-AS-BLOCK' is not valid for this object type",
             );
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').$$meta.$$disable).toEqual(true);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.$$meta!.$$disable).toEqual(true);
         });
 
         it('should duplicate attribute', () => {
@@ -389,11 +389,11 @@ describe('CreateModifyComponent', () => {
                 objectType: OBJECT_TYPE,
             };
 
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
 
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -465,11 +465,11 @@ describe('CreateModifyComponent', () => {
 
             expect(component.whoisResourcesService.getPrimaryKey(resp)).toEqual('193.0.7.231/32AS1299');
             let attrs = component.whoisResourcesService.getAttributes(resp);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'route').value).toEqual('193.0.7.231/32');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'origin').value).toEqual('AS1299');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'descr').value).toEqual('My descr');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'route')!.value).toEqual('193.0.7.231/32');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'origin')!.value).toEqual('AS1299');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'descr')!.value).toEqual('My descr');
             expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[0].value).toEqual('RIPE-NCC-MNT');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.value).toEqual('RIPE');
             expect(resp.errormessages.errormessage[0].severity).toEqual('Info');
             expect(resp.errormessages.errormessage[0].text).toEqual(
                 'Your object is still pending authorisation by a maintainer of the <strong>aut-num</strong> object ' +
@@ -496,11 +496,11 @@ describe('CreateModifyComponent', () => {
                 objectType: OBJECT_TYPE,
             };
 
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
 
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -525,11 +525,11 @@ describe('CreateModifyComponent', () => {
                 objectType: OBJECT_TYPE,
             };
 
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
 
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;

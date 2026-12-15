@@ -108,7 +108,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         expect(orgType.length).toEqual(1);
         expect(orgType[0].name).toEqual('org-type');
         expect(orgType[0].value).toEqual('OTHER');
-        expect(orgType[0].$$meta.$$disable).toBeTruthy();
+        expect(orgType[0].$$meta!.$$disable).toBeTruthy();
     });
 
     it('should NOT set default org-type before-edit organisation on Modify operation', () => {
@@ -124,7 +124,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         expect(orgType.length).toEqual(1);
         expect(orgType[0].name).toEqual('org-type');
         expect(orgType[0].value).toEqual('SOME_ORG_TYPE');
-        expect(orgType[0].$$meta.$$disable).toBeTruthy();
+        expect(orgType[0].$$meta!.$$disable).toBeTruthy();
     });
 
     it('should add empty abuse-c by default organisation before-edit organisation on Create operation', () => {
@@ -204,8 +204,8 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const mntByList = WhoisResourcesService.getAllAttributesOnName(after, 'mnt-by');
         expect(mntByList.length).toEqual(2);
-        expect(mntByList[0].$$meta.$$isLir).toBeTruthy();
-        expect(mntByList[1].$$meta.$$isLir).toBeTruthy();
+        expect(mntByList[0].$$meta!.$$isLir).toBeTruthy();
+        expect(mntByList[1].$$meta!.$$isLir).toBeTruthy();
     });
 
     it('should NOT flag as LIR attribute any mnt-by before-edit organisation on Modify operation for non-LIRs', () => {
@@ -219,8 +219,8 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const mntByList = WhoisResourcesService.getAllAttributesOnName(after, 'mnt-by');
         expect(mntByList.length).toEqual(2);
-        expect(mntByList[0].$$meta.$$isLir).toBeUndefined();
-        expect(mntByList[1].$$meta.$$isLir).toBeUndefined();
+        expect(mntByList[0].$$meta!.$$isLir).toBeUndefined();
+        expect(mntByList[1].$$meta!.$$isLir).toBeUndefined();
     });
 
     it('should flag address, phone, fax-no, e-mail and org-name as LIR attribute on Modify operation for LIRs', () => {
@@ -234,23 +234,23 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const address = WhoisResourcesService.getAllAttributesOnName(after, 'address');
         expect(address.length).toEqual(1);
-        expect(address[0].$$meta.$$isLir).toBeTruthy();
+        expect(address[0].$$meta!.$$isLir).toBeTruthy();
 
         const phone = WhoisResourcesService.getAllAttributesOnName(after, 'phone');
         expect(phone.length).toEqual(1);
-        expect(phone[0].$$meta.$$isLir).toBeTruthy();
+        expect(phone[0].$$meta!.$$isLir).toBeTruthy();
 
         const faxNumber = WhoisResourcesService.getAllAttributesOnName(after, 'fax-no');
         expect(faxNumber.length).toEqual(1);
-        expect(faxNumber[0].$$meta.$$isLir).toBeTruthy();
+        expect(faxNumber[0].$$meta!.$$isLir).toBeTruthy();
 
         const email = WhoisResourcesService.getAllAttributesOnName(after, 'e-mail');
         expect(email.length).toEqual(1);
-        expect(email[0].$$meta.$$isLir).toBeTruthy();
+        expect(email[0].$$meta!.$$isLir).toBeTruthy();
 
         const orgName = WhoisResourcesService.getAllAttributesOnName(after, 'org-name');
         expect(orgName.length).toEqual(1);
-        expect(orgName[0].$$meta.$$isLir).toBeTruthy();
+        expect(orgName[0].$$meta!.$$isLir).toBeTruthy();
     });
 
     it('should NOT flag address, phone, fax-no, e-mail and org-name as LIR attribute on Modify operation for non-LIRs', () => {
@@ -264,23 +264,23 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const address = WhoisResourcesService.getAllAttributesOnName(after, 'address');
         expect(address.length).toEqual(1);
-        expect(address[0].$$meta.$$isLir).toBeUndefined();
+        expect(address[0].$$meta!.$$isLir).toBeUndefined();
 
         const phone = WhoisResourcesService.getAllAttributesOnName(after, 'phone');
         expect(phone.length).toEqual(1);
-        expect(phone[0].$$meta.$$isLir).toBeUndefined();
+        expect(phone[0].$$meta!.$$isLir).toBeUndefined();
 
         const faxNumber = WhoisResourcesService.getAllAttributesOnName(after, 'fax-no');
         expect(faxNumber.length).toEqual(1);
-        expect(faxNumber[0].$$meta.$$isLir).toBeUndefined();
+        expect(faxNumber[0].$$meta!.$$isLir).toBeUndefined();
 
         const email = WhoisResourcesService.getAllAttributesOnName(after, 'e-mail');
         expect(email.length).toEqual(1);
-        expect(email[0].$$meta.$$isLir).toBeUndefined();
+        expect(email[0].$$meta!.$$isLir).toBeUndefined();
 
         const orgName = WhoisResourcesService.getAllAttributesOnName(after, 'org-name');
         expect(orgName.length).toEqual(1);
-        expect(orgName[0].$$meta.$$isLir).toBeUndefined();
+        expect(orgName[0].$$meta!.$$isLir).toBeUndefined();
     });
 
     it('should disable org on Modify operation for LIRs', () => {
@@ -294,7 +294,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const orgAttr = WhoisResourcesService.getAllAttributesOnName(after, 'org');
         expect(orgAttr.length).toEqual(1);
-        expect(orgAttr[0].$$meta.$$disable).toBeTruthy();
+        expect(orgAttr[0].$$meta!.$$disable).toBeTruthy();
     });
 
     it('should NOT disable org on Modify operation for non-LIRs', () => {
@@ -308,7 +308,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
 
         const orgAttr = WhoisResourcesService.getAllAttributesOnName(after, 'org');
         expect(orgAttr.length).toEqual(1);
-        expect(orgAttr[0].$$meta.$$disable).toBeUndefined();
+        expect(orgAttr[0].$$meta!.$$disable).toBeUndefined();
     });
 
     it('should NOT disable mnt-by before-edit organisation on Create operation', () => {
@@ -320,7 +320,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         const after = interceptor.beforeEdit('Create', 'RIPE', 'organisation', before, errors, warnings, infos);
 
         const mntByList = WhoisResourcesService.getAllAttributesOnName(after, 'mnt-by');
-        expect(mntByList[0].$$meta.$$disable).toBeUndefined();
+        expect(mntByList[0].$$meta!.$$disable).toBeUndefined();
     });
 
     it('should remove abuse-mailbox from organisation addable attributes when it is an LIR on Modify', () => {
@@ -377,7 +377,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         const attributes = interceptor.beforeEdit('Modify', 'RIPE', 'organisation', organisationSubject, errors, warnings, infos);
 
         const mntRef = whoisResourcesService.getSingleAttributeOnName(attributes, 'mnt-ref');
-        expect(mntRef.$$meta.$$disable).toBeTruthy();
+        expect(mntRef!.$$meta!.$$disable).toBeTruthy();
     });
 
     it('should NOT disable mnt-ref with non-ripe maintainers on modify', () => {
@@ -390,7 +390,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         const attributes = interceptor.beforeEdit('Modify', 'RIPE', 'organisation', organisationSubject, errors, warnings, infos);
 
         const mntRef = whoisResourcesService.getSingleAttributeOnName(attributes, 'mnt-ref');
-        expect(mntRef.$$meta.$$disable).toBeFalsy();
+        expect(mntRef!.$$meta!.$$disable).toBeFalsy();
     });
 
     it('should allow editing country attribute - modify', () => {
@@ -400,7 +400,7 @@ describe('ScreenLogicInterceptorService Organisation', () => {
         let infos: string[] = [];
         const attributes = interceptor.beforeEdit('Modify', 'RIPE', 'organisation', organisationSubject, errors, warnings, infos);
         const countryAttribute = whoisResourcesService.getSingleAttributeOnName(attributes, 'country');
-        expect(countryAttribute.$$meta.$$disable).toBeFalsy();
+        expect(countryAttribute!.$$meta!.$$disable).toBeFalsy();
     });
 
     it('should allow adding country attribute - create', () => {

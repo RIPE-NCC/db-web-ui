@@ -29,7 +29,7 @@ describe('PrefixService', () => {
             prefixService.findExistingDomainsForPrefix('prefix').subscribe({
                 next: (response) => {
                     expect(response[0]?.body).toBe('drx');
-                    expect(response[1].body).toBe('drM');
+                    expect(response[1]!.body).toBe('drM');
                 },
             });
             const drxReq = httpMock.expectOne({

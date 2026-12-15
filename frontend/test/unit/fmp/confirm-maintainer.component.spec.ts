@@ -209,7 +209,7 @@ describe('ConfirmMaintainerComponent', () => {
             },
         };
         mockEmailLinkService.update.mockReturnValue(of(responsePut));
-        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
         component.ngOnInit();
         fixture.detectChanges();
         component.associate();

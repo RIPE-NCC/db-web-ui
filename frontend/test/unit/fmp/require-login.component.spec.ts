@@ -53,7 +53,7 @@ describe('RequireLoginComponent', () => {
 
         it('should extract return url for forgot maintainer page', () => {
             vi.spyOn(queryParamMock, 'has').mockReturnValue(true);
-            vi.spyOn(queryParamMock, 'get').mockImplementation((p) => {
+            vi.spyOn(queryParamMock, 'get').mockImplementation((p): any => {
                 switch (p) {
                     case 'mntnerKey':
                         return 'mnt-key';
@@ -68,7 +68,7 @@ describe('RequireLoginComponent', () => {
 
         it('should extract return url for forgot maintainer page with voluntary undefined', () => {
             vi.spyOn(queryParamMock, 'has').mockReturnValue(true);
-            vi.spyOn(queryParamMock, 'get').mockImplementation((p) => {
+            vi.spyOn(queryParamMock, 'get').mockImplementation((p): any => {
                 switch (p) {
                     case 'mntnerKey':
                         return 'mnt-key';
@@ -84,7 +84,7 @@ describe('RequireLoginComponent', () => {
 
         it('should extract return url for forgot maintainer page with voluntary false', () => {
             vi.spyOn(queryParamMock, 'has').mockReturnValue(true);
-            vi.spyOn(queryParamMock, 'get').mockImplementation((p) => {
+            vi.spyOn(queryParamMock, 'get').mockImplementation((p): any => {
                 switch (p) {
                     case 'mntnerKey':
                         return 'mnt-key';

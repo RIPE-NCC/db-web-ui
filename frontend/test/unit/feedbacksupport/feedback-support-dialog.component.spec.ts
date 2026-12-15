@@ -67,13 +67,13 @@ describe('FeedbackSupportDialogComponent', () => {
         const allItems = fixture.debugElement.queryAll(By.css('mat-list-item'));
         expect(allItems).toHaveLength(2);
 
-        const windowMock = vi.spyOn(window, 'open').mockReturnValue(undefined);
+        const windowMock = vi.spyOn(window, 'open').mockReturnValue(undefined!);
         allItems[0].triggerEventHandler('click', null);
         expect(windowMock).toHaveBeenCalled();
         expect(dialogRef.close).toHaveBeenCalledTimes(1);
 
         const livechat = document.createElement('live-chat');
-        const dispatchMock = vi.spyOn(livechat, 'dispatchEvent').mockReturnValue(undefined);
+        const dispatchMock = vi.spyOn(livechat, 'dispatchEvent').mockReturnValue(undefined!);
         document.body.appendChild(livechat);
         allItems[1].triggerEventHandler('click', null);
         expect(dispatchMock).toHaveBeenCalledWith(new Event('live-chat-open'));

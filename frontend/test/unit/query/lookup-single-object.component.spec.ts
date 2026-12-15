@@ -38,7 +38,7 @@ describe('LookupSingleObjectComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(LookupSingleObjectComponent);
         component = fixture.componentInstance;
-        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
     });
 
     it('should create', () => {

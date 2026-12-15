@@ -421,7 +421,7 @@ describe('WhoisResourcesService', () => {
     });
 
     it('should read from attributes', () => {
-        expect(whoisResourcesService.validateAttributes(null)).toEqual([]);
+        expect(whoisResourcesService.validateAttributes(null!)).toEqual([]);
 
         const whoisAttributes = whoisResourcesService.validateAttributes([
             { name: 'as-block', value: 'a' },
@@ -452,11 +452,11 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'd' },
         ]);
 
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block').value).toEqual('a');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by').value).toEqual(null);
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block')!.value).toEqual('a');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by')!.value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[0].value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[1].value).toEqual('c');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source').value).toEqual('d');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source')!.value).toEqual('d');
 
         // has side effects
         expect(whoisResourcesService.setSingleAttributeOnName(whoisAttributes, 'source', 'RIPE')).toEqual([
@@ -466,11 +466,11 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'RIPE' },
         ]);
 
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block').value).toEqual('a');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by').value).toEqual(null);
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block')!.value).toEqual('a');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by')!.value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[0].value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[1].value).toEqual('c');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source').value).toEqual('RIPE');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source')!.value).toEqual('RIPE');
     });
 
     it('should adjust attributes', () => {
@@ -481,11 +481,11 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'd' },
         ]);
 
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block').value).toEqual('a');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by').value).toEqual(null);
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block')!.value).toEqual('a');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by')!.value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[0].value).toEqual(null);
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[1].value).toEqual('c');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source').value).toEqual('d');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source')!.value).toEqual('d');
 
         // has side effects
         expect(whoisResourcesService.setSingleAttributeOnName(whoisAttributes, 'mnt-by', 'TEST-MNT')).toEqual([
@@ -495,11 +495,11 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'd' },
         ]);
 
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block').value).toEqual('a');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by').value).toEqual('TEST-MNT');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'as-block')!.value).toEqual('a');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'mnt-by')!.value).toEqual('TEST-MNT');
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[0].value).toEqual('TEST-MNT');
         expect(WhoisResourcesService.getAllAttributesOnName(whoisAttributes, 'mnt-by')[1].value).toEqual('c');
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source').value).toEqual('d');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisAttributes, 'source')!.value).toEqual('d');
     });
 
     it('should merge two attribute lists', () => {
@@ -581,10 +581,10 @@ describe('WhoisResourcesService', () => {
         expect(whoisResourcesService.validateWithoutSettingErrors(attrs)).toEqual(true);
 
         expect(whoisResourcesService.validate(attrs)).toEqual(true);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.$$error).toEqual(undefined);
         expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[0].$$error).toEqual(undefined);
         expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[1].$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.$$error).toEqual(undefined);
     });
 
     it('should accept a correct object with second multiple null', () => {
@@ -598,10 +598,10 @@ describe('WhoisResourcesService', () => {
         expect(whoisResourcesService.validateWithoutSettingErrors(attrs)).toEqual(true);
 
         expect(whoisResourcesService.validate(attrs)).toEqual(true);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.$$error).toEqual(undefined);
         expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[0].$$error).toEqual(undefined);
         expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[1].$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.$$error).toEqual(undefined);
     });
 
     it('should detect missing single mandatory attribute', () => {
@@ -615,9 +615,9 @@ describe('WhoisResourcesService', () => {
         expect(whoisResourcesService.validateWithoutSettingErrors(attrs)).toEqual(false);
 
         expect(whoisResourcesService.validate(attrs)).toEqual(false);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').$$error).toEqual('Mandatory attribute not set');
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by').$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.$$error).toEqual('Mandatory attribute not set');
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by')!.$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.$$error).toEqual(undefined);
     });
 
     it('should detect missing multiple mandatory attribute', () => {
@@ -630,9 +630,9 @@ describe('WhoisResourcesService', () => {
         expect(whoisResourcesService.validateWithoutSettingErrors(attrs)).toEqual(false);
 
         expect(whoisResourcesService.validate(attrs)).toEqual(false);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by').$$error).toEqual('Mandatory attribute not set');
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by')!.$$error).toEqual('Mandatory attribute not set');
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.$$error).toEqual(undefined);
     });
 
     it('should detect missing multiple mandatory attribute', () => {
@@ -641,12 +641,12 @@ describe('WhoisResourcesService', () => {
             { name: 'mnt-by', value: null, $$error: 'my error', $$meta: { $$idx: 1, $$mandatory: true, $$multiple: true } },
             { name: 'source', value: 'd', $$error: 'my error', $$meta: { $$idx: 2, $$mandatory: true, $$multiple: false } },
         ]);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by').$$error).toEqual('my error');
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by')!.$$error).toEqual('my error');
 
         whoisResourcesService.clearErrors(attrs);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by').$$error).toEqual(undefined);
-        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source').$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'mnt-by')!.$$error).toEqual(undefined);
+        expect(whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.$$error).toEqual(undefined);
     });
 
     it('should detact if an attribute can be added', () => {
@@ -685,17 +685,17 @@ describe('WhoisResourcesService', () => {
             { name: 'source', value: 'g', $$meta: { $$mandatory: true, $$multiple: false } },
         ]);
 
-        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'person'))).toBe(false);
+        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'person')!)).toBe(false);
 
         expect(whoisResourcesService.canAttributeBeRemoved(attrs, WhoisResourcesService.getAllAttributesOnName(attrs, 'address')[0])).toBeTruthy();
         expect(whoisResourcesService.canAttributeBeRemoved(attrs, WhoisResourcesService.getAllAttributesOnName(attrs, 'address')[1])).toBeTruthy();
 
         expect(whoisResourcesService.canAttributeBeRemoved(attrs, WhoisResourcesService.getAllAttributesOnName(attrs, 'phone')[0])).toBe(false);
-        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'nic-hdl'))).toBe(false);
+        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'nic-hdl')!)).toBe(false);
 
-        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'last-modified'))).toBeTruthy();
+        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'last-modified')!)).toBeTruthy();
 
-        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'source'))).toBe(false);
+        expect(whoisResourcesService.canAttributeBeRemoved(attrs, whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!)).toBe(false);
     });
 
     it('should allow certain attrs to be empty but remove all others', () => {

@@ -104,7 +104,7 @@ describe('ResourcesDataService', () => {
         });
 
         const req = httpMock.expectOne({ method: 'GET', url: `api/ba-apps/resources/${TEST_ORG_ID}/${TEST_RESOURCE}` });
-        req.error(null);
+        req.error(null!);
 
         expect(req.request.method).toBe('GET');
     });

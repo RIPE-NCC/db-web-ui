@@ -53,7 +53,7 @@ describe('LookupComponent', () => {
             component.ngOnChanges();
             expect(component.header).toEqual(true);
             expect(component.abuseContactSuspected).toEqual(true);
-            expect(component.whoisObject['abuse-contact']['org-id'] !== '').toEqual(true);
+            expect(component.whoisObject['abuse-contact']!['org-id'] !== '').toEqual(true);
         });
 
         it('with abuse headers but without suspected org-id', () => {
@@ -63,7 +63,7 @@ describe('LookupComponent', () => {
             expect(component.abuseContactFound).toEqual(true);
             expect(component.header).toEqual(true);
             expect(component.abuseContactSuspected).toEqual(true);
-            expect(component.whoisObject['abuse-contact']['org-id'] !== '').toEqual(false);
+            expect(component.whoisObject['abuse-contact']!['org-id'] !== '').toEqual(false);
         });
     });
 

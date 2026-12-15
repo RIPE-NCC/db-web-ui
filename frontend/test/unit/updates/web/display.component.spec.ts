@@ -149,9 +149,9 @@ describe('DisplayComponent', () => {
 
         expectUserInfo(true);
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').value).toBe(OBJECT_NAME);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.value).toBe(OBJECT_NAME);
         expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].value).toEqual(MNTNER);
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual(SOURCE);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual(SOURCE);
 
         // FIXME ?
         // expect(routerMock.navigate).toHaveBeenCalledWith(["webupdates/select"]);
@@ -171,9 +171,9 @@ describe('DisplayComponent', () => {
             })
             .flush(objectToDisplay);
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').value).toBe(OBJECT_NAME);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.value).toBe(OBJECT_NAME);
         expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].value).toEqual(MNTNER);
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual(SOURCE);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual(SOURCE);
 
         // FIXME ?
         // expect($state.current.name).toBe("webupdates.select");
@@ -397,9 +397,9 @@ describe('DisplayComponent with object containing slash', () => {
             })
             .flush(objectToDisplay);
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'route').value).toBe(OBJECT_NAME);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'route')!.value).toBe(OBJECT_NAME);
         expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].value).toEqual(MNTNER);
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual(SOURCE);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual(SOURCE);
     });
 
     it('should navigate to modify', () => {
@@ -550,14 +550,14 @@ describe('DisplayComponent for RIPE-NONAUTH aut-num object', () => {
 
         httpMock.expectOne({ method: 'GET', url: 'api/whois/RIPE-NONAUTH/aut-num/AS9777?unfiltered=true' }).flush(objectToDisplay);
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'aut-num').value).toBe(OBJECT_NAME);
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'mnt-by').value).toEqual(MNTNER);
-        const attrMnt: IAttributeModel = component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'mnt-by');
-        expect(attrMnt.link.href).toEqual('webupdates/display/RIPE/mntner/TEST-MNT');
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'admin-c').value).toBe(ADMINC);
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'admin-c').link.href).toBe(
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'aut-num')!.value).toBe(OBJECT_NAME);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'mnt-by')!.value).toEqual(MNTNER);
+        const attrMnt: IAttributeModel = component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'mnt-by')!;
+        expect(attrMnt.link!.href).toEqual('webupdates/display/RIPE/mntner/TEST-MNT');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'admin-c')!.value).toBe(ADMINC);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'admin-c')!.link!.href).toBe(
             'webupdates/display/RIPE/person/TSTADMINC-RIPE',
         );
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual(SOURCE);
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual(SOURCE);
     });
 });

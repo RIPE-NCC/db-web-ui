@@ -56,7 +56,7 @@ describe('QueryService', () => {
         const searchQp = { ...qp, queryText: 'ripe' };
 
         queryService.searchWhoisObjects(searchQp, 0).subscribe((resp) => {
-            expect(resp.errormessages.errormessage[0].text).toContain('Please use the Versions button in the query response.');
+            expect(resp.errormessages!.errormessage[0].text).toContain('Please use the Versions button in the query response.');
         });
 
         const req = httpMock.expectOne((r) => r.url === 'api/whois/search');
@@ -71,8 +71,8 @@ describe('QueryService', () => {
     });
 
     it('should generate a link for text search', () => {
-        qp.types = null;
-        qp.inverse = null;
+        qp.types = null!;
+        qp.inverse = null!;
         qp.hierarchy = '';
         qp.reverseDomain = false;
         qp.doNotRetrieveRelatedObjects = false;

@@ -87,9 +87,9 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
     });
 
     it('should load the maintainer attributes', () => {
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'upd-to').value).toEqual('tdacruzper@ripe.net');
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'auth').value).toEqual('SSO tdacruzper@ripe.net');
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'source').value).toEqual('RIPE');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'upd-to')!.value).toEqual('tdacruzper@ripe.net');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'auth')!.value).toEqual('SSO tdacruzper@ripe.net');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'source')!.value).toEqual('RIPE');
     });
 
     it('should add admin-c to the maintainer attributes', () => {
@@ -98,11 +98,11 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
         component.maintainerAttributes = component.whoisResourcesService.removeNullAttributes(component.maintainerAttributes);
         component.maintainerAttributes = component.whoisResourcesService.validateAttributes(component.maintainerAttributes);
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c').value).toEqual('some-admin-c');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c')!.value).toEqual('some-admin-c');
     });
 
     it('should remove admin-c from the maintainer attributes', () => {
-        component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c').value = 'first-admin';
+        component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c')!.value = 'first-admin';
         component.maintainerAttributes = component.whoisResourcesService.addAttributeAfterType(
             component.maintainerAttributes,
             { name: 'admin-c', value: 'some-admin-c' },
@@ -111,7 +111,7 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
 
         component.onAdminCRemoved({ key: 'first-admin' });
 
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c').value).toEqual('some-admin-c');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.maintainerAttributes, 'admin-c')!.value).toEqual('some-admin-c');
     });
 
     it('should set default upd-to info for the self maintained maintainer when submitting', () => {
@@ -123,7 +123,7 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
 
         component.submit();
 
-        expect(updTo.value).toEqual('tdacruzper@ripe.net');
+        expect(updTo!.value).toEqual('tdacruzper@ripe.net');
 
         component.submit();
         fixture.detectChanges();
@@ -139,7 +139,7 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
 
         component.submit();
 
-        expect(updTo.value).toEqual('SSO tdacruzper@ripe.net');
+        expect(updTo!.value).toEqual('SSO tdacruzper@ripe.net');
     });
 
     it('should set mntner value to mnt-by for the self maintained maintainer when submitting', () => {
@@ -152,7 +152,7 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
 
         component.submit();
 
-        expect(mntBy.value).toEqual('SOME-MNT');
+        expect(mntBy!.value).toEqual('SOME-MNT');
     });
 
     it('should set source from the params when submitting', () => {
@@ -163,7 +163,7 @@ describe('CreateSelfMaintainedMaintainerComponent', () => {
 
         component.submit();
 
-        expect(updTo.value).toEqual(SOURCE);
+        expect(updTo!.value).toEqual(SOURCE);
     });
 
     it('should create the maintainer', () => {

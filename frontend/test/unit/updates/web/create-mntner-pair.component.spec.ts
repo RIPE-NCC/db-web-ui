@@ -112,13 +112,13 @@ describe('CreateMntnerPairComponent', () => {
         it('should validate before submitting', () => {
             component.submit();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
 
@@ -136,18 +136,18 @@ describe('CreateMntnerPairComponent', () => {
             component.submit();
             fixture.detectChanges();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person').value).toBe(PERSON_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail').value).toBe('test@ripe.net');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person')!.value).toBe(PERSON_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail')!.value).toBe('test@ripe.net');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source')!.value).toEqual(SOURCE);
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth').value).toEqual('SSO ' + SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to').value).toEqual(SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth')!.value).toEqual('SSO ' + SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to')!.value).toEqual(SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source')!.value).toEqual(SOURCE);
             expect(component.isFormValid()).toBe(true);
 
             httpMock
@@ -157,12 +157,12 @@ describe('CreateMntnerPairComponent', () => {
 
             const cachedPerson = component.whoisResourcesService.validateWhoisResources(component.messageStoreService.get(PERSON_UID));
             const personAttrs = component.whoisResourcesService.getAttributes(cachedPerson);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(personAttrs, 'person').value).toEqual(PERSON_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(personAttrs, 'nic-hdl').value).toEqual(PERSON_UID);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(personAttrs, 'person')!.value).toEqual(PERSON_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(personAttrs, 'nic-hdl')!.value).toEqual(PERSON_UID);
 
-            const cachedMntner = component.messageStoreService.get(MNTNER_NAME);
+            const cachedMntner = component.messageStoreService.get<any>(MNTNER_NAME);
             const mntnerAttrs = component.whoisResourcesService.getAttributes(cachedMntner);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(mntnerAttrs, 'mntner').value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(mntnerAttrs, 'mntner')!.value).toEqual(MNTNER_NAME);
 
             expect(routerMock.navigateByUrl).toHaveBeenCalledWith('webupdates/display/RIPE/person/tt-ripe/mntner/TEST71-MNT');
         });
@@ -178,18 +178,18 @@ describe('CreateMntnerPairComponent', () => {
 
             component.submit();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person').value).toBe(PERSON_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail').value).toEqual('test@ripe.net');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'person')!.value).toBe(PERSON_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail')!.value).toEqual('test@ripe.net');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source')!.value).toEqual(SOURCE);
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth').value).toEqual('SSO ' + SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to').value).toEqual(SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth')!.value).toEqual('SSO ' + SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to')!.value).toEqual(SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source')!.value).toEqual(SOURCE);
 
             httpMock
                 .expectOne({ method: 'POST', url: 'api/whois-internal/api/mntner-pair/' + SOURCE + '/person' })
@@ -204,7 +204,7 @@ describe('CreateMntnerPairComponent', () => {
             );
             expect(component.alertsService.alerts.errors[1].plainText).toEqual('Unrecognized source: INVALID_SOURCE');
             expect(component.alertsService.alerts.warnings[0].plainText).toEqual('Not authenticated');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.$$error).toEqual(
                 `"${MNTNER_NAME}" is not valid for this object type`,
             );
         });
@@ -283,13 +283,13 @@ describe('CreateMntnerPairComponent', () => {
         it('should validate before submitting', () => {
             component.submit();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.$$error).toEqual(
                 'Mandatory attribute not set',
             );
 
@@ -309,32 +309,32 @@ describe('CreateMntnerPairComponent', () => {
             component.submit();
             await fixture.detectChanges();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role').value).toBe(ROLE_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail').value).toBe(ROLE_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role')!.value).toBe(ROLE_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'e-mail')!.value).toBe(ROLE_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source')!.value).toEqual(SOURCE);
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth').value).toEqual('SSO ' + SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to').value).toEqual(SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth')!.value).toEqual('SSO ' + SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to')!.value).toEqual(SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source')!.value).toEqual(SOURCE);
 
             httpMock
                 .expectOne({ method: 'POST', url: 'api/whois-internal/api/mntner-pair/RIPE/role' })
                 .flush(component.whoisResourcesService.validateWhoisResources(ROLE_MNTNER_PAIR_DUMMY));
             await fixture.whenStable();
 
-            const cachedPerson = component.messageStoreService.get('TSTADMINC-RIPE');
+            const cachedPerson = component.messageStoreService.get<any>('TSTADMINC-RIPE');
             const roleAttrs = component.whoisResourcesService.getAttributes(cachedPerson);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(roleAttrs, 'role').value).toEqual(ROLE_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(roleAttrs, 'nic-hdl').value).toEqual('TSTADMINC-RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(roleAttrs, 'role')!.value).toEqual(ROLE_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(roleAttrs, 'nic-hdl')!.value).toEqual('TSTADMINC-RIPE');
 
-            const cachedMntner = component.messageStoreService.get(MNTNER_NAME);
+            const cachedMntner = component.messageStoreService.get<any>(MNTNER_NAME);
             const mntnerAttrs = component.whoisResourcesService.getAttributes(cachedMntner);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(mntnerAttrs, 'mntner').value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(mntnerAttrs, 'mntner')!.value).toEqual(MNTNER_NAME);
 
             expect(routerMock.navigateByUrl).toHaveBeenCalledWith('webupdates/display/RIPE/role/TSTADMINC-RIPE/mntner/TEST71-MNT');
         });
@@ -349,17 +349,17 @@ describe('CreateMntnerPairComponent', () => {
 
             component.submit();
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role').value).toBe(ROLE_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'role')!.value).toBe(ROLE_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'nic-hdl')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.objectTypeAttributes, 'source')!.value).toEqual(SOURCE);
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth').value).toEqual('SSO ' + SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c').value).toEqual('AUTO-1');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to').value).toEqual(SSO_EMAIL);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by').value).toEqual(MNTNER_NAME);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source').value).toEqual(SOURCE);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'auth')!.value).toEqual('SSO ' + SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'admin-c')!.value).toEqual('AUTO-1');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'upd-to')!.value).toEqual(SSO_EMAIL);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mnt-by')!.value).toEqual(MNTNER_NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'source')!.value).toEqual(SOURCE);
 
             httpMock
                 .expectOne({ method: 'POST', url: 'api/whois-internal/api/mntner-pair/' + SOURCE + '/role' })
@@ -372,7 +372,7 @@ describe('CreateMntnerPairComponent', () => {
 
             expect(component.alertsService.alerts.errors[0].plainText).toEqual('Unrecognized source: INVALID_SOURCE');
             expect(component.alertsService.alerts.warnings[0].plainText).toEqual('Not authenticated');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.mntnerAttributes, 'mntner')!.$$error).toEqual(
                 `"${MNTNER_NAME}" is not valid for this object type`,
             );
         });

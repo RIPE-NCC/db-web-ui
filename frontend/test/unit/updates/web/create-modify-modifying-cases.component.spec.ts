@@ -223,11 +223,11 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 objectName: NAME,
             };
 
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
 
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -266,14 +266,14 @@ describe('CreateModifyComponent with modifying test cases', () => {
         it('should populate the ui based on object-type meta model and source', () => {
             const stateBefore = component.activatedRoute.snapshot.paramMap.get('objectName');
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toBeUndefined();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').value).toEqual(NAME);
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toBeUndefined();
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.value).toEqual(NAME);
 
             expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].$$error).toBeUndefined();
             expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].value).toEqual('TEST-MNT');
 
             expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'source')[0].$$error).toBeUndefined();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual('RIPE');
 
             expect(component.activatedRoute.snapshot.paramMap.get('objectName')).toBe(stateBefore);
         });
@@ -284,14 +284,14 @@ describe('CreateModifyComponent with modifying test cases', () => {
             component.whoisResourcesService.setSingleAttributeOnName(component.attributes, 'as-block', null);
 
             component.submit();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toEqual('Mandatory attribute not set');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').value).toBeNull();
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toEqual('Mandatory attribute not set');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.value).toBeNull();
 
             expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].$$error).toBeUndefined();
             expect(WhoisResourcesService.getAllAttributesOnName(component.attributes, 'mnt-by')[0].value).toEqual('TEST-MNT');
 
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').$$error).toBeUndefined();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.$$error).toBeUndefined();
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'source')!.value).toEqual('RIPE');
 
             expect(component.activatedRoute.snapshot.paramMap.get('objectName')).toBe(stateBefore);
         });
@@ -316,12 +316,12 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 },
             });
 
-            const resp = component.messageStoreService.get('MY-AS-BLOCK');
+            const resp = component.messageStoreService.get<any>('MY-AS-BLOCK');
             expect(component.whoisResourcesService.getPrimaryKey(resp)).toEqual('MY-AS-BLOCK');
             const attrs = component.whoisResourcesService.getAttributes(resp);
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block').value).toEqual('MY-AS-BLOCK');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'as-block')!.value).toEqual('MY-AS-BLOCK');
             expect(WhoisResourcesService.getAllAttributesOnName(attrs, 'mnt-by')[0].value).toEqual('TEST-MNT');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source').value).toEqual('RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(attrs, 'source')!.value).toEqual('RIPE');
 
             expect(routerMock.navigateByUrl).toHaveBeenCalledWith('webupdates/display/RIPE/as-block/MY-AS-BLOCK?method=Modify');
         });
@@ -378,7 +378,7 @@ describe('CreateModifyComponent with modifying test cases', () => {
             expect(component.alertsService.alerts.errors[0].plainText).toEqual('Update of as-block failed, please see below for more details');
             expect(component.alertsService.alerts.errors[1].plainText).toEqual('Unrecognized source: INVALID_SOURCE');
             expect(component.alertsService.alerts.warnings[0].plainText).toEqual('Not authenticated');
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block').$$error).toEqual(
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'as-block')!.$$error).toEqual(
                 '"MY-AS-BLOCK" is not valid for this object type',
             );
 
@@ -423,10 +423,10 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 objectType: OBJECT_TYPE,
                 objectName: NAME,
             };
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -468,10 +468,10 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 objectType: OBJECT_TYPE,
                 objectName: NAME,
             };
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -509,10 +509,10 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 objectType: OBJECT_TYPE,
                 objectName: NAME,
             };
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;
@@ -535,7 +535,7 @@ describe('CreateModifyComponent with modifying test cases', () => {
             const attrAbuseC = component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c');
             component.createRoleForAbuseCAttribute(attrAbuseC);
             await fixture.whenStable();
-            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c').value).toBe('TEST01-RIPE');
+            expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c')!.value).toBe('TEST01-RIPE');
         });
 
         it('should populate component.roleForAbuseC', async () => {
@@ -563,10 +563,10 @@ describe('CreateModifyComponent with modifying test cases', () => {
                 objectType: OBJECT_TYPE,
                 objectName: NAME,
             };
-            vi.spyOn(paramMapMock, 'get').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'get').mockImplementation((param: any) => {
                 return params[param] ?? null;
             });
-            vi.spyOn(paramMapMock, 'has').mockImplementation((param: string) => {
+            vi.spyOn(paramMapMock, 'has').mockImplementation((param: any) => {
                 return param in params;
             });
             component = fixture.componentInstance;

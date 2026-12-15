@@ -97,7 +97,7 @@ describe('BannerComponent', () => {
 
     describe('navigateToButtonUrl', () => {
         beforeEach(() => {
-            vi.spyOn(window, 'open').mockReturnValue(undefined);
+            vi.spyOn(window, 'open').mockReturnValue(undefined!);
         });
 
         it('should do nothing if buttonUrl is not set', () => {

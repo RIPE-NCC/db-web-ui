@@ -56,7 +56,7 @@ describe('ApiKeysComponent', () => {
             providers: [
                 provideNativeDateAdapter(),
                 { provide: PropertiesService, useValue: properties },
-                { provide: ApiKeysService, useValue: apiKeysServiceMock },
+                { provide: ApiKeysService, useValue: apiKeysServiceMock! },
                 { provide: RestService, useValue: {} },
                 { provide: AlertsService, useValue: alertsServiceMock },
                 { provide: MatDialog, useValue: matDialogMock },

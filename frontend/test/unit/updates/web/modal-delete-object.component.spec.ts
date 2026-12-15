@@ -194,9 +194,9 @@ describe('ModalDeleteObjectComponent undeletable object', () => {
     it('should select referencesInfo if any', async () => {
         await componentFixture.whenStable();
 
-        expect(modalDeleteObjectComponent.incomingReferences.length).toEqual(1);
-        expect(modalDeleteObjectComponent.incomingReferences[0].objectType).toEqual('person');
-        expect(modalDeleteObjectComponent.incomingReferences[0].primaryKey).toEqual('METST-RIPE');
+        expect(modalDeleteObjectComponent.incomingReferences!.length).toEqual(1);
+        expect(modalDeleteObjectComponent.incomingReferences![0].objectType).toEqual('person');
+        expect(modalDeleteObjectComponent.incomingReferences![0].primaryKey).toEqual('METST-RIPE');
     });
 
     it('should decide that object cannot be deleted ', async () => {
@@ -285,11 +285,11 @@ describe('ModalDeleteObjectComponent deleteable object ', () => {
     it('should select referencesInfo if any', async () => {
         await componentFixture.whenStable();
 
-        expect(modalDeleteObjectComponent.incomingReferences.length).toEqual(2);
-        expect(modalDeleteObjectComponent.incomingReferences[0].objectType).toEqual('mntner');
-        expect(modalDeleteObjectComponent.incomingReferences[0].primaryKey).toEqual('TEST-MNT');
-        expect(modalDeleteObjectComponent.incomingReferences[1].objectType).toEqual('person');
-        expect(modalDeleteObjectComponent.incomingReferences[1].primaryKey).toEqual('METST-RIPE');
+        expect(modalDeleteObjectComponent.incomingReferences!.length).toEqual(2);
+        expect(modalDeleteObjectComponent.incomingReferences![0].objectType).toEqual('mntner');
+        expect(modalDeleteObjectComponent.incomingReferences![0].primaryKey).toEqual('TEST-MNT');
+        expect(modalDeleteObjectComponent.incomingReferences![1].objectType).toEqual('person');
+        expect(modalDeleteObjectComponent.incomingReferences![1].primaryKey).toEqual('METST-RIPE');
     });
 
     it('should decide that object can be deleted ', async () => {

@@ -151,7 +151,7 @@ describe('Tree', () => {
                 type: ObjectTypesEnum.AUT_NUM,
                 status: 'ALLOCATED',
                 asname: 'EXAMPLE-AS',
-                netname: undefined,
+                netname: undefined!,
                 usage: {
                     used: 1,
                     total: 1,
@@ -313,7 +313,7 @@ describe('Tree', () => {
 
             mockMoreSpecificsService.getSpecifics.mockReturnValue(
                 of({
-                    resources: undefined,
+                    resources: undefined!,
                     totalNumberOfResources: 0,
                     filteredSize: 0,
                 } as IMoreSpecificsApiResult),

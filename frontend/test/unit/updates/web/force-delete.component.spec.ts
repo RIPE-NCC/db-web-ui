@@ -20,7 +20,7 @@ let queryParamMock: ParamMap;
 
 const createParams = (source: string, objectType: string, objectName: string) => {
     const params: Record<string, string> = { source, objectType, objectName };
-    vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name] || undefined);
+    vi.spyOn(paramMapMock, 'get').mockImplementation((name: string) => params[name] || undefined!);
 };
 
 describe('ForceDeleteComponent', () => {
@@ -152,9 +152,9 @@ describe('ForceDeleteComponent', () => {
 
         await expectHttpCalls();
 
-        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'inetnum').value).toBe(INETNUM);
-        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'descr').value).toEqual('description');
-        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'source').value).toEqual(SOURCE);
+        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'inetnum')!.value).toBe(INETNUM);
+        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'descr')!.value).toEqual('description');
+        expect(whoisResourcesService.getSingleAttributeOnName(forceDeleteComponent.object.attributes, 'source')!.value).toEqual(SOURCE);
     });
 
     it('should transition to display state if cancel is pressed', async () => {
@@ -178,14 +178,14 @@ describe('ForceDeleteComponent', () => {
     });
 
     it('should show error on missing object key', () => {
-        createParams(SOURCE, 'inetnum', undefined);
+        createParams(SOURCE, 'inetnum', undefined!);
         componentFixture.detectChanges();
 
         expect(forceDeleteComponent.alertsService.alerts.errors[0].plainText).toBe('Object key is missing');
     });
 
     it('should show error on missing source', () => {
-        createParams(undefined, 'inetnum', 'asdf');
+        createParams(undefined!, 'inetnum', 'asdf');
         componentFixture.detectChanges();
 
         expect(forceDeleteComponent.alertsService.alerts.errors[0].plainText).toBe('Source is missing');

@@ -32,8 +32,8 @@ describe('IpAddressService', () => {
     });
 
     it('should convert range address to CIDR', () => {
-        expect(IpAddressService.getCidrAddress('91.109.48.0 - 91.109.55.255').address).toEqual('91.109.48.0/21');
-        expect(IpAddressService.getCidrAddress('91.109.48.0/21').address).toEqual('91.109.48.0/21');
-        expect(IpAddressService.getCidrAddress('2003:fa:7013::/48').address).toEqual('2003:fa:7013::/48');
+        expect(IpAddressService.getCidrAddress('91.109.48.0 - 91.109.55.255')!.address).toEqual('91.109.48.0/21');
+        expect(IpAddressService.getCidrAddress('91.109.48.0/21')!.address).toEqual('91.109.48.0/21');
+        expect(IpAddressService.getCidrAddress('2003:fa:7013::/48')!.address).toEqual('2003:fa:7013::/48');
     });
 });

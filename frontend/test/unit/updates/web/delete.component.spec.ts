@@ -234,7 +234,7 @@ describe('DeleteController', () => {
         expect(component.deletedObjects.length).toBe(1);
 
         const whoisobject = whoisResourcesService.validateAttributes(component.deletedObjects[0].attributes.attribute);
-        expect(whoisResourcesService.getSingleAttributeOnName(whoisobject, 'as-block').value).toBe('AS1 - AS2');
+        expect(whoisResourcesService.getSingleAttributeOnName(whoisobject, 'as-block')!.value).toBe('AS1 - AS2');
 
         expect(routerMock.navigate).not.toHaveBeenCalled();
         expect(routerMock.navigateByUrl).not.toHaveBeenCalled();
@@ -251,8 +251,8 @@ describe('DeleteController', () => {
         const asblock1 = whoisResourcesService.validateAttributes(component.deletedObjects[0].attributes.attribute);
         const asblock2 = whoisResourcesService.validateAttributes(component.deletedObjects[1].attributes.attribute);
 
-        expect(whoisResourcesService.getSingleAttributeOnName(asblock1, 'as-block').value).toBe('AS1 - AS2');
-        expect(whoisResourcesService.getSingleAttributeOnName(asblock2, 'as-block').value).toBe('AS10 - AS20');
+        expect(whoisResourcesService.getSingleAttributeOnName(asblock1, 'as-block')!.value).toBe('AS1 - AS2');
+        expect(whoisResourcesService.getSingleAttributeOnName(asblock2, 'as-block')!.value).toBe('AS10 - AS20');
 
         expect(routerMock.navigate).not.toHaveBeenCalled();
         expect(routerMock.navigateByUrl).not.toHaveBeenCalled();

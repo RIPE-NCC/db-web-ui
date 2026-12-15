@@ -45,7 +45,7 @@ describe('FullTextSearchComponent', () => {
         beforeEach(() => {
             fixture.detectChanges(); // ngOnInit; empty query → searchClicked early-returns
             router = TestBed.inject(Router);
-            vi.spyOn(router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(router, 'navigate').mockReturnValue(undefined!);
             fullTextSearchService.doSearch.mockReturnValue(of(responseEtchMnt));
         });
 

@@ -114,7 +114,7 @@ describe('CreateModifyComponent for organisation', () => {
         const attrAbuseC = component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c');
         component.createRoleForAbuseCAttribute(attrAbuseC);
         await fixture.whenStable();
-        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c').value).toBe('TEST01-RIPE');
+        expect(component.whoisResourcesService.getSingleAttributeOnName(component.attributes, 'abuse-c')!.value).toBe('TEST01-RIPE');
     });
 
     it('should populate component.roleForAbuseC', async () => {

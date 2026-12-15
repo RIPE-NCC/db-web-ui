@@ -55,9 +55,9 @@ describe('UserInfoService', () => {
 
     it('should handle illegal selectedOrg value from cookie', () => {
         cookies.set('activeMembershipId', 'unparseableValue', 1, '/', '.ripe.net', true);
-        userInfoService.getSelectedOrganisation().subscribe((result: IUserInfoRegistration) => {
+        userInfoService.getSelectedOrganisation().subscribe((result: IUserInfoOrganisation) => {
             // first lir in the list should have been automatically selected:
-            expect(result.membershipId).toEqual('7347');
+            expect((result as unknown as IUserInfoRegistration).membershipId).toEqual('7347');
         });
         const req = httpMock.expectOne({ method: 'GET', url: 'api/whois-internal/api/user/info' });
         expect(req.request.method).toBe('GET');

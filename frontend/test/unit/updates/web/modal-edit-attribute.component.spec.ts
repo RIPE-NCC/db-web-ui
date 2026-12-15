@@ -39,7 +39,7 @@ describe('ModalEditAttributeController', () => {
     afterEach(() => httpMock.verify());
 
     it('should close the modal and open new tab with legal address details page', () => {
-        vi.spyOn(window, 'open').mockReturnValue(undefined);
+        vi.spyOn(window, 'open').mockReturnValue(undefined!);
         modalEditAttributeComponent.attr = { name: 'address' };
         componentFixture.detectChanges();
 
@@ -54,7 +54,7 @@ describe('ModalEditAttributeController', () => {
     });
 
     it('should close the modal and open new tab with legal organisation details page', () => {
-        vi.spyOn(window, 'open').mockReturnValue(undefined);
+        vi.spyOn(window, 'open').mockReturnValue(undefined!);
         modalEditAttributeComponent.attr = { name: 'org-name' };
         componentFixture.detectChanges();
 
@@ -69,7 +69,7 @@ describe('ModalEditAttributeController', () => {
     });
 
     it('should close the modal and open new tab with account details page for editing phone', () => {
-        vi.spyOn(window, 'open').mockReturnValue(undefined);
+        vi.spyOn(window, 'open').mockReturnValue(undefined!);
         modalEditAttributeComponent.attr = { name: 'phone' };
         componentFixture.detectChanges();
 
@@ -80,7 +80,7 @@ describe('ModalEditAttributeController', () => {
     });
 
     it('should close the modal and open new tab with account details page for editing fax-no', () => {
-        vi.spyOn(window, 'open').mockReturnValue(undefined);
+        vi.spyOn(window, 'open').mockReturnValue(undefined!);
         modalEditAttributeComponent.attr = { name: 'fax-no' };
         componentFixture.detectChanges();
 
@@ -91,7 +91,7 @@ describe('ModalEditAttributeController', () => {
     });
 
     it('should close the modal and open new tab with account details page for editing email', () => {
-        vi.spyOn(window, 'open').mockReturnValue(undefined);
+        vi.spyOn(window, 'open').mockReturnValue(undefined!);
         modalEditAttributeComponent.attr = { name: 'e-mail' };
         componentFixture.detectChanges();
 

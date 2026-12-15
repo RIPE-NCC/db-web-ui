@@ -210,7 +210,7 @@ describe('QueryComponent', () => {
 
         fixture = TestBed.createComponent(QueryComponent);
         component = fixture.componentInstance;
-        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+        vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
     });
 
     it('should create', () => {
@@ -326,7 +326,7 @@ describe('QueryComponent', () => {
         it('should set up default options for querying', () => {
             component.init();
             fixture.detectChanges();
-            expect(component.results.length).toEqual(0);
+            expect(component.results!.length).toEqual(0);
             expect(component.offset).toEqual(0);
             expect(component.qp.showFullObjectDetails).toEqual(false);
             expect(component.qp.reverseDomain).toEqual(false);
@@ -339,7 +339,7 @@ describe('QueryComponent', () => {
         it('should show DocsLinks Panel and not to show Filters-dropdowns', () => {
             component.init();
             fixture.detectChanges();
-            expect(component.results.length).toEqual(0);
+            expect(component.results!.length).toEqual(0);
             expect(component.showFilters).toBeFalsy();
             expect(component.showNoResultsMsg).toBeFalsy();
             expect(component.showsDocsLink).toBeTruthy();
@@ -384,7 +384,7 @@ describe('QueryComponent', () => {
             expect(component.qp.types).toEqual({ INETNUM: true, INET6NUM: true });
             expect(component.qp.inverse).toEqual({});
             expect(component.qp.source).toEqual('TEST');
-            expect(component.results.length).toEqual(4);
+            expect(component.results!.length).toEqual(4);
             expect(queryServiceSpy.searchWhoisObjects).toHaveBeenCalledTimes(1);
         });
 
@@ -416,7 +416,7 @@ describe('QueryComponent', () => {
             expect(component.qp.source).toEqual('TEST');
 
             component.doSearch();
-            expect(component.results.length).toEqual(0);
+            expect(component.results!.length).toEqual(0);
             expect(queryServiceSpy.searchWhoisObjects).toHaveBeenCalledTimes(0);
         });
 
@@ -445,7 +445,7 @@ describe('QueryComponent', () => {
             expect(component.qp.types).toEqual({});
             expect(component.qp.inverse).toEqual({});
             expect(component.qp.source).toEqual('GRS');
-            expect(component.results.length).toEqual(4);
+            expect(component.results!.length).toEqual(4);
             expect(queryServiceSpy.searchWhoisObjects).toHaveBeenCalledTimes(1);
         });
 
@@ -474,7 +474,7 @@ describe('QueryComponent', () => {
             expect(component.qp.types).toEqual({});
             expect(component.qp.inverse).toEqual({});
             expect(component.qp.source).toEqual('GRS');
-            expect(component.results.length).toEqual(4);
+            expect(component.results!.length).toEqual(4);
             component.lastResultOnScreen();
             expect(component.offset).toEqual(0);
             expect(queryServiceSpy.searchWhoisObjects).toHaveBeenCalledTimes(1);
@@ -494,7 +494,7 @@ describe('QueryComponent', () => {
             fixture.detectChanges();
             component.qp.queryText = '193.0.0.0';
             component.doSearch();
-            expect(component.results.length).toEqual(4);
+            expect(component.results!.length).toEqual(4);
             expect(component.showFilters).toBeTruthy();
             expect(component.showNoResultsMsg).toBeFalsy();
             expect(component.showsDocsLink).toBeFalsy();
@@ -532,7 +532,7 @@ describe('QueryComponent', () => {
             component.init();
             await fixture.whenStable();
             component.offset = 0;
-            expect(component.results.length).toEqual(1);
+            expect(component.results!.length).toEqual(1);
             component.showScroller = true;
             component.lastResultOnScreen();
             expect(component.offset).toEqual(20);

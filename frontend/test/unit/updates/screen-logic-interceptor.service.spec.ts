@@ -46,7 +46,7 @@ describe('ScreenLogicInterceptorService', () => {
         let attributes = interceptor.beforeEdit('Modify', 'RIPE', 'aut-num', autNumSubject);
 
         let orgAttr = whoisResourcesService.getSingleAttributeOnName(attributes, 'org');
-        expect(orgAttr.$$meta.$$disable).toBeTruthy();
+        expect(orgAttr!.$$meta!.$$disable).toBeTruthy();
     });
 
     it('should set default source before-edit any object on Create operation', () => {
@@ -61,7 +61,7 @@ describe('ScreenLogicInterceptorService', () => {
         expect(organisation.length).toEqual(1);
         expect(organisation[0].name).toEqual('source');
         expect(organisation[0].value).toEqual('TEST');
-        expect(organisation[0].$$meta.$$disable).toBeTruthy();
+        expect(organisation[0].$$meta!.$$disable).toBeTruthy();
     });
 
     it('should not change addable attributes by default', () => {
@@ -80,7 +80,7 @@ describe('ScreenLogicInterceptorService', () => {
         let attributes = interceptor.beforeEdit('Modify', 'RIPE', 'aut-num', autNumSubject);
 
         let primaryKey = whoisResourcesService.getSingleAttributeOnName(attributes, 'aut-num');
-        expect(primaryKey.$$meta.$$disable).toBeTruthy();
+        expect(primaryKey!.$$meta!.$$disable).toBeTruthy();
     });
 
     it('should disable status attribute on modify if not "ALLOCATED PA" nor "ALLOCATED-ASSIGNED PA"', () => {
@@ -89,7 +89,7 @@ describe('ScreenLogicInterceptorService', () => {
         let attributes = interceptor.beforeEdit('Modify', 'RIPE', 'inetnum', inetnumSubject);
 
         let status = whoisResourcesService.getSingleAttributeOnName(attributes, 'status');
-        expect(status.$$meta.$$disable).toBeTruthy();
+        expect(status!.$$meta!.$$disable).toBeTruthy();
     });
 
     it('should enable status attribute on modify if "ALLOCATED PA"', () => {
@@ -98,7 +98,7 @@ describe('ScreenLogicInterceptorService', () => {
         let attributes = interceptor.beforeEdit('Modify', 'RIPE', 'inetnum', inetnumSubject);
 
         let status = whoisResourcesService.getSingleAttributeOnName(attributes, 'status');
-        expect(status.$$meta.$$disable).toBeFalsy();
+        expect(status!.$$meta!.$$disable).toBeFalsy();
     });
 
     const _wrap = (type: any, attrs: any) => {

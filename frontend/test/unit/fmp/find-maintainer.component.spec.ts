@@ -80,9 +80,9 @@ describe('FindMaintainerComponent', () => {
             fixture.detectChanges();
 
             component.selectMaintainer(maintainerKey);
-            expect(component.foundMaintainer.mntnerFound).toBeTruthy();
-            expect(component.foundMaintainer.selectedMaintainer.name).toBe('world');
-            expect(component.foundMaintainer.email).toBe('TSTADMINC-RIPE');
+            expect(component.foundMaintainer!.mntnerFound).toBeTruthy();
+            expect(component.foundMaintainer!.selectedMaintainer.name).toBe('world');
+            expect(component.foundMaintainer!.email).toBe('TSTADMINC-RIPE');
 
             expect(component.alertsService.alerts.errors.length).toBe(0);
             expect(component.alertsService.alerts.warnings.length).toBe(0);
@@ -118,9 +118,9 @@ describe('FindMaintainerComponent', () => {
             fixture.detectChanges();
 
             component.selectMaintainer(maintainerKey);
-            expect(component.foundMaintainer.mntnerFound).toBeTruthy();
-            expect(component.foundMaintainer.selectedMaintainer.name).toBe('world');
-            expect(component.foundMaintainer.email).toBe('first@ripe.net');
+            expect(component.foundMaintainer!.mntnerFound).toBeTruthy();
+            expect(component.foundMaintainer!.selectedMaintainer.name).toBe('world');
+            expect(component.foundMaintainer!.email).toBe('first@ripe.net');
 
             expect(component.alertsService.alerts.errors.length).toBe(0);
             expect(component.alertsService.alerts.warnings.length).toBe(0);
@@ -157,9 +157,9 @@ describe('FindMaintainerComponent', () => {
             fixture.detectChanges();
 
             component.selectMaintainer(maintainerKey);
-            expect(component.foundMaintainer.mntnerFound).toBeTruthy();
-            expect(component.foundMaintainer.selectedMaintainer.name).toBe('world');
-            expect(component.foundMaintainer.email).toBe('first@ripe.net');
+            expect(component.foundMaintainer!.mntnerFound).toBeTruthy();
+            expect(component.foundMaintainer!.selectedMaintainer.name).toBe('world');
+            expect(component.foundMaintainer!.email).toBe('first@ripe.net');
 
             expect(component.alertsService.alerts.errors.length).toBe(0);
             expect(component.alertsService.alerts.warnings.length).toBe(1);
@@ -196,7 +196,7 @@ describe('FindMaintainerComponent', () => {
         it('should go to legacy when error validating email', () => {
             const maintainerKey = 'I-AM-NO-MNT';
             findMaintainerService.search.mockReturnValue(throwError(() => 'switchToManualResetProcess'));
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.selectMaintainer(maintainerKey);
             fixture.detectChanges();
 
@@ -215,7 +215,7 @@ describe('FindMaintainerComponent', () => {
                 email: 'a@b.c',
             };
             findMaintainerService.sendMail.mockReturnValue(of(response));
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.foundMaintainer = { email: 'a@b.c', maintainerKey: 'I-AM-MNT' };
             component.validateEmail();
             fixture.detectChanges();
@@ -226,7 +226,7 @@ describe('FindMaintainerComponent', () => {
 
         it('should report error validating mail', () => {
             findMaintainerService.sendMail.mockReturnValue(throwError(() => 500));
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.foundMaintainer = { email: 'a@b.c', maintainerKey: 'I-AM-MNT' };
             component.validateEmail();
             fixture.detectChanges();
@@ -241,7 +241,7 @@ describe('FindMaintainerComponent', () => {
 
         it('should report error validating mail', () => {
             findMaintainerService.sendMail.mockReturnValue(throwError(() => 404));
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.foundMaintainer = { email: 'a@b.c', maintainerKey: 'I-AM-MNT' };
             component.validateEmail();
             fixture.detectChanges();
@@ -271,7 +271,7 @@ describe('FindMaintainerComponent', () => {
 
         it('should switchToManualResetProcess', () => {
             const maintainerKey = 'I-AM-MNT';
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.foundMaintainer = { maintainerKey: maintainerKey };
             component.switchToManualResetProcess(maintainerKey);
             fixture.detectChanges();
@@ -285,7 +285,7 @@ describe('FindMaintainerComponent', () => {
     describe('Testing Not logged in user', () => {
         beforeEach(async () => {
             userInfoService.getUserOrgsAndRoles.mockReturnValue(throwError(() => 403));
-            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined);
+            vi.spyOn(component.router, 'navigate').mockReturnValue(undefined!);
             component.ngOnInit();
             await fixture.whenStable();
         });

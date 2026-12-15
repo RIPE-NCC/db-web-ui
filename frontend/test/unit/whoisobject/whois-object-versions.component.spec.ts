@@ -193,7 +193,7 @@ describe('VersionsComponent', () => {
     });
 
     it('should navigate to version-diff with query params including from and searchtext', () => {
-        const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined);
+        const navigateSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined!);
         component.ngOnInit();
         component.navigateToVersionDiff();
         expect(navigateSpy).toHaveBeenCalledWith(['version-diff'], {

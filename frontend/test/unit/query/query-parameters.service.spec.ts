@@ -64,8 +64,8 @@ describe('QueryParameters', () => {
 
         let validationIssues = queryParametersService.validate(qp);
 
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toContain('ERROR:111: unsupported flag --no-such-flag.');
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toContain('ERROR:111: unsupported flag --no-such-flag.');
 
         expect(qp.queryText).toEqual('etchells-mnt');
         expect(qp.showFullObjectDetails).toEqual(false);
@@ -98,8 +98,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -iBr mnt-by etchells-mnt ';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('etchells-mnt');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -132,8 +132,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -r -B -i mnt-by etchells-mnt ';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('etchells-mnt');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -172,8 +172,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -B  etchells-mnt --no-referenced -i mnt-by --inverse person -T inetnum;inet6num --select-types aut-num';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('etchells-mnt');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -217,10 +217,10 @@ describe('QueryParameters', () => {
         qp.queryText = ' -B  --no-referenced -if mnt-by --inverse person --reverse-domain --no-filtering --select-types aut-num';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(2);
-        expect(validationIssues.errors[0]).toEqual('ERROR:111: unsupported flag -f.');
+        expect(validationIssues!.errors.length).toEqual(2);
+        expect(validationIssues!.errors[0]).toEqual('ERROR:111: unsupported flag -f.');
 
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -263,13 +263,13 @@ describe('QueryParameters', () => {
         qp.queryText = ' -iT fish --one-less --reverse-domain --no-filtering -l';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(4);
-        expect(validationIssues.errors[0]).toEqual('Parse error. Inverse and type flags cannot be used together');
-        expect(validationIssues.errors[1]).toEqual('Object type flag specified without value');
-        expect(validationIssues.errors[2]).toEqual('ERROR:901: duplicate IP flags passed. More than one IP flag (-l, -L, -m, -M or -x) passed to the server.');
-        expect(validationIssues.errors[3]).toEqual('No search term provided');
+        expect(validationIssues!.errors.length).toEqual(4);
+        expect(validationIssues!.errors[0]).toEqual('Parse error. Inverse and type flags cannot be used together');
+        expect(validationIssues!.errors[1]).toEqual('Object type flag specified without value');
+        expect(validationIssues!.errors[2]).toEqual('ERROR:901: duplicate IP flags passed. More than one IP flag (-l, -L, -m, -M or -x) passed to the server.');
+        expect(validationIssues!.errors[3]).toEqual('No search term provided');
 
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -305,8 +305,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -Blrd worlddomination';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('worlddomination');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -342,8 +342,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -B --one-more -r -d worlddomination';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('worlddomination');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -374,8 +374,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -i abuse-c -T organisation -B TEST123-RIPE';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('TEST123-RIPE');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -397,8 +397,8 @@ describe('QueryParameters', () => {
         ];
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
         expect(qp.queryText).toEqual('shryane-mnt');
         expect(qp.types).toEqual({ MNTNER: true, ORGANISATION: true });
 
@@ -419,8 +419,8 @@ describe('QueryParameters', () => {
         ];
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
         expect(qp.queryText).toEqual('MH-AUTH-TM');
         expect(qp.types).toEqual({});
 
@@ -433,9 +433,9 @@ describe('QueryParameters', () => {
         qp.queryText = ' -B  --no-referenced -if mnt-by --inverse person -t --reverse-domain --no-filtering --select-types aut-num';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toContain('Unknown object type "--reverse-domain".');
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toContain('Unknown object type "--reverse-domain".');
+        expect(validationIssues!.warnings.length).toEqual(0);
         expect(qp.queryText).toEqual('');
         expect(qp.showFullObjectDetails).toEqual(false);
         expect(qp.reverseDomain).toEqual(false);
@@ -451,8 +451,8 @@ describe('QueryParameters', () => {
 
         let validationIssues = queryParametersService.validate(qp);
 
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toContain(`Unknown object type "something".`);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toContain(`Unknown object type "something".`);
 
         expect(qp.queryText).toEqual('');
         expect(qp.showFullObjectDetails).toEqual(false);
@@ -469,15 +469,15 @@ describe('QueryParameters', () => {
 
         let validationIssues = queryParametersService.validate(qp);
 
-        expect(validationIssues.warnings.length).toEqual(1);
-        expect(validationIssues.warnings[0]).toContain('The flag "-t" cannot be used multiple times.');
+        expect(validationIssues!.warnings.length).toEqual(1);
+        expect(validationIssues!.warnings[0]).toContain('The flag "-t" cannot be used multiple times.');
 
         qp.queryText = '-t --template';
 
         let validationIssuesError = queryParametersService.validate(qp);
 
-        expect(validationIssuesError.errors.length).toEqual(1);
-        expect(validationIssuesError.errors[0]).toContain('Unknown object type "--template".');
+        expect(validationIssuesError!.errors.length).toEqual(1);
+        expect(validationIssuesError!.errors[0]).toContain('Unknown object type "--template".');
         expect(qp.queryText).toEqual('');
     });
 
@@ -486,16 +486,16 @@ describe('QueryParameters', () => {
 
         let validationIssues = queryParametersService.validate(qp);
 
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toContain('Invalid option supplied.');
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toContain('Invalid option supplied.');
         expect(qp.queryText).toEqual('');
 
         qp.queryText = '--template';
 
         validationIssues = queryParametersService.validate(qp);
 
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toContain('Invalid option supplied.');
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toContain('Invalid option supplied.');
         expect(qp.queryText).toEqual('');
     });
 
@@ -530,8 +530,8 @@ describe('QueryParameters', () => {
         qp.queryText = ' -B --one-more --resource -r -d worlddomination';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('worlddomination');
         expect(qp.showFullObjectDetails).toEqual(true);
@@ -552,8 +552,8 @@ describe('QueryParameters', () => {
         qp.queryText = '1.2.3.4 --sources RIPE,ARIN-GRS';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('1.2.3.4');
         expect(qp.source).toEqual('RIPE,ARIN-GRS');
@@ -570,8 +570,8 @@ describe('QueryParameters', () => {
         qp.queryText = '--sources ARIN-GRS 1.2.3.4';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         expect(qp.queryText).toEqual('1.2.3.4');
         expect(qp.source).toEqual('ARIN-GRS');
@@ -588,9 +588,9 @@ describe('QueryParameters', () => {
         qp.queryText = '--sources RIPE,APNIC';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toEqual('No search term provided');
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toEqual('No search term provided');
+        expect(validationIssues!.warnings.length).toEqual(0);
     });
 
     it('should not allow sources and resource flag together in same query', () => {
@@ -609,19 +609,19 @@ describe('QueryParameters', () => {
         qp.queryText = '--resource --sources ARIN-GRS,RIPE 1.2.3.4';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         qp.queryText = '--resource -s ARIN-GRS,RIPE 1.2.3.4';
 
         validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
+        expect(validationIssues!.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
 
         qp.queryText = '--sources ARIN-GRS,RIPE --resource 1.2.3.4';
 
         validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
+        expect(validationIssues!.errors[0]).toEqual('The flags "--resource" and "-s, --sources" cannot be used together.');
     });
 
     it('should report missing sources in query queried', () => {
@@ -635,9 +635,9 @@ describe('QueryParameters', () => {
         qp.queryText = '1.2.3.4 --sources';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toEqual('Source specified without value');
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toEqual('Source specified without value');
+        expect(validationIssues!.warnings.length).toEqual(0);
     });
 
     it('should parse -a and --all-sources flag', () => {
@@ -651,14 +651,14 @@ describe('QueryParameters', () => {
         qp.queryText = '-a AS174';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         qp.queryText = '--all-sources AS174';
 
         let validationIssuesAllSources = queryParametersService.validate(qp);
-        expect(validationIssuesAllSources.errors.length).toEqual(0);
-        expect(validationIssuesAllSources.warnings.length).toEqual(0);
+        expect(validationIssuesAllSources!.errors.length).toEqual(0);
+        expect(validationIssuesAllSources!.warnings.length).toEqual(0);
     });
 
     it('should parse -G and --no-grouping flag', () => {
@@ -673,14 +673,14 @@ describe('QueryParameters', () => {
         qp.queryText = '-G AS174';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         qp.queryText = '--no-grouping AS174';
 
         let validationIssuesAllSources = queryParametersService.validate(qp);
-        expect(validationIssuesAllSources.errors.length).toEqual(0);
-        expect(validationIssuesAllSources.warnings.length).toEqual(0);
+        expect(validationIssuesAllSources!.errors.length).toEqual(0);
+        expect(validationIssuesAllSources!.warnings.length).toEqual(0);
     });
 
     it('should parse --no-personal and --show-personal flag', () => {
@@ -700,14 +700,14 @@ describe('QueryParameters', () => {
         qp.queryText = '--no-personal SHW-MNT';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
 
         qp.queryText = '--show-personal SHW-MNT';
 
         let validationIssuesAllSources = queryParametersService.validate(qp);
-        expect(validationIssuesAllSources.errors.length).toEqual(0);
-        expect(validationIssuesAllSources.warnings.length).toEqual(0);
+        expect(validationIssuesAllSources!.errors.length).toEqual(0);
+        expect(validationIssuesAllSources!.warnings.length).toEqual(0);
     });
 
     it('should recognise unsupported flag', () => {
@@ -727,8 +727,8 @@ describe('QueryParameters', () => {
         qp.queryText = '-b --no-grouping AS174';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(0);
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(0);
+        expect(validationIssues!.warnings.length).toEqual(0);
     });
 
     it('should recognise invalid flag', () => {
@@ -742,8 +742,8 @@ describe('QueryParameters', () => {
         qp.queryText = '-za AS174';
 
         let validationIssues = queryParametersService.validate(qp);
-        expect(validationIssues.errors.length).toEqual(1);
-        expect(validationIssues.errors[0]).toEqual('ERROR:111: unsupported flag -z.');
-        expect(validationIssues.warnings.length).toEqual(0);
+        expect(validationIssues!.errors.length).toEqual(1);
+        expect(validationIssues!.errors[0]).toEqual('ERROR:111: unsupported flag -z.');
+        expect(validationIssues!.warnings.length).toEqual(0);
     });
 });

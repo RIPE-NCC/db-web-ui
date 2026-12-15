@@ -33,7 +33,7 @@ describe('updates: CharsetToolsService', () => {
      */
 
     it('should handle undefined string', () => {
-        expect(subject.isLatin1(undefined)).toEqual(true);
+        expect(subject.isLatin1(undefined!)).toEqual(true);
     });
 
     it('should handle empty string', () => {

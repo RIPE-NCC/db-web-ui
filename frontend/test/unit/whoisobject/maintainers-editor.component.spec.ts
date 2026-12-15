@@ -92,7 +92,7 @@ describe('MaintainersEditorComponent', () => {
             // remove last mntner
             component.onMntnerRemoved(component.mntners.object[0]);
             await fixture.whenStable();
-            expect(component.attributes.find((attr) => attr.name === 'mnt-by').value).toEqual('');
+            expect(component.attributes.find((attr) => attr.name === 'mnt-by')!.value).toEqual('');
         });
 
         it('should add the selected maintainers to the object emit update-mntners-clbk', async () => {
@@ -176,7 +176,7 @@ describe('MaintainersEditorComponent', () => {
             expect(component.mntners.sso.length).toBe(2);
             expect(component.mntners.objectOriginal.length).toBe(0);
             expect(component.mntners.object.length).toBe(2);
-            expect(component.mntners.defaultMntner.length).toBe(0);
+            expect(component.mntners.defaultMntner!.length).toBe(0);
 
             expect(component.mntners.sso[0].key).toEqual('TEST-MNT');
             expect(component.mntners.sso[0].type).toEqual('mntner');
@@ -210,7 +210,7 @@ describe('MaintainersEditorComponent', () => {
             expect(component.mntners.sso.length).toBe(2);
             expect(component.mntners.objectOriginal.length).toBe(0);
             expect(component.mntners.object.length).toBe(1);
-            expect(component.mntners.defaultMntner.length).toBe(1);
+            expect(component.mntners.defaultMntner!.length).toBe(1);
 
             expect(component.mntners.sso[0].key).toEqual('TEST-MNT');
             expect(component.mntners.sso[0].type).toEqual('mntner');
@@ -222,10 +222,10 @@ describe('MaintainersEditorComponent', () => {
             expect(component.mntners.object[0].mine).toEqual(true);
             expect(component.mntners.object[0].auth).toEqual(['SSO']);
 
-            expect(component.mntners.defaultMntner[0].key).toEqual('TEST-MNT');
-            expect(component.mntners.defaultMntner[0].type).toEqual('mntner');
-            expect(component.mntners.defaultMntner[0].mine).toEqual(true);
-            expect(component.mntners.defaultMntner[0].auth).toEqual(['SSO']);
+            expect(component.mntners.defaultMntner![0].key).toEqual('TEST-MNT');
+            expect(component.mntners.defaultMntner![0].type).toEqual('mntner');
+            expect(component.mntners.defaultMntner![0].mine).toEqual(true);
+            expect(component.mntners.defaultMntner![0].auth).toEqual(['SSO']);
         });
 
         it('should report error when fetching sso maintainers fails', () => {
