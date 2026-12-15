@@ -1,5 +1,6 @@
 package net.ripe.whois.web.api.user;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,11 +24,20 @@ public class UserControllerOidc {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        final String name = user.getFullName();
+        final String email = user.getEmail();
+        final String username = user.getPreferredUsername();
+        final String photo = user.getClaimAsString("ripe_user_id");
+
+        if (StringUtils.isEmpty(name) || StringUtils.isEmpty(email) || StringUtils.isEmpty(username) || StringUtils.isEmpty(photo)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         return ResponseEntity.ok(Map.of(
-                "name", user.getFullName(),
-                "email", user.getEmail(),
-                "username", user.getPreferredUsername(),
-                "photo", user.getClaimAsString("ripe_user_id")
+                "name", name,
+                "email", email,
+                "username", username,
+                "photo", photo
         ));
     }
 
