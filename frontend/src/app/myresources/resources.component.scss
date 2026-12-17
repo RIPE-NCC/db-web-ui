@@ -1,11 +1,20 @@
 @import '../../styles/scss/extend.scss';
 
 .my-resources {
-    padding: 25px;
-
+    padding: 0;
     @media (max-width: 768px) {
         padding: 0;
     }
+}
+
+.privacy-txt {
+    padding: 20px 0;
+    color: #3d3d3d;
+    min-height: 1.5em;
+}
+
+.invisible {
+    visibility: hidden;
 }
 
 .header {

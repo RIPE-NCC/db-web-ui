@@ -1,7 +1,12 @@
 <section>
     <h1>Overview</h1>
-    <br />
     <div class="my-resources">
+        <div class="privacy-txt" [class.invisible]="!isShowingSponsored">
+            Please note that it is your responsibility to notify the End User of the
+            <a href="https://www.ripe.net/about-us/legal/ripe-ncc-privacy-statement" target="_blank" class="link-color"
+                >RIPE NCC Privacy Statement <em class="fa-light fa-arrow-up-right-from-square"></em></a
+            >.
+        </div>
         <div class="header">
             <mat-button-toggle-group [value]="activeToggleButton" (change)="resourcesSponsoredToggleClicked($event)">
                 <mat-button-toggle [value]="ResourceType.RESOURCES" [disableRipple]="true">{{ ResourceType.RESOURCES }}</mat-button-toggle>
