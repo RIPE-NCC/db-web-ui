@@ -127,7 +127,12 @@
     <section class="resultsSection" id="resultsSection">
         @if (results?.length > 0) {
         <div class="full-width">
-            <p style="margin: 0" [innerHTML]="'msg.searchResults.text' | label | sanitizeHtml"></p>
+            <p class="no-margin">
+                This is the RIPE Database search service. The objects are in RPSL format. The RIPE Database is subject to
+                <a href="https://apps.db.ripe.net/db-web-ui/legal#terms-and-conditions" target="_blank" class="link-color"
+                    >Terms and Conditions <em class="fa-light fa-arrow-up-right-from-square"></em></a
+                >.
+            </p>
             @for (whoisObject of results; track whoisObject) {
             <div class="clearfix">
                 <div class="resultpane">
@@ -146,7 +151,12 @@
     </section>
     @if (showTemplatePanel) {
     <section id="templateResultsSection">
-        <p [innerHTML]="'msg.searchResults.text' | label | sanitizeHtml"></p>
+        <p>
+            This is the RIPE Database search service. The objects are in RPSL format. The RIPE Database is subject to
+            <a href="https://apps.db.ripe.net/db-web-ui/legal#terms-and-conditions" target="_blank" class="link-color"
+                >Terms and Conditions <em class="fa-light fa-arrow-up-right-from-square"></em></a
+            >.
+        </p>
         <lookup-template [query]="queriedTemplateObject"></lookup-template>
     </section>
     } @if (showsDocsLink) {

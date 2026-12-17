@@ -9,7 +9,6 @@ import { Labels } from '../label.constants';
 import { PropertiesService } from '../properties.service';
 import { AlertsService } from '../shared/alert/alerts.service';
 import { HelpMarkerComponent } from '../shared/help-marker.component';
-import { LabelPipe } from '../shared/label.pipe';
 import { PaginationComponent } from '../shared/paginator/pagination.component';
 import { SearchFieldComponent } from '../shared/sreachfield/search-field.component';
 import { SubmittingAgreementComponent } from '../shared/submitting-agreement.component';
@@ -36,7 +35,6 @@ import { IParsedSearchResult, IResultSummary, ISearchResponseModel } from './typ
         PaginationComponent,
         RouterLink,
         WhoisVersionComponent,
-        LabelPipe,
         SanitizeHtmlPipe,
     ],
 })
@@ -68,7 +66,7 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
     public activePage = 1;
     public numResultsPerPage: number = 10;
 
-    // not used by search directly but we declare this array so that paginator instances
+    // not used by search directly, but we declare this array so that paginator instances
     // can share it (via 2-way binding) and will be sync'd.
     public navbarSyncArray: number[] = [];
 
@@ -167,7 +165,7 @@ export class FullTextSearchComponent implements OnInit, OnDestroy {
     }
 
     private persistSearchToUrl() {
-        this.router.navigate([], {
+        void this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {
                 query: this.ftquery?.trim() || null,

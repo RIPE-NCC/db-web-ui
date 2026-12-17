@@ -7,7 +7,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { SanitizeHtmlPipe } from 'src/app/shared/sanitize-html.pipe';
 import { WebAppVersionComponent } from '../application-version/web-app-version.component';
 import { WhoisVersionComponent } from '../application-version/whois-version.component';
 import { BannerTypes } from '../banner/banner.component';
@@ -15,7 +14,6 @@ import { TypeformBannerComponent } from '../banner/typeform-banner/typeform-bann
 import { OrgDropDownComponent } from '../dropdown/org-drop-down.component';
 import { PropertiesService } from '../properties.service';
 import { AlertsService } from '../shared/alert/alerts.service';
-import { LabelPipe } from '../shared/label.pipe';
 import { LoadingIndicatorComponent } from '../shared/loadingindicator/loading-indicator.component';
 import { ScrollerDirective } from '../shared/scroller.directive';
 import { SearchFieldComponent } from '../shared/sreachfield/search-field.component';
@@ -86,8 +84,6 @@ export type ShareLink = {
         TypeformBannerComponent,
         WhoisVersionComponent,
         WebAppVersionComponent,
-        LabelPipe,
-        SanitizeHtmlPipe,
     ],
 })
 export class QueryComponent implements OnDestroy {

@@ -87,8 +87,10 @@
 <section>
     <div class="grey padding" id="resultsAnchor">
         <h2>Search results</h2>
-        <p [innerHTML]="'msg.searchResultsFullTextTandCLink.text' | label | sanitizeHtml"></p>
-        @if (resultSummary) {
+        This is the RIPE Database full text search service.<br />The RIPE Database is subject to
+        <a href="https://apps.db.ripe.net/db-web-ui/legal#terms-and-conditions" target="_blank" class="link-color"
+            >Terms and Conditions <em class="fa-light fa-arrow-up-right-from-square"></em></a
+        >. @if (resultSummary) {
         <full-text-result-summary [tabledata]="resultSummary" (rowClicked)="addObjectToFilter($event)"></full-text-result-summary>
         } @if (results) {
         <paginator
