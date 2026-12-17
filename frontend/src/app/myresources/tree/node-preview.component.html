@@ -92,22 +92,24 @@
             } } }
         </div>
 
-        @if (associatedRouteObjects()?.length) {
         <div class="subsection">
             <div class="subsection-title">
                 Route objects
                 <span class="checking">
-                    <a
-                        class="link-color"
-                        [routerLink]="['/webupdates/create', properties.SOURCE, tabType() === ObjectTypesEnum.INETNUM ? 'ROUTE' : 'ROUTE6']"
-                        target="_blank"
+                    @if (tabType() !== ObjectTypesEnum.INET6NUM) {
+                    <a class="link-color" [routerLink]="['/webupdates/create', properties.SOURCE, ObjectTypesEnum.ROUTE]" target="_blank"
                         >Create Route object <em class="fa-light fa-arrow-up-right-from-square"></em
                     ></a>
+                    } @if (tabType() !== ObjectTypesEnum.INETNUM) {
+                    <a class="link-color" [routerLink]="['/webupdates/create', properties.SOURCE, ObjectTypesEnum.ROUTE6]" target="_blank"
+                        >Create Route6 object <em class="fa-light fa-arrow-up-right-from-square"></em
+                    ></a>
+                    }
                 </span>
             </div>
             <table class="preview-table">
                 <tbody>
-                    @for (routeObject of associatedRouteObjects(); track routeObject) {
+                    @if (associatedRouteObjects()?.length) { @for (routeObject of associatedRouteObjects(); track routeObject) {
                     <tr>
                         <td class="table-1st-col">
                             <a
@@ -130,22 +132,38 @@
                             </span>
                         </td>
                     </tr>
+                    } } @else {
+                    <tr>
+                        @if (associatedRouteObjectsCheckFailed()) {
+                        <td class="table-last-col">
+                            <span class="status status-gray" [matTooltip]="getRouteAnnouncementTooltip('check failed')"
+                                ><em class="fa-light fa-circle-info"></em> Check failed
+                            </span>
+                        </td>
+                        } @else {
+                        <td class="table-1st-col">
+                            <span class="value">Not present</span>
+                        </td>
+                        }
+                    </tr>
                     }
                 </tbody>
             </table>
         </div>
-        } @else {
-        <span class="label">Route objects</span>
-        @if (associatedRouteObjectsCheckFailed()) {
-        <span class="value"><em class="fa-light fa-circle-info"></em> Check failed</span>
-        } @else {
-        <span class="value">Not present</span>
-        } } @if (tabType() !== ObjectTypesEnum.AUT_NUM) { @if (associatedDomainObjects()?.length) {
+
+        @if (tabType() !== ObjectTypesEnum.AUT_NUM) {
         <div class="subsection">
-            <div class="subsection-title">Domain objects</div>
+            <div class="subsection-title">
+                Domain objects
+                <span class="checking">
+                    <a class="link-color" [routerLink]="['/webupdates/wizard', properties.SOURCE, 'domain']" target="_blank"
+                        >Create Domain object <em class="fa-light fa-arrow-up-right-from-square"></em
+                    ></a>
+                </span>
+            </div>
             <table class="preview-table">
                 <tbody>
-                    @for (domainObject of associatedDomainObjects(); track domainObject) {
+                    @if (associatedDomainObjects()?.length) { @for (domainObject of associatedDomainObjects(); track domainObject) {
                     <tr>
                         <td class="table-1st-col">
                             <a
@@ -157,17 +175,25 @@
                             ></a>
                         </td>
                     </tr>
+                    } } @else {
+                    <tr>
+                        @if (associatedDomainObjectsCheckFailed()) {
+                        <td class="table-last-col">
+                            <span class="status status-gray" [matTooltip]="getRouteAnnouncementTooltip('check failed')">
+                                <em class="fa-light fa-circle-info"></em> Check failed
+                            </span>
+                        </td>
+                        } @else {
+                        <td class="table-1st-col">
+                            <span class="value">Not present</span>
+                        </td>
+                        }
+                    </tr>
                     }
                 </tbody>
             </table>
         </div>
-        } @else {
-        <span class="label">Domain objects</span>
-        @if (associatedDomainObjectsCheckFailed()) {
-        <span class="value"><em class="fa-light fa-circle-info"></em> Check failed</span>
-        } @else {
-        <span class="value">Not present</span>
-        } } }
+        }
     </div>
     <div class="panel node-overview">
         <h3 class="panel-title">

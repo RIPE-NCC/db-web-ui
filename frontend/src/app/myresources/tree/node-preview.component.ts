@@ -105,6 +105,8 @@ export class NodePreviewComponent {
     }
 
     checkIfAssociatedRouteObjects(node: TreeNode) {
+        this.associatedRouteObjects.set(undefined);
+        this.associatedRouteObjectsCheckFailed.set(false);
         this.checkingDatabaseObjects.set(true);
         this.associatedObjectService
             .getAssociatedObjects(AssociatedObjectType.ASSOCIATED_ROUTE, node.nodeName, node.type, 0, '')
@@ -146,6 +148,8 @@ export class NodePreviewComponent {
     }
 
     checkIfAssociatedDomainObjects(node: TreeNode) {
+        this.associatedDomainObjects.set(undefined);
+        this.associatedDomainObjectsCheckFailed.set(false);
         this.checkingDatabaseObjects.set(true);
         this.associatedObjectService
             .getAssociatedObjects(AssociatedObjectType.ASSOCIATED_DOMAIN, node.nodeName, node.type, 0, '')
