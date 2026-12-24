@@ -1,0 +1,61 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended"],
+    "dependencyDashboard": true,
+    "timezone": "Europe/Amsterdam",
+    //Create a schedule for renovate to run on weekdays (1-5) between 9 and 10 AM (Amsterdam time)
+    "schedule": [
+      "* 9-10 * * 1-5"
+    ],
+    //Maximum of 5 open Renovate MRs at once
+    "prConcurrentLimit": 5,
+    "rangeStrategy": "bump",
+    "vulnerabilityAlerts": {
+      "prConcurrentLimit": 0
+    },
+    "packageRules": [
+      {
+          "description": "Auto-merge and auto-approve non-major updates",
+          "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+          "automerge": true,
+          "autoApprove": true,
+          // Branches become renovate/automerge
+          "additionalBranchPrefix": "automerge/",
+          // Combine all these updates into one MR
+          "groupName": "non-major dependencies",
+          "groupSlug": "non-major",
+          "recreateWhen": "auto"
+      },
+      {
+          "description": "Major updates: open an MR, but never auto-merge or auto-approve",
+          "matchUpdateTypes": ["major"],
+          "automerge": false,
+          "autoApprove": false
+      },
+      {
+          "description": "Don't update db-web-ui itself",
+            "matchPackageNames": [
+                "net.ripe.whois:db-web-ui-parent",
+                "net.ripe.whois:db-web-ui-frontend"
+            ],
+            "enabled": false
+        },
+        {
+          "description": "Don't update Selenium",
+            "matchPackageNames": [
+                "org.seleniumhq.selenium:selenium-java"
+            ],
+            "enabled": false
+        },
+        {
+            "description": "Don't update Whois",
+            "matchManagers": ["maven"],
+            "matchPackageNames": [
+                "net.ripe.db:whois-client",
+                "net.ripe.db:whois-commons",
+                "net.ripe.db:whois-rpsl"
+          ],
+          "enabled": false
+        }
+    ]
+}

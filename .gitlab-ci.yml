@@ -175,6 +175,8 @@ backend:
     rules:
         - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
           when: always
+        - if: $CI_COMMIT_BRANCH =~ /^renovate\/automerge\//
+          when: always
         - when: manual
     artifacts:
         paths:
@@ -202,6 +204,8 @@ e2e-cypress-chrome:
     rules:
         - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
           when: always
+        - if: $CI_COMMIT_BRANCH =~ /^renovate\/automerge\//
+          when: always
         - when: manual
     artifacts:
         when: on_failure
@@ -227,6 +231,8 @@ e2e-cypress-firefox:
     rules:
         - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
           when: always
+        - if: $CI_COMMIT_BRANCH =~ /^renovate\/automerge\//
+          when: always
         - when: manual
     artifacts:
         when: on_failure
@@ -244,6 +250,8 @@ frontend:
         - cd frontend && npm ci && npm run test
     rules:
         - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+          when: always
+        - if: $CI_COMMIT_BRANCH =~ /^renovate\/automerge\//
           when: always
         - when: manual
     artifacts:
