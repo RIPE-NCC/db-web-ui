@@ -48,6 +48,14 @@
             "enabled": false
         },
         {
+          "description": "Dont upgrade to Hazelcast",
+          "matchManagers": ["maven"],
+          "matchPackageNames": [
+            "com.hazelcast.spring:hazelcast-spring-session"
+          ],
+          "enabled": false
+        },
+        {
             "description": "Don't update Whois",
             "matchManagers": ["maven"],
             "matchPackageNames": [
