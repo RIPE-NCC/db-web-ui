@@ -10,6 +10,8 @@
     //Maximum of 5 open Renovate MRs at once
     "prConcurrentLimit": 5,
     "rangeStrategy": "bump",
+    // Renovate cannot read the GitLab vulnerability report, use osv.dev
+    "osvVulnerabilityAlerts": true,
     "vulnerabilityAlerts": {
       "prConcurrentLimit": 0
     },
@@ -31,6 +33,19 @@
           "matchUpdateTypes": ["major"],
           "automerge": false,
           "autoApprove": false
+      },
+      {
+          "description": "Wait before updating to a new npm release (security fixes do not wait)",
+          "matchDatasources": ["npm"],
+          // Private registries may not provide release timestamps
+          "matchPackageNames": ["!@ripencc-*/**", "!@fortawesome/**", "!@technical-design/**"],
+          "minimumReleaseAge": "3 days"
+      },
+      {
+          "description": "Cypress and its schematic must be updated together",
+          "matchPackageNames": ["cypress", "@cypress/schematic"],
+          "matchUpdateTypes": ["major"],
+          "groupName": "cypress"
       },
       {
           "description": "Don't update db-web-ui itself",
