@@ -109,6 +109,9 @@ build-container:
               docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
               docker push $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
             fi
+    after_script:
+        # --no-prune keeps the cached dependency layers for the next build
+        - docker rmi --no-prune db-web-ui-build-stage:$CI_JOB_ID || true
     artifacts:
         paths:
             - "**/maven.graph.json"
